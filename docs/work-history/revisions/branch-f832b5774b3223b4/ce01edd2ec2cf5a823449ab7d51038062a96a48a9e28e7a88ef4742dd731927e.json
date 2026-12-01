@@ -1,0 +1,42 @@
+{
+  "id": "branch-f832b5774b3223b4",
+  "title": "feat/229-three-block-isolated-runtime",
+  "head": "920cc5821517c814da62b68af0d241b81b95c9dc",
+  "head_ref": "feat/229-three-block-isolated-runtime",
+  "linked_prs": [
+    230
+  ],
+  "files": [
+    {
+      "path": "lib/three-block/isolated-prepare.ts",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/920cc5821517c814da62b68af0d241b81b95c9dc/lib/three-block/isolated-prepare.ts"
+    },
+    {
+      "path": "lib/three-block/isolated-runtime.ts",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/920cc5821517c814da62b68af0d241b81b95c9dc/lib/three-block/isolated-runtime.ts"
+    },
+    {
+      "path": "tests/three-block/one-pass.ts",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/920cc5821517c814da62b68af0d241b81b95c9dc/tests/three-block/one-pass.ts"
+    }
+  ],
+  "commits": "920cc5821517c814da62b68af0d241b81b95c9dc Run existing integration fixtures through isolated runtime (#229)\nf2478b1a3a028d9398b7dea1a9719703a1fc57c2 Extract synthetic generation and response checks (#229)\ne88f25610b8e2632cb4607c436705eeceb2917f4 Reuse extracted preparation in existing five-case harness (#229)\n7147bb98dccfd4d5e63d76e1cc250853aad85db5 Extract isolated three-block preparation (#229)",
+  "topics": [
+    "その他の開発"
+  ],
+  "state": "ブランチ差分（PR関連あり）",
+  "production": "未確認",
+  "implementation": "mainとの差分を収録。差分ゼロも記録",
+  "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
+  "fingerprint": "05778f135be007cabb965bf1548122c9a66f7d747f6196187ebc56c4e53fec2d",
+  "collected_at": "2026-12-01T17:23:59.064435+00:00"
+}

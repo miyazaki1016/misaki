@@ -1,0 +1,20 @@
+{
+  "generated_at": "2026-12-01T17:23:59.064435+00:00",
+  "changes": [
+    {
+      "id": "pr-230",
+      "previous": null,
+      "revision": "271b39b9be0473db38df6b074a0ac0bd7c8c5b9f7ff9701053f6b1bf67b64fa9"
+    },
+    {
+      "id": "pr-219",
+      "previous": "8f59874e4034385a1617df4799c2b4e585588884a7b95925519e80e1fa2a1aa4",
+      "revision": "5b6d7975b419494b5aad9df869d5e2a0162b4a168af84f413dafd50511f56585"
+    },
+    {
+      "id": "branch-f832b5774b3223b4",
+      "previous": null,
+      "revision": "ce01edd2ec2cf5a823449ab7d51038062a96a48a9e28e7a88ef4742dd731927e"
+    }
+  ]
+}

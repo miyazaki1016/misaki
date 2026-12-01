@@ -4,7 +4,7 @@
 
 実装の存在、検証の成功、main統合、本番反映を別々に扱います。未確認を完成扱いしません。
 
-更新 (UTC): 2026-11-30T09:51:26.330862+00:00
+更新 (UTC): 2026-12-01T17:23:59.064435+00:00
 
 ## 全案件
 
@@ -227,6 +227,7 @@
 | [work/context-no-duplicate-replies-ab](cases/branch-f2dba8e26e4c9402.md) | 記憶・会話・開発管理・画面・表示：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [feat/inventory-delta-candidates-20261101](cases/branch-f54fba9240a4e12b.md) | 開発管理：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [feat/pr-promotion-policy-review-20261102](cases/branch-f70b38dbc740ec35.md) | 開発管理：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
+| [feat/229-three-block-isolated-runtime](cases/branch-f832b5774b3223b4.md) | その他の開発：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [feat/lounge-shortcut-preview-20261030](cases/branch-f87ab537bd23a447.md) | ラウンジ・画面：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [experiment/shared-conversation-history-v1-20261015](cases/branch-fc35db20bd870b9a.md) | 雨量・全国検知・記憶・会話・開発管理・画面・表示：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [fix/ledger-workflow-yaml-corruption-20261103](cases/branch-fd3715b29c8dd1a1.md) | 開発管理：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
@@ -348,6 +349,7 @@
 | [実装判断を着手前の自動照合に接続し履歴抽出を拡充](cases/pr-225.md) | 開発管理：開発資産の把握・引継ぎ・レビューを支援する変更 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [着手前照合の最新原本再取得と再実行の改善](cases/pr-228.md) | 開発管理：開発資産の把握・引継ぎ・レビューを支援する変更 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [旧ブラウザ自発メッセージ経路を削除する](cases/pr-23.md) | 記憶・会話・画面・表示：旧ブラウザ自発メッセージ経路を削除する | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
+| [#229 3ブロック隔離実行境界の分離](cases/pr-230.md) | その他の開発：変更対象ファイルに関する開発。具体的な目的は原文・差分を確認 | main祖先として未確認（squash・同等実装は別途照合） | 未確認 |
 | [匿名セッションの一時切断で会話を消さない](cases/pr-24.md) | 記憶・会話：匿名セッションの一時切断で会話を消さない | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [Gemini返答待ちにタイムアウトと診断ログを追加する](cases/pr-25.md) | 記憶・会話：Gemini返答待ちにタイムアウトと診断ログを追加する | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [チャット応答の工程別タイミングを計測する](cases/pr-26.md) | 記憶・会話：チャット応答の工程別タイミングを計測する | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
@@ -543,6 +545,8 @@
 - lib/relationship-time.ts：[branch-c1c09c8589ffaf5e](cases/branch-c1c09c8589ffaf5e.md), [pr-29](cases/pr-29.md), [pr-31](cases/pr-31.md), [pr-32](cases/pr-32.md)
 - lib/relationship-turn-expression.ts：[branch-c1c09c8589ffaf5e](cases/branch-c1c09c8589ffaf5e.md), [pr-29](cases/pr-29.md), [pr-31](cases/pr-31.md), [pr-32](cases/pr-32.md)
 - lib/temporary-state-error.ts：[branch-2a59b8d0ebd1a336](cases/branch-2a59b8d0ebd1a336.md), [pr-131](cases/pr-131.md), [pr-215](cases/pr-215.md)
+- lib/three-block/isolated-prepare.ts：[branch-f832b5774b3223b4](cases/branch-f832b5774b3223b4.md), [pr-230](cases/pr-230.md)
+- lib/three-block/isolated-runtime.ts：[branch-f832b5774b3223b4](cases/branch-f832b5774b3223b4.md), [pr-230](cases/pr-230.md)
 - lib/tokyo-life-events.ts：[pr-34](cases/pr-34.md), [pr-35](cases/pr-35.md)
 - middleware.ts：[branch-c1c09c8589ffaf5e](cases/branch-c1c09c8589ffaf5e.md), [pr-29](cases/pr-29.md), [pr-31](cases/pr-31.md), [pr-32](cases/pr-32.md), [pr-38](cases/pr-38.md), [pr-39](cases/pr-39.md)
 - public/lab/transparent-lounge-muse-v3/index.html：[branch-00773574df2cf2d3](cases/branch-00773574df2cf2d3.md), [pr-94](cases/pr-94.md)
