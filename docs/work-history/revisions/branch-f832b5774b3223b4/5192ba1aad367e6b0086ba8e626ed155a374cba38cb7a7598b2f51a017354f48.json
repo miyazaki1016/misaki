@@ -1,0 +1,77 @@
+{
+  "id": "branch-f832b5774b3223b4",
+  "title": "feat/229-three-block-isolated-runtime",
+  "head": "46ac27140e2d540bdea8e24a2633fa6e724c347b",
+  "head_ref": "feat/229-three-block-isolated-runtime",
+  "linked_prs": [
+    230
+  ],
+  "files": [
+    {
+      "path": "lib/three-block/isolated-prepare.ts",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/46ac27140e2d540bdea8e24a2633fa6e724c347b/lib/three-block/isolated-prepare.ts"
+    },
+    {
+      "path": "lib/three-block/isolated-runtime.ts",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/46ac27140e2d540bdea8e24a2633fa6e724c347b/lib/three-block/isolated-runtime.ts"
+    },
+    {
+      "path": "lib/three-block/selection/lib/conversation-lab-decision.ts",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/46ac27140e2d540bdea8e24a2633fa6e724c347b/lib/three-block/selection/lib/conversation-lab-decision.ts"
+    },
+    {
+      "path": "lib/three-block/selection/lib/conversation-lab-handoff.ts",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/46ac27140e2d540bdea8e24a2633fa6e724c347b/lib/three-block/selection/lib/conversation-lab-handoff.ts"
+    },
+    {
+      "path": "lib/three-block/selection/lib/conversation-lab-pipeline.ts",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/46ac27140e2d540bdea8e24a2633fa6e724c347b/lib/three-block/selection/lib/conversation-lab-pipeline.ts"
+    },
+    {
+      "path": "lib/three-block/selection/lib/conversation-lab-scope.ts",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/46ac27140e2d540bdea8e24a2633fa6e724c347b/lib/three-block/selection/lib/conversation-lab-scope.ts"
+    },
+    {
+      "path": "lib/three-block/tuning/lib/conversation-tuning-preview.ts",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/46ac27140e2d540bdea8e24a2633fa6e724c347b/lib/three-block/tuning/lib/conversation-tuning-preview.ts"
+    },
+    {
+      "path": "tests/three-block/one-pass.ts",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/46ac27140e2d540bdea8e24a2633fa6e724c347b/tests/three-block/one-pass.ts"
+    }
+  ],
+  "commits": "46ac27140e2d540bdea8e24a2633fa6e724c347b Promote isolated selection and tuning modules from pinned vendor (#231)\n920cc5821517c814da62b68af0d241b81b95c9dc Run existing integration fixtures through isolated runtime (#229)\nf2478b1a3a028d9398b7dea1a9719703a1fc57c2 Extract synthetic generation and response checks (#229)\ne88f25610b8e2632cb4607c436705eeceb2917f4 Reuse extracted preparation in existing five-case harness (#229)\n7147bb98dccfd4d5e63d76e1cc250853aad85db5 Extract isolated three-block preparation (#229)",
+  "topics": [
+    "記憶・会話"
+  ],
+  "state": "ブランチ差分（PR関連あり）",
+  "production": "未確認",
+  "implementation": "mainとの差分を収録。差分ゼロも記録",
+  "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
+  "fingerprint": "34b163b0bc5ab52b9fd1a8a91a639741e23c82489ed5b8808e8c9dc625e0e9be",
+  "collected_at": "2026-12-02T04:27:55.807705+00:00"
+}

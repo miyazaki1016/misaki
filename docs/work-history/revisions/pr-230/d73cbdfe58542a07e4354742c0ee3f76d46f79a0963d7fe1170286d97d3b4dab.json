@@ -1,0 +1,580 @@
+{
+  "id": "pr-230",
+  "number": 230,
+  "title": "#229 3ブロック隔離実行境界の分離",
+  "topics": [
+    "記憶・会話"
+  ],
+  "purpose": "会話や記憶・関係性を扱う処理の変更",
+  "purpose_basis": "変更パスと表題による分類（意味の確定には原文を確認）",
+  "body": "Refs #229 / #218 / #219\n既存の材料選別・調律準備を lib/three-block/isolated-prepare.ts に抽出し、既存5ケースのハーネスから再利用する第一段階。固定版vendorは変更しない。モデル生成・送信スタブは試験側に残す。実経路・永続化・本番・DB・実Geminiなし。CI未確認。\n\n<!-- history-preflight\n{\"decisions\":[{\"id\":\"pr-219\",\"decision\":\"extend\",\"reason\":\"main統合済みの固定版3ブロック一周コードと5ケース、440件回帰を再利用し、テスト専用の実行境界の独立化のみ追加する。実経路・永続化は対象外。\",\"evidence\":\"https://github.com/miyazaki1016/misaki/pull/219\"},{\"id\":\"pr-199\",\"decision\":\"reuse\",\"reason\":\"prepareScopedConversationHandoffのscope gateと採否判定を固定版のまま使用し、認証や出所検証を実装済みとみなさない。\",\"evidence\":\"https://github.com/miyazaki1016/misaki/pull/199\"},{\"id\":\"pr-221\",\"decision\":\"reuse\",\"reason\":\"validateTuningDraftとcreateTuningPreviewPairの版固定・キャラ境界を再利用し、preview限定のまま永続化や本番認可は追加しない。\",\"evidence\":\"https://github.com/miyazaki1016/misaki/pull/221\"}]}\n-->",
+  "snapshot_head": "46ac27140e2d540bdea8e24a2633fa6e724c347b",
+  "snapshot_consistent": true,
+  "head": "46ac27140e2d540bdea8e24a2633fa6e724c347b",
+  "base": "a18d8a34efacd8ce93430eca16941a896cebcb14",
+  "base_ref": "main",
+  "head_ref": "feat/229-three-block-isolated-runtime",
+  "state": "open",
+  "main_status": "main祖先として未確認（squash・同等実装は別途照合）",
+  "draft": true,
+  "merged_at": null,
+  "merge_commit_sha": null,
+  "updated_at": "2026-12-02T03:56:06Z",
+  "code_facts": [
+    {
+      "file": "lib/three-block/isolated-prepare.ts",
+      "kind": "関数・クラス定義",
+      "expression": "export function createPreviewSessions(current: TuningDraft, confirmedRestore: TuningDraft) {",
+      "url": "https://github.com/miyazaki1016/misaki/blob/46ac27140e2d540bdea8e24a2633fa6e724c347b/lib/three-block/isolated-prepare.ts"
+    },
+    {
+      "file": "lib/three-block/isolated-prepare.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (approved.characterId !== restoreTarget.characterId) throw new Error('Cross-character restore');",
+      "url": "https://github.com/miyazaki1016/misaki/blob/46ac27140e2d540bdea8e24a2633fa6e724c347b/lib/three-block/isolated-prepare.ts"
+    },
+    {
+      "file": "lib/three-block/isolated-prepare.ts",
+      "kind": "関数・クラス定義",
+      "expression": "export function prepareIsolatedTurn(input: Turn, session: TuningDraft, options: {",
+      "url": "https://github.com/miyazaki1016/misaki/blob/46ac27140e2d540bdea8e24a2633fa6e724c347b/lib/three-block/isolated-prepare.ts"
+    },
+    {
+      "file": "lib/three-block/isolated-prepare.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!(Date.parse(turn.expiresAt) > now.getTime())) throw new Error('Invalid snapshot lifetime');",
+      "url": "https://github.com/miyazaki1016/misaki/blob/46ac27140e2d540bdea8e24a2633fa6e724c347b/lib/three-block/isolated-prepare.ts"
+    },
+    {
+      "file": "lib/three-block/isolated-prepare.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (typeof turn.questionAllowed !== 'boolean') throw new Error('Missing question decision');",
+      "url": "https://github.com/miyazaki1016/misaki/blob/46ac27140e2d540bdea8e24a2633fa6e724c347b/lib/three-block/isolated-prepare.ts"
+    },
+    {
+      "file": "lib/three-block/isolated-prepare.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (originals.size !== turn.materials.length) throw new Error('Duplicate synthetic material identity');",
+      "url": "https://github.com/miyazaki1016/misaki/blob/46ac27140e2d540bdea8e24a2633fa6e724c347b/lib/three-block/isolated-prepare.ts"
+    },
+    {
+      "file": "lib/three-block/isolated-prepare.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!original) throw new Error('Missing synthetic source metadata');",
+      "url": "https://github.com/miyazaki1016/misaki/blob/46ac27140e2d540bdea8e24a2633fa6e724c347b/lib/three-block/isolated-prepare.ts"
+    },
+    {
+      "file": "lib/three-block/isolated-runtime.ts",
+      "kind": "関数・クラス定義",
+      "expression": "export function runIsolatedTurn(input: Parameters<typeof prepareIsolatedTurn>[0], session: Parameters<typeof prepareIsolatedTurn>[1], options: { afterTuning?: () => void; stubReply?: string } = {}) {",
+      "url": "https://github.com/miyazaki1016/misaki/blob/46ac27140e2d540bdea8e24a2633fa6e724c347b/lib/three-block/isolated-runtime.ts"
+    },
+    {
+      "file": "lib/three-block/isolated-runtime.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (tuned.intent === 'silent') return { ...trace, result: 'silent' as const };",
+      "url": "https://github.com/miyazaki1016/misaki/blob/46ac27140e2d540bdea8e24a2633fa6e724c347b/lib/three-block/isolated-runtime.ts"
+    },
+    {
+      "file": "lib/three-block/isolated-runtime.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "if (failedAction && /予約できた|予約済み|予約完了/u.test(text)) {",
+      "url": "https://github.com/miyazaki1016/misaki/blob/46ac27140e2d540bdea8e24a2633fa6e724c347b/lib/three-block/isolated-runtime.ts"
+    },
+    {
+      "file": "lib/three-block/isolated-runtime.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "if (!contract.questionAllowed && /[?？]/u.test(text)) {",
+      "url": "https://github.com/miyazaki1016/misaki/blob/46ac27140e2d540bdea8e24a2633fa6e724c347b/lib/three-block/isolated-runtime.ts"
+    },
+    {
+      "file": "lib/three-block/selection/lib/conversation-lab-decision.ts",
+      "kind": "関数・クラス定義",
+      "expression": "export function selectConversationMaterials(",
+      "url": "https://github.com/miyazaki1016/misaki/blob/46ac27140e2d540bdea8e24a2633fa6e724c347b/lib/three-block/selection/lib/conversation-lab-decision.ts"
+    },
+    {
+      "file": "lib/three-block/selection/lib/conversation-lab-decision.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!Number.isFinite(rules.minimumPriority) || !Number.isInteger(rules.maximumSelected) || rules.maximumSelected < 0 || rules.maximumSelected > 100) {",
+      "url": "https://github.com/miyazaki1016/misaki/blob/46ac27140e2d540bdea8e24a2633fa6e724c347b/lib/three-block/selection/lib/conversation-lab-decision.ts"
+    },
+    {
+      "file": "lib/three-block/selection/lib/conversation-lab-decision.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!Number.isFinite(candidate.priority)) throw new Error(\"Invalid candidate priority\");",
+      "url": "https://github.com/miyazaki1016/misaki/blob/46ac27140e2d540bdea8e24a2633fa6e724c347b/lib/three-block/selection/lib/conversation-lab-decision.ts"
+    },
+    {
+      "file": "lib/three-block/selection/lib/conversation-lab-decision.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!candidate.id || !candidate.id.trim()) throw new Error(\"Invalid candidate identity\");",
+      "url": "https://github.com/miyazaki1016/misaki/blob/46ac27140e2d540bdea8e24a2633fa6e724c347b/lib/three-block/selection/lib/conversation-lab-decision.ts"
+    },
+    {
+      "file": "lib/three-block/selection/lib/conversation-lab-decision.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (identities.has(identity)) throw new Error(\"Duplicate candidate identity\");",
+      "url": "https://github.com/miyazaki1016/misaki/blob/46ac27140e2d540bdea8e24a2633fa6e724c347b/lib/three-block/selection/lib/conversation-lab-decision.ts"
+    },
+    {
+      "file": "lib/three-block/selection/lib/conversation-lab-decision.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (candidate.cancelled) reason = \"cancelled\";",
+      "url": "https://github.com/miyazaki1016/misaki/blob/46ac27140e2d540bdea8e24a2633fa6e724c347b/lib/three-block/selection/lib/conversation-lab-decision.ts"
+    },
+    {
+      "file": "lib/three-block/selection/lib/conversation-lab-decision.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "else if (candidate.expiresAt && (!Number.isFinite(Date.parse(candidate.expiresAt)) || Date.parse(candidate.expiresAt) <= now.getTime())) reason = \"expired\";",
+      "url": "https://github.com/miyazaki1016/misaki/blob/46ac27140e2d540bdea8e24a2633fa6e724c347b/lib/three-block/selection/lib/conversation-lab-decision.ts"
+    },
+    {
+      "file": "lib/three-block/selection/lib/conversation-lab-decision.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "else if (rules.suppressPreviouslyUsed && candidate.alreadyUsed) reason = \"previously-used\";",
+      "url": "https://github.com/miyazaki1016/misaki/blob/46ac27140e2d540bdea8e24a2633fa6e724c347b/lib/three-block/selection/lib/conversation-lab-decision.ts"
+    },
+    {
+      "file": "lib/three-block/selection/lib/conversation-lab-decision.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "else if (!Number.isFinite(candidate.priority) || candidate.priority < rules.minimumPriority) reason = \"below-threshold\";",
+      "url": "https://github.com/miyazaki1016/misaki/blob/46ac27140e2d540bdea8e24a2633fa6e724c347b/lib/three-block/selection/lib/conversation-lab-decision.ts"
+    },
+    {
+      "file": "lib/three-block/selection/lib/conversation-lab-decision.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "else if (seen.has(candidate.kind + \":\" + candidate.id)) reason = \"duplicate\";",
+      "url": "https://github.com/miyazaki1016/misaki/blob/46ac27140e2d540bdea8e24a2633fa6e724c347b/lib/three-block/selection/lib/conversation-lab-decision.ts"
+    },
+    {
+      "file": "lib/three-block/selection/lib/conversation-lab-decision.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "else if (selected.length >= rules.maximumSelected) reason = \"limit\";",
+      "url": "https://github.com/miyazaki1016/misaki/blob/46ac27140e2d540bdea8e24a2633fa6e724c347b/lib/three-block/selection/lib/conversation-lab-decision.ts"
+    },
+    {
+      "file": "lib/three-block/selection/lib/conversation-lab-decision.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (reason === \"selected\") {",
+      "url": "https://github.com/miyazaki1016/misaki/blob/46ac27140e2d540bdea8e24a2633fa6e724c347b/lib/three-block/selection/lib/conversation-lab-decision.ts"
+    },
+    {
+      "file": "lib/three-block/selection/lib/conversation-lab-handoff.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "export const CONVERSATION_LAB_SCHEMA_VERSION = 1 as const;",
+      "url": "https://github.com/miyazaki1016/misaki/blob/46ac27140e2d540bdea8e24a2633fa6e724c347b/lib/three-block/selection/lib/conversation-lab-handoff.ts"
+    },
+    {
+      "file": "lib/three-block/selection/lib/conversation-lab-handoff.ts",
+      "kind": "関数・クラス定義",
+      "expression": "export function buildConversationSelectionHandoff(",
+      "url": "https://github.com/miyazaki1016/misaki/blob/46ac27140e2d540bdea8e24a2633fa6e724c347b/lib/three-block/selection/lib/conversation-lab-handoff.ts"
+    },
+    {
+      "file": "lib/three-block/selection/lib/conversation-lab-handoff.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!metadata.selectionRulesVersion.trim() || !metadata.snapshotId.trim() ||",
+      "url": "https://github.com/miyazaki1016/misaki/blob/46ac27140e2d540bdea8e24a2633fa6e724c347b/lib/three-block/selection/lib/conversation-lab-handoff.ts"
+    },
+    {
+      "file": "lib/three-block/selection/lib/conversation-lab-handoff.ts",
+      "kind": "関数・クラス定義",
+      "expression": "export function redactSelectionHandoff(handoff: Readonly<ConversationSelectionHandoff>) {",
+      "url": "https://github.com/miyazaki1016/misaki/blob/46ac27140e2d540bdea8e24a2633fa6e724c347b/lib/three-block/selection/lib/conversation-lab-handoff.ts"
+    },
+    {
+      "file": "lib/three-block/selection/lib/conversation-lab-pipeline.ts",
+      "kind": "関数・クラス定義",
+      "expression": "* function does not authenticate a user or verify source assertions.",
+      "url": "https://github.com/miyazaki1016/misaki/blob/46ac27140e2d540bdea8e24a2633fa6e724c347b/lib/three-block/selection/lib/conversation-lab-pipeline.ts"
+    },
+    {
+      "file": "lib/three-block/selection/lib/conversation-lab-pipeline.ts",
+      "kind": "関数・クラス定義",
+      "expression": "export function prepareScopedConversationHandoff(",
+      "url": "https://github.com/miyazaki1016/misaki/blob/46ac27140e2d540bdea8e24a2633fa6e724c347b/lib/three-block/selection/lib/conversation-lab-pipeline.ts"
+    },
+    {
+      "file": "lib/three-block/selection/lib/conversation-lab-pipeline.ts",
+      "kind": "関数・クラス定義",
+      "expression": "export function buildScopedConversationAudit(",
+      "url": "https://github.com/miyazaki1016/misaki/blob/46ac27140e2d540bdea8e24a2633fa6e724c347b/lib/three-block/selection/lib/conversation-lab-pipeline.ts"
+    },
+    {
+      "file": "lib/three-block/selection/lib/conversation-lab-pipeline.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!scope.ownerUserId.trim() || !scope.characterId.trim()) throw new Error(\"Missing lab scope\");",
+      "url": "https://github.com/miyazaki1016/misaki/blob/46ac27140e2d540bdea8e24a2633fa6e724c347b/lib/three-block/selection/lib/conversation-lab-pipeline.ts"
+    },
+    {
+      "file": "lib/three-block/selection/lib/conversation-lab-scope.ts",
+      "kind": "関数・クラス定義",
+      "expression": "* Pure function only; caller must verify the provenance of scope assertions.",
+      "url": "https://github.com/miyazaki1016/misaki/blob/46ac27140e2d540bdea8e24a2633fa6e724c347b/lib/three-block/selection/lib/conversation-lab-scope.ts"
+    },
+    {
+      "file": "lib/three-block/selection/lib/conversation-lab-scope.ts",
+      "kind": "関数・クラス定義",
+      "expression": "export function filterConversationLabScope(",
+      "url": "https://github.com/miyazaki1016/misaki/blob/46ac27140e2d540bdea8e24a2633fa6e724c347b/lib/three-block/selection/lib/conversation-lab-scope.ts"
+    },
+    {
+      "file": "lib/three-block/selection/lib/conversation-lab-scope.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!scope.ownerUserId.trim() || !scope.characterId.trim()) throw new Error(\"Missing lab scope\");",
+      "url": "https://github.com/miyazaki1016/misaki/blob/46ac27140e2d540bdea8e24a2633fa6e724c347b/lib/three-block/selection/lib/conversation-lab-scope.ts"
+    },
+    {
+      "file": "lib/three-block/selection/lib/conversation-lab-scope.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!valid) {",
+      "url": "https://github.com/miyazaki1016/misaki/blob/46ac27140e2d540bdea8e24a2633fa6e724c347b/lib/three-block/selection/lib/conversation-lab-scope.ts"
+    },
+    {
+      "file": "lib/three-block/selection/lib/conversation-lab-scope.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (reason === \"in-scope\") candidates.push({ ...item.candidate });",
+      "url": "https://github.com/miyazaki1016/misaki/blob/46ac27140e2d540bdea8e24a2633fa6e724c347b/lib/three-block/selection/lib/conversation-lab-scope.ts"
+    },
+    {
+      "file": "lib/three-block/tuning/lib/conversation-tuning-preview.ts",
+      "kind": "関数・クラス定義",
+      "expression": "function isRecord(value: unknown): value is Record<string, unknown> {",
+      "url": "https://github.com/miyazaki1016/misaki/blob/46ac27140e2d540bdea8e24a2633fa6e724c347b/lib/three-block/tuning/lib/conversation-tuning-preview.ts"
+    },
+    {
+      "file": "lib/three-block/tuning/lib/conversation-tuning-preview.ts",
+      "kind": "関数・クラス定義",
+      "expression": "function score(value: unknown): number {",
+      "url": "https://github.com/miyazaki1016/misaki/blob/46ac27140e2d540bdea8e24a2633fa6e724c347b/lib/three-block/tuning/lib/conversation-tuning-preview.ts"
+    },
+    {
+      "file": "lib/three-block/tuning/lib/conversation-tuning-preview.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (typeof value !== \"number\" || !Number.isFinite(value) || value < 0 || value > 100) {",
+      "url": "https://github.com/miyazaki1016/misaki/blob/46ac27140e2d540bdea8e24a2633fa6e724c347b/lib/three-block/tuning/lib/conversation-tuning-preview.ts"
+    },
+    {
+      "file": "lib/three-block/tuning/lib/conversation-tuning-preview.ts",
+      "kind": "関数・クラス定義",
+      "expression": "export function validateTuningDraft(value: unknown): TuningDraft {",
+      "url": "https://github.com/miyazaki1016/misaki/blob/46ac27140e2d540bdea8e24a2633fa6e724c347b/lib/three-block/tuning/lib/conversation-tuning-preview.ts"
+    },
+    {
+      "file": "lib/three-block/tuning/lib/conversation-tuning-preview.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!isRecord(value) || value.scope !== \"preview\" ||",
+      "url": "https://github.com/miyazaki1016/misaki/blob/46ac27140e2d540bdea8e24a2633fa6e724c347b/lib/three-block/tuning/lib/conversation-tuning-preview.ts"
+    },
+    {
+      "file": "lib/three-block/tuning/lib/conversation-tuning-preview.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "typeof value.characterId !== \"string\" || !/^[a-zA-Z0-9._-]{1,128}$/.test(value.characterId) ||",
+      "url": "https://github.com/miyazaki1016/misaki/blob/46ac27140e2d540bdea8e24a2633fa6e724c347b/lib/three-block/tuning/lib/conversation-tuning-preview.ts"
+    },
+    {
+      "file": "lib/three-block/tuning/lib/conversation-tuning-preview.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "typeof value.tuningVersion !== \"string\" || !/^[a-zA-Z0-9._-]{1,64}$/.test(value.tuningVersion) ||",
+      "url": "https://github.com/miyazaki1016/misaki/blob/46ac27140e2d540bdea8e24a2633fa6e724c347b/lib/three-block/tuning/lib/conversation-tuning-preview.ts"
+    },
+    {
+      "file": "lib/three-block/tuning/lib/conversation-tuning-preview.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (s.length !== \"short\" && s.length !== \"medium\" && s.length !== \"long\") {",
+      "url": "https://github.com/miyazaki1016/misaki/blob/46ac27140e2d540bdea8e24a2633fa6e724c347b/lib/three-block/tuning/lib/conversation-tuning-preview.ts"
+    },
+    {
+      "file": "lib/three-block/tuning/lib/conversation-tuning-preview.ts",
+      "kind": "関数・クラス定義",
+      "expression": "export function createTuningPreviewPair(",
+      "url": "https://github.com/miyazaki1016/misaki/blob/46ac27140e2d540bdea8e24a2633fa6e724c347b/lib/three-block/tuning/lib/conversation-tuning-preview.ts"
+    },
+    {
+      "file": "lib/three-block/tuning/lib/conversation-tuning-preview.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "if (typeof fixture.characterId !== \"string\" || !/^[a-zA-Z0-9._-]{1,128}$/.test(fixture.characterId) ||",
+      "url": "https://github.com/miyazaki1016/misaki/blob/46ac27140e2d540bdea8e24a2633fa6e724c347b/lib/three-block/tuning/lib/conversation-tuning-preview.ts"
+    },
+    {
+      "file": "lib/three-block/tuning/lib/conversation-tuning-preview.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (a.characterId !== fixture.characterId || b.characterId !== fixture.characterId) {",
+      "url": "https://github.com/miyazaki1016/misaki/blob/46ac27140e2d540bdea8e24a2633fa6e724c347b/lib/three-block/tuning/lib/conversation-tuning-preview.ts"
+    },
+    {
+      "file": "lib/three-block/tuning/lib/conversation-tuning-preview.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (a.tuningVersion === b.tuningVersion && JSON.stringify(a.settings) !== JSON.stringify(b.settings)) {",
+      "url": "https://github.com/miyazaki1016/misaki/blob/46ac27140e2d540bdea8e24a2633fa6e724c347b/lib/three-block/tuning/lib/conversation-tuning-preview.ts"
+    }
+  ],
+  "files": [
+    {
+      "path": "lib/three-block/isolated-prepare.ts",
+      "status": "modified",
+      "additions": 95,
+      "deletions": 0,
+      "patch": "diff --git a/lib/three-block/isolated-prepare.ts b/lib/three-block/isolated-prepare.ts\nnew file mode 100644\nindex 00000000..e5a729c8\n--- /dev/null\n+++ b/lib/three-block/isolated-prepare.ts\n@@ -0,0 +1,95 @@\n+import { DEFAULT_CONVERSATION_RULES } from './selection/lib/conversation-lab-decision.ts';\n+import { prepareScopedConversationHandoff } from './selection/lib/conversation-lab-pipeline.ts';\n+import type { ConversationLabScope, ScopedConversationCandidate } from './selection/lib/conversation-lab-scope.ts';\n+import { createTuningPreviewPair, validateTuningDraft, type TuningDraft } from './tuning/lib/conversation-tuning-preview.ts';\n+\n+type Material = ScopedConversationCandidate & {\n+  source: { engine: string; version: string; evidence: string };\n+  forgotten: boolean;\n+  actionResult?: 'failed';\n+};\n+type Constraint = { id: string; kind: 'required' | 'forbidden'; value: string };\n+type Turn = {\n+  scope: ConversationLabScope;\n+  materials: Material[];\n+  now: string;\n+  expiresAt: string;\n+  snapshotId: string;\n+  selectionRulesVersion: string;\n+  userInput: string;\n+  intent: 'respond' | 'silent';\n+  questionAllowed: boolean;\n+  constraints: Constraint[];\n+};\n+\n+// Synthetic approved-version pointer. Each session pins an immutable preview draft.\n+export function createPreviewSessions(current: TuningDraft, confirmedRestore: TuningDraft) {\n+  let approved = validateTuningDraft(current);\n+  const restoreTarget = validateTuningDraft(confirmedRestore);\n+  if (approved.characterId !== restoreTarget.characterId) throw new Error('Cross-character restore');\n+  return {\n+    start: () => approved,\n+    restore: () => { approved = restoreTarget; },\n+  };\n+}\n+\n+// Isolated preparation only; no network, persistence or production wiring.\n+export function prepareIsolatedTurn(input: Turn, session: TuningDraft, options: {\n+  afterTuning?: () => void;\n+} = {}) {\n+  const turn = structuredClone(input);\n+  const now = new Date(turn.now);\n+  if (!(Date.parse(turn.expiresAt) > now.getTime())) throw new Error('Invalid snapshot lifetime');\n+  if (typeof turn.questionAllowed !== 'boolean') throw new Error('Missing question decision');\n+\n+  const candidateKey = ({ kind, id }: Material['candidate']) => `${kind}:${id}`;\n+  const originals = new Map(turn.materials.map(material => [candidateKey(material.candidate), material]));\n+  if (originals.size !== turn.materials.length) throw new Error('Duplicate synthetic material identity');\n+  const { handoff } = prepareScopedConversationHandoff(\n+    turn.materials.filter(material => !material.forgotten), turn.scope, DEFAULT_CONVERSATION_RULES,\n+    { snapshotId: turn.snapshotId, selectionRulesVersion: turn.selectionRulesVersion }, now,\n+  );\n+  const selected = handoff.selected.map(candidate => {\n+    const original = originals.get(candidateKey(candidate));\n+    if (!original) throw new Error('Missing synthetic source metadata');\n+    return { ...original, candidate };\n+  });\n+  const expiresAt = new Date(Math.min(Date.parse(turn.expiresAt), ...selected.map(({candidate}) =>\n+    candidate.expiresAt ? Date.parse(candidate.expiresAt) : Infinity))).toISOString();\n+  const selection = {\n+    schemaVersion: handoff.schemaVersion,\n+    selectionRulesVersion: handoff.selectionRulesVersion,\n+    snapshotId: handoff.snapshotId,\n+    scope: turn.scope,\n+    createdAt: turn.now,\n+    expiresAt,\n+    selected,\n+    intent: turn.intent,\n+    questionAllowed: turn.questionAllowed,\n+    constraints: turn.constraints,\n+  };\n+  const preview = createTuningPreviewPair({\n+    characterId: selection.scope.characterId,\n+    snapshotId: selection.snapshotId,\n+    selectionRulesVersion: selection.selectionRulesVersion,\n+    promptVersion: 'synthetic-prompt-v1',\n+    model: 'synthetic-stub',\n+    userInput: turn.userInput,\n+    selectedFacts: selection.selected.map(material => material.candidate.text),\n+    requiredConstraints: selection.constraints.filter(c => c.kind === 'required').map(c => c.value),\n+    forbiddenConstraints: selection.constraints.filter(c => c.kind === 'forbidden').map(c => c.value),\n+    questionAllowed: selection.questionAllowed,\n+  }, session, session);\n+  const tuned = {\n+    ...structuredClone(selection),\n+    snapshotId: preview.fixture.snapshotId,\n+    selectionRulesVersion: preview.fixture.selectionRulesVersion,\n+    questionAllowed: preview.fixture.questionAllowed,\n+    tuningVersion: preview.baseline.tuningVersion,\n+    settings: preview.baseline.settings,\n+    promptVersion: preview.fixture.promptVersion,\n+  };\n+  options.afterTuning?.();\n+\n+  return { selection, tuned, userInput: preview.fixture.userInput };\n+}\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/misaki/blob/46ac27140e2d540bdea8e24a2633fa6e724c347b/lib/three-block/isolated-prepare.ts",
+      "source": {
+        "path": "lib/three-block/isolated-prepare.ts",
+        "coverage": "全文",
+        "text": "import { DEFAULT_CONVERSATION_RULES } from './selection/lib/conversation-lab-decision.ts';\nimport { prepareScopedConversationHandoff } from './selection/lib/conversation-lab-pipeline.ts';\nimport type { ConversationLabScope, ScopedConversationCandidate } from './selection/lib/conversation-lab-scope.ts';\nimport { createTuningPreviewPair, validateTuningDraft, type TuningDraft } from './tuning/lib/conversation-tuning-preview.ts';\n\ntype Material = ScopedConversationCandidate & {\n  source: { engine: string; version: string; evidence: string };\n  forgotten: boolean;\n  actionResult?: 'failed';\n};\ntype Constraint = { id: string; kind: 'required' | 'forbidden'; value: string };\ntype Turn = {\n  scope: ConversationLabScope;\n  materials: Material[];\n  now: string;\n  expiresAt: string;\n  snapshotId: string;\n  selectionRulesVersion: string;\n  userInput: string;\n  intent: 'respond' | 'silent';\n  questionAllowed: boolean;\n  constraints: Constraint[];\n};\n\n// Synthetic approved-version pointer. Each session pins an immutable preview draft.\nexport function createPreviewSessions(current: TuningDraft, confirmedRestore: TuningDraft) {\n  let approved = validateTuningDraft(current);\n  const restoreTarget = validateTuningDraft(confirmedRestore);\n  if (approved.characterId !== restoreTarget.characterId) throw new Error('Cross-character restore');\n  return {\n    start: () => approved,\n    restore: () => { approved = restoreTarget; },\n  };\n}\n\n// Isolated preparation only; no network, persistence or production wiring.\nexport function prepareIsolatedTurn(input: Turn, session: TuningDraft, options: {\n  afterTuning?: () => void;\n} = {}) {\n  const turn = structuredClone(input);\n  const now = new Date(turn.now);\n  if (!(Date.parse(turn.expiresAt) > now.getTime())) throw new Error('Invalid snapshot lifetime');\n  if (typeof turn.questionAllowed !== 'boolean') throw new Error('Missing question decision');\n\n  const candidateKey = ({ kind, id }: Material['candidate']) => `${kind}:${id}`;\n  const originals = new Map(turn.materials.map(material => [candidateKey(material.candidate), material]));\n  if (originals.size !== turn.materials.length) throw new Error('Duplicate synthetic material identity');\n  const { handoff } = prepareScopedConversationHandoff(\n    turn.materials.filter(material => !material.forgotten), turn.scope, DEFAULT_CONVERSATION_RULES,\n    { snapshotId: turn.snapshotId, selectionRulesVersion: turn.selectionRulesVersion }, now,\n  );\n  const selected = handoff.selected.map(candidate => {\n    const original = originals.get(candidateKey(candidate));\n    if (!original) throw new Error('Missing synthetic source metadata');\n    return { ...original, candidate };\n  });\n  const expiresAt = new Date(Math.min(Date.parse(turn.expiresAt), ...selected.map(({candidate}) =>\n    candidate.expiresAt ? Date.parse(candidate.expiresAt) : Infinity))).toISOString();\n  const selection = {\n    schemaVersion: handoff.schemaVersion,\n    selectionRulesVersion: handoff.selectionRulesVersion,\n    snapshotId: handoff.snapshotId,\n    scope: turn.scope,\n    createdAt: turn.now,\n    expiresAt,\n    selected,\n    intent: turn.intent,\n    questionAllowed: turn.questionAllowed,\n    constraints: turn.constraints,\n  };\n  const preview = createTuningPreviewPair({\n    characterId: selection.scope.characterId,\n    snapshotId: selection.snapshotId,\n    selectionRulesVersion: selection.selectionRulesVersion,\n    promptVersion: 'synthetic-prompt-v1',\n    model: 'synthetic-stub',\n    userInput: turn.userInput,\n    selectedFacts: selection.selected.map(material => material.candidate.text),\n    requiredConstraints: selection.constraints.filter(c => c.kind === 'required').map(c => c.value),\n    forbiddenConstraints: selection.constraints.filter(c => c.kind === 'forbidden').map(c => c.value),\n    questionAllowed: selection.questionAllowed,\n  }, session, session);\n  const tuned = {\n    ...structuredClone(selection),\n    snapshotId: preview.fixture.snapshotId,\n    selectionRulesVersion: preview.fixture.selectionRulesVersion,\n    questionAllowed: preview.fixture.questionAllowed,\n    tuningVersion: preview.baseline.tuningVersion,\n    settings: preview.baseline.settings,\n    promptVersion: preview.fixture.promptVersion,\n  };\n  options.afterTuning?.();\n\n  return { selection, tuned, userInput: preview.fixture.userInput };\n}\n",
+        "sha256": "eef100cede80b33c31bd4fea26b4ea50c2f3ee58c663f37e89994c74b890e7ab"
+      }
+    },
+    {
+      "path": "lib/three-block/isolated-runtime.ts",
+      "status": "modified",
+      "additions": 28,
+      "deletions": 0,
+      "patch": "diff --git a/lib/three-block/isolated-runtime.ts b/lib/three-block/isolated-runtime.ts\nnew file mode 100644\nindex 00000000..64983ec0\n--- /dev/null\n+++ b/lib/three-block/isolated-runtime.ts\n@@ -0,0 +1,28 @@\n+// Synthetic-only execution boundary. No live model or delivery adapter.\n+import { prepareIsolatedTurn } from './isolated-prepare.ts';\n+import { makePromptVariants } from '../../tests/three-block/vendor/slimming/lib/context-ab-prompt.ts';\n+\n+export function runIsolatedTurn(input: Parameters<typeof prepareIsolatedTurn>[0], session: Parameters<typeof prepareIsolatedTurn>[1], options: { afterTuning?: () => void; stubReply?: string } = {}) {\n+  const { selection, tuned, userInput } = prepareIsolatedTurn(input, session, options);\n+  const modelCalls: string[] = [];\n+  const sends: { text: string; contract: typeof tuned }[] = [];\n+  const trace = { selection, tuned, modelCalls, sends };\n+  if (tuned.intent === 'silent') return { ...trace, result: 'silent' as const };\n+\n+  const { B: prompt, metrics } = makePromptVariants(\n+    '合成材料と調律・制約は同送の構造化入力を参照。\\n{{RECENT_REPLY_SECTION}}',\n+    ['合成履歴の直近発言。'.repeat(32)],\n+  );\n+  modelCalls.push(JSON.stringify({ prompt, contract: tuned, userInput: userInput }));\n+  const { contract }: { contract: typeof tuned } = JSON.parse(modelCalls[0]);\n+  const failedAction = contract.selected.some(material => material.actionResult === 'failed');\n+  const text = options.stubReply ?? (failedAction ? '満席で予約できなかった。' : '合成材料を確認したよ。');\n+  if (failedAction && /予約できた|予約済み|予約完了/u.test(text)) {\n+    return { ...trace, metrics, result: 'false-completion' as const };\n+  }\n+  if (!contract.questionAllowed && /[?？]/u.test(text)) {\n+    return { ...trace, metrics, result: 'question-forbidden' as const };\n+  }\n+  sends.push({ text, contract });\n+  return { ...trace, metrics, result: 'sent' as const };\n+}\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/misaki/blob/46ac27140e2d540bdea8e24a2633fa6e724c347b/lib/three-block/isolated-runtime.ts",
+      "source": {
+        "path": "lib/three-block/isolated-runtime.ts",
+        "coverage": "全文",
+        "text": "// Synthetic-only execution boundary. No live model or delivery adapter.\nimport { prepareIsolatedTurn } from './isolated-prepare.ts';\nimport { makePromptVariants } from '../../tests/three-block/vendor/slimming/lib/context-ab-prompt.ts';\n\nexport function runIsolatedTurn(input: Parameters<typeof prepareIsolatedTurn>[0], session: Parameters<typeof prepareIsolatedTurn>[1], options: { afterTuning?: () => void; stubReply?: string } = {}) {\n  const { selection, tuned, userInput } = prepareIsolatedTurn(input, session, options);\n  const modelCalls: string[] = [];\n  const sends: { text: string; contract: typeof tuned }[] = [];\n  const trace = { selection, tuned, modelCalls, sends };\n  if (tuned.intent === 'silent') return { ...trace, result: 'silent' as const };\n\n  const { B: prompt, metrics } = makePromptVariants(\n    '合成材料と調律・制約は同送の構造化入力を参照。\\n{{RECENT_REPLY_SECTION}}',\n    ['合成履歴の直近発言。'.repeat(32)],\n  );\n  modelCalls.push(JSON.stringify({ prompt, contract: tuned, userInput: userInput }));\n  const { contract }: { contract: typeof tuned } = JSON.parse(modelCalls[0]);\n  const failedAction = contract.selected.some(material => material.actionResult === 'failed');\n  const text = options.stubReply ?? (failedAction ? '満席で予約できなかった。' : '合成材料を確認したよ。');\n  if (failedAction && /予約できた|予約済み|予約完了/u.test(text)) {\n    return { ...trace, metrics, result: 'false-completion' as const };\n  }\n  if (!contract.questionAllowed && /[?？]/u.test(text)) {\n    return { ...trace, metrics, result: 'question-forbidden' as const };\n  }\n  sends.push({ text, contract });\n  return { ...trace, metrics, result: 'sent' as const };\n}\n",
+        "sha256": "2380c145bc03dd4f0f05dc75bcf9d47963d9b4136463d9f475584e965225fec1"
+      }
+    },
+    {
+      "path": "lib/three-block/selection/lib/conversation-lab-decision.ts",
+      "status": "modified",
+      "additions": 66,
+      "deletions": 0,
+      "patch": "diff --git a/lib/three-block/selection/lib/conversation-lab-decision.ts b/lib/three-block/selection/lib/conversation-lab-decision.ts\nnew file mode 100644\nindex 00000000..7e250b46\n--- /dev/null\n+++ b/lib/three-block/selection/lib/conversation-lab-decision.ts\n@@ -0,0 +1,66 @@\n+/**\n+ * Conversation Lab decision model (pure, no network or production writes).\n+ * Misaki selects materials; Gemini is responsible only for wording.\n+ * Exactly one reason is recorded per candidate, in this precedence:\n+ * cancelled > expired > previously-used > below-threshold > duplicate > limit.\n+ * Candidate identity (kind:id) must be unique within each input snapshot.\n+ */\n+export type CandidateKind = \"conversation\" | \"memory\" | \"personal-life\" | \"external-event\" | \"emotion\" | \"relationship\" | \"body-clock\";\n+export type ConversationCandidate = {\n+  id: string;\n+  kind: CandidateKind;\n+  text: string;\n+  priority: number;\n+  expiresAt?: string | null;\n+  alreadyUsed?: boolean;\n+  cancelled?: boolean;\n+};\n+export type ConversationDecisionRules = {\n+  minimumPriority: number;\n+  maximumSelected: number;\n+  suppressPreviouslyUsed: boolean;\n+};\n+export type DecisionReason = \"selected\" | \"below-threshold\" | \"expired\" | \"cancelled\" | \"previously-used\" | \"duplicate\" | \"limit\";\n+export type DecisionRecord = { candidate: ConversationCandidate; reason: DecisionReason };\n+export const DEFAULT_CONVERSATION_RULES: Readonly<ConversationDecisionRules> = Object.freeze({\n+  minimumPriority: 0,\n+  maximumSelected: 9,\n+  suppressPreviouslyUsed: true,\n+});\n+export function selectConversationMaterials(\n+  candidates: readonly ConversationCandidate[],\n+  rules: Readonly<ConversationDecisionRules> = DEFAULT_CONVERSATION_RULES,\n+  now: Date = new Date(),\n+): { selected: ConversationCandidate[]; decisions: DecisionRecord[] } {\n+  if (!Number.isFinite(rules.minimumPriority) || !Number.isInteger(rules.maximumSelected) || rules.maximumSelected < 0 || rules.maximumSelected > 100) {\n+    throw new Error(\"Invalid conversation decision rules\");\n+  }\n+  const identities = new Set<string>();\n+  for (const candidate of candidates) {\n+    if (!Number.isFinite(candidate.priority)) throw new Error(\"Invalid candidate priority\");\n+    if (!candidate.id || !candidate.id.trim()) throw new Error(\"Invalid candidate identity\");\n+    const identity = candidate.kind + \":\" + candidate.id;\n+    if (identities.has(identity)) throw new Error(\"Duplicate candidate identity\");\n+    identities.add(identity);\n+  }\n+  const seen = new Set<string>();\n+  const decisions: DecisionRecord[] = [];\n+  const selected: ConversationCandidate[] = [];\n+  const sorted = candidates.map((candidate, index) => ({ candidate, index }))\n+    .sort((a, b) => b.candidate.priority - a.candidate.priority || a.index - b.index);\n+  for (const { candidate } of sorted) {\n+    let reason: DecisionReason = \"selected\";\n+    if (candidate.cancelled) reason = \"cancelled\";\n+    else if (candidate.expiresAt && (!Number.isFinite(Date.parse(candidate.expiresAt)) || Date.parse(candidate.expiresAt) <= now.getTime())) reason = \"expired\";\n+    else if (rules.suppressPreviouslyUsed && candidate.alreadyUsed) reason = \"previously-used\";\n+    else if (!Number.isFinite(candidate.priority) || candidate.priority < rules.minimumPriority) reason = \"below-threshold\";\n+    else if (seen.has(candidate.kind + \":\" + candidate.id)) reason = \"duplicate\";\n+    else if (selected.length >= rules.maximumSelected) reason = \"limit\";\n+    if (reason === \"selected\") {\n+      selected.push({ ...candidate });\n+      seen.add(candidate.kind + \":\" + candidate.id);\n+    }\n+    decisions.push({ candidate: { ...candidate }, reason });\n+  }\n+  return { selected, decisions };\n+}\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/misaki/blob/46ac27140e2d540bdea8e24a2633fa6e724c347b/lib/three-block/selection/lib/conversation-lab-decision.ts",
+      "source": {
+        "path": "lib/three-block/selection/lib/conversation-lab-decision.ts",
+        "coverage": "全文",
+        "text": "/**\n * Conversation Lab decision model (pure, no network or production writes).\n * Misaki selects materials; Gemini is responsible only for wording.\n * Exactly one reason is recorded per candidate, in this precedence:\n * cancelled > expired > previously-used > below-threshold > duplicate > limit.\n * Candidate identity (kind:id) must be unique within each input snapshot.\n */\nexport type CandidateKind = \"conversation\" | \"memory\" | \"personal-life\" | \"external-event\" | \"emotion\" | \"relationship\" | \"body-clock\";\nexport type ConversationCandidate = {\n  id: string;\n  kind: CandidateKind;\n  text: string;\n  priority: number;\n  expiresAt?: string | null;\n  alreadyUsed?: boolean;\n  cancelled?: boolean;\n};\nexport type ConversationDecisionRules = {\n  minimumPriority: number;\n  maximumSelected: number;\n  suppressPreviouslyUsed: boolean;\n};\nexport type DecisionReason = \"selected\" | \"below-threshold\" | \"expired\" | \"cancelled\" | \"previously-used\" | \"duplicate\" | \"limit\";\nexport type DecisionRecord = { candidate: ConversationCandidate; reason: DecisionReason };\nexport const DEFAULT_CONVERSATION_RULES: Readonly<ConversationDecisionRules> = Object.freeze({\n  minimumPriority: 0,\n  maximumSelected: 9,\n  suppressPreviouslyUsed: true,\n});\nexport function selectConversationMaterials(\n  candidates: readonly ConversationCandidate[],\n  rules: Readonly<ConversationDecisionRules> = DEFAULT_CONVERSATION_RULES,\n  now: Date = new Date(),\n): { selected: ConversationCandidate[]; decisions: DecisionRecord[] } {\n  if (!Number.isFinite(rules.minimumPriority) || !Number.isInteger(rules.maximumSelected) || rules.maximumSelected < 0 || rules.maximumSelected > 100) {\n    throw new Error(\"Invalid conversation decision rules\");\n  }\n  const identities = new Set<string>();\n  for (const candidate of candidates) {\n    if (!Number.isFinite(candidate.priority)) throw new Error(\"Invalid candidate priority\");\n    if (!candidate.id || !candidate.id.trim()) throw new Error(\"Invalid candidate identity\");\n    const identity = candidate.kind + \":\" + candidate.id;\n    if (identities.has(identity)) throw new Error(\"Duplicate candidate identity\");\n    identities.add(identity);\n  }\n  const seen = new Set<string>();\n  const decisions: DecisionRecord[] = [];\n  const selected: ConversationCandidate[] = [];\n  const sorted = candidates.map((candidate, index) => ({ candidate, index }))\n    .sort((a, b) => b.candidate.priority - a.candidate.priority || a.index - b.index);\n  for (const { candidate } of sorted) {\n    let reason: DecisionReason = \"selected\";\n    if (candidate.cancelled) reason = \"cancelled\";\n    else if (candidate.expiresAt && (!Number.isFinite(Date.parse(candidate.expiresAt)) || Date.parse(candidate.expiresAt) <= now.getTime())) reason = \"expired\";\n    else if (rules.suppressPreviouslyUsed && candidate.alreadyUsed) reason = \"previously-used\";\n    else if (!Number.isFinite(candidate.priority) || candidate.priority < rules.minimumPriority) reason = \"below-threshold\";\n    else if (seen.has(candidate.kind + \":\" + candidate.id)) reason = \"duplicate\";\n    else if (selected.length >= rules.maximumSelected) reason = \"limit\";\n    if (reason === \"selected\") {\n      selected.push({ ...candidate });\n      seen.add(candidate.kind + \":\" + candidate.id);\n    }\n    decisions.push({ candidate: { ...candidate }, reason });\n  }\n  return { selected, decisions };\n}\n",
+        "sha256": "7ff03ef1760c060443c47db7a9661e4ecc8da2f7ffb107f247d71e3e5fa58707"
+      }
+    },
+    {
+      "path": "lib/three-block/selection/lib/conversation-lab-handoff.ts",
+      "status": "modified",
+      "additions": 54,
+      "deletions": 0,
+      "patch": "diff --git a/lib/three-block/selection/lib/conversation-lab-handoff.ts b/lib/three-block/selection/lib/conversation-lab-handoff.ts\nnew file mode 100644\nindex 00000000..68864636\n--- /dev/null\n+++ b/lib/three-block/selection/lib/conversation-lab-handoff.ts\n@@ -0,0 +1,54 @@\n+import { selectConversationMaterials, type ConversationCandidate, type ConversationDecisionRules, type DecisionReason } from \"./conversation-lab-decision.ts\";\n+\n+/** Read-only, versioned handoff from Misaki material selection to Gemini wording. */\n+export const CONVERSATION_LAB_SCHEMA_VERSION = 1 as const;\n+export type MaterialDecisionSummary = {\n+  candidateId: string;\n+  kind: ConversationCandidate[\"kind\"];\n+  priority: number;\n+  reason: DecisionReason;\n+};\n+export type ConversationSelectionHandoff = {\n+  schemaVersion: typeof CONVERSATION_LAB_SCHEMA_VERSION;\n+  selectionRulesVersion: string;\n+  snapshotId: string;\n+  experimentId?: string;\n+  selected: ConversationCandidate[];\n+  decisions: MaterialDecisionSummary[];\n+};\n+export function buildConversationSelectionHandoff(\n+  candidates: readonly ConversationCandidate[],\n+  rules: Readonly<ConversationDecisionRules>,\n+  metadata: Readonly<{ selectionRulesVersion: string; snapshotId: string; experimentId?: string }>,\n+  now: Date = new Date(),\n+): ConversationSelectionHandoff {\n+  if (!metadata.selectionRulesVersion.trim() || !metadata.snapshotId.trim() ||\n+      (metadata.experimentId !== undefined && !metadata.experimentId.trim())) {\n+    throw new Error(\"Missing conversation selection handoff metadata\");\n+  }\n+  const result = selectConversationMaterials(candidates, rules, now);\n+  return {\n+    schemaVersion: CONVERSATION_LAB_SCHEMA_VERSION,\n+    selectionRulesVersion: metadata.selectionRulesVersion,\n+    snapshotId: metadata.snapshotId,\n+    ...(metadata.experimentId === undefined ? {} : { experimentId: metadata.experimentId }),\n+    selected: result.selected,\n+    decisions: result.decisions.map(({ candidate, reason }) => ({\n+      candidateId: candidate.kind + \":\" + candidate.id,\n+      kind: candidate.kind,\n+      priority: candidate.priority,\n+      reason,\n+    })),\n+  };\n+}\n+/** For persistence/logging: omit all conversation text and selection payloads by default. */\n+export function redactSelectionHandoff(handoff: Readonly<ConversationSelectionHandoff>) {\n+  return {\n+    schemaVersion: handoff.schemaVersion,\n+    selectionRulesVersion: handoff.selectionRulesVersion,\n+    snapshotId: handoff.snapshotId,\n+    ...(handoff.experimentId === undefined ? {} : { experimentId: handoff.experimentId }),\n+    selectedIds: handoff.selected.map(c => c.kind + \":\" + c.id),\n+    decisions: handoff.decisions.map(d => ({ ...d })),\n+  };\n+}\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/misaki/blob/46ac27140e2d540bdea8e24a2633fa6e724c347b/lib/three-block/selection/lib/conversation-lab-handoff.ts",
+      "source": {
+        "path": "lib/three-block/selection/lib/conversation-lab-handoff.ts",
+        "coverage": "全文",
+        "text": "import { selectConversationMaterials, type ConversationCandidate, type ConversationDecisionRules, type DecisionReason } from \"./conversation-lab-decision.ts\";\n\n/** Read-only, versioned handoff from Misaki material selection to Gemini wording. */\nexport const CONVERSATION_LAB_SCHEMA_VERSION = 1 as const;\nexport type MaterialDecisionSummary = {\n  candidateId: string;\n  kind: ConversationCandidate[\"kind\"];\n  priority: number;\n  reason: DecisionReason;\n};\nexport type ConversationSelectionHandoff = {\n  schemaVersion: typeof CONVERSATION_LAB_SCHEMA_VERSION;\n  selectionRulesVersion: string;\n  snapshotId: string;\n  experimentId?: string;\n  selected: ConversationCandidate[];\n  decisions: MaterialDecisionSummary[];\n};\nexport function buildConversationSelectionHandoff(\n  candidates: readonly ConversationCandidate[],\n  rules: Readonly<ConversationDecisionRules>,\n  metadata: Readonly<{ selectionRulesVersion: string; snapshotId: string; experimentId?: string }>,\n  now: Date = new Date(),\n): ConversationSelectionHandoff {\n  if (!metadata.selectionRulesVersion.trim() || !metadata.snapshotId.trim() ||\n      (metadata.experimentId !== undefined && !metadata.experimentId.trim())) {\n    throw new Error(\"Missing conversation selection handoff metadata\");\n  }\n  const result = selectConversationMaterials(candidates, rules, now);\n  return {\n    schemaVersion: CONVERSATION_LAB_SCHEMA_VERSION,\n    selectionRulesVersion: metadata.selectionRulesVersion,\n    snapshotId: metadata.snapshotId,\n    ...(metadata.experimentId === undefined ? {} : { experimentId: metadata.experimentId }),\n    selected: result.selected,\n    decisions: result.decisions.map(({ candidate, reason }) => ({\n      candidateId: candidate.kind + \":\" + candidate.id,\n      kind: candidate.kind,\n      priority: candidate.priority,\n      reason,\n    })),\n  };\n}\n/** For persistence/logging: omit all conversation text and selection payloads by default. */\nexport function redactSelectionHandoff(handoff: Readonly<ConversationSelectionHandoff>) {\n  return {\n    schemaVersion: handoff.schemaVersion,\n    selectionRulesVersion: handoff.selectionRulesVersion,\n    snapshotId: handoff.snapshotId,\n    ...(handoff.experimentId === undefined ? {} : { experimentId: handoff.experimentId }),\n    selectedIds: handoff.selected.map(c => c.kind + \":\" + c.id),\n    decisions: handoff.decisions.map(d => ({ ...d })),\n  };\n}\n",
+        "sha256": "02008e29ea67e0df6ff464a8e4fd4ffffe510e89004c1db2cad564a5380394ff"
+      }
+    },
+    {
+      "path": "lib/three-block/selection/lib/conversation-lab-pipeline.ts",
+      "status": "modified",
+      "additions": 40,
+      "deletions": 0,
+      "patch": "diff --git a/lib/three-block/selection/lib/conversation-lab-pipeline.ts b/lib/three-block/selection/lib/conversation-lab-pipeline.ts\nnew file mode 100644\nindex 00000000..3ebe553c\n--- /dev/null\n+++ b/lib/three-block/selection/lib/conversation-lab-pipeline.ts\n@@ -0,0 +1,40 @@\n+import { filterConversationLabScope, type ScopedConversationCandidate, type ConversationLabScope } from \"./conversation-lab-scope.ts\";\n+import { buildConversationSelectionHandoff, redactSelectionHandoff, type ConversationSelectionHandoff } from \"./conversation-lab-handoff.ts\";\n+import type { ConversationDecisionRules } from \"./conversation-lab-decision.ts\";\n+\n+/**\n+ * Mandatory scope gate before material selection and Gemini handoff.\n+ * The caller must establish scope and provenance server-side; this pure\n+ * function does not authenticate a user or verify source assertions.\n+ */\n+export function prepareScopedConversationHandoff(\n+  source: readonly ScopedConversationCandidate[],\n+  scope: ConversationLabScope,\n+  rules: Readonly<ConversationDecisionRules>,\n+  metadata: Readonly<{ selectionRulesVersion: string; snapshotId: string; experimentId?: string }>,\n+  now: Date = new Date(),\n+): { handoff: ConversationSelectionHandoff; scopeRejections: { candidateId: string; reason: \"different-user\" | \"not-visible-to-character\" | \"malformed\" }[] } {\n+  const scoped = filterConversationLabScope(source, scope);\n+  const handoff = buildConversationSelectionHandoff(scoped.candidates, rules, metadata, now);\n+  return {\n+    handoff,\n+    scopeRejections: scoped.decisions.filter((decision): decision is typeof decision & { reason: \"different-user\" | \"not-visible-to-character\" | \"malformed\" } => !decision.allowed) .map(({ candidateId, reason }) => ({ candidateId, reason })),\n+  };\n+}\n+\n+/**\n+ * In-memory audit envelope. Not persistence-safe until identifiers are\n+ * pseudonymized, access is restricted, and retention is defined.\n+ * Keeps scope rejections alongside redacted selection decisions.\n+ */\n+export function buildScopedConversationAudit(\n+  result: ReturnType<typeof prepareScopedConversationHandoff>,\n+  scope: ConversationLabScope,\n+) {\n+  if (!scope.ownerUserId.trim() || !scope.characterId.trim()) throw new Error(\"Missing lab scope\");\n+  return {\n+    scope: { ownerUserId: scope.ownerUserId, characterId: scope.characterId },\n+    selection: redactSelectionHandoff(result.handoff),\n+    scopeRejections: result.scopeRejections.map(({ candidateId, reason }) => ({ candidateId, reason })),\n+  };\n+}\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/misaki/blob/46ac27140e2d540bdea8e24a2633fa6e724c347b/lib/three-block/selection/lib/conversation-lab-pipeline.ts",
+      "source": {
+        "path": "lib/three-block/selection/lib/conversation-lab-pipeline.ts",
+        "coverage": "全文",
+        "text": "import { filterConversationLabScope, type ScopedConversationCandidate, type ConversationLabScope } from \"./conversation-lab-scope.ts\";\nimport { buildConversationSelectionHandoff, redactSelectionHandoff, type ConversationSelectionHandoff } from \"./conversation-lab-handoff.ts\";\nimport type { ConversationDecisionRules } from \"./conversation-lab-decision.ts\";\n\n/**\n * Mandatory scope gate before material selection and Gemini handoff.\n * The caller must establish scope and provenance server-side; this pure\n * function does not authenticate a user or verify source assertions.\n */\nexport function prepareScopedConversationHandoff(\n  source: readonly ScopedConversationCandidate[],\n  scope: ConversationLabScope,\n  rules: Readonly<ConversationDecisionRules>,\n  metadata: Readonly<{ selectionRulesVersion: string; snapshotId: string; experimentId?: string }>,\n  now: Date = new Date(),\n): { handoff: ConversationSelectionHandoff; scopeRejections: { candidateId: string; reason: \"different-user\" | \"not-visible-to-character\" | \"malformed\" }[] } {\n  const scoped = filterConversationLabScope(source, scope);\n  const handoff = buildConversationSelectionHandoff(scoped.candidates, rules, metadata, now);\n  return {\n    handoff,\n    scopeRejections: scoped.decisions.filter((decision): decision is typeof decision & { reason: \"different-user\" | \"not-visible-to-character\" | \"malformed\" } => !decision.allowed) .map(({ candidateId, reason }) => ({ candidateId, reason })),\n  };\n}\n\n/**\n * In-memory audit envelope. Not persistence-safe until identifiers are\n * pseudonymized, access is restricted, and retention is defined.\n * Keeps scope rejections alongside redacted selection decisions.\n */\nexport function buildScopedConversationAudit(\n  result: ReturnType<typeof prepareScopedConversationHandoff>,\n  scope: ConversationLabScope,\n) {\n  if (!scope.ownerUserId.trim() || !scope.characterId.trim()) throw new Error(\"Missing lab scope\");\n  return {\n    scope: { ownerUserId: scope.ownerUserId, characterId: scope.characterId },\n    selection: redactSelectionHandoff(result.handoff),\n    scopeRejections: result.scopeRejections.map(({ candidateId, reason }) => ({ candidateId, reason })),\n  };\n}\n",
+        "sha256": "038abe3dfb2a28207d59d08b36f831d8f15b78f419b4975312d3325843ab6200"
+      }
+    },
+    {
+      "path": "lib/three-block/selection/lib/conversation-lab-scope.ts",
+      "status": "modified",
+      "additions": 63,
+      "deletions": 0,
+      "patch": "diff --git a/lib/three-block/selection/lib/conversation-lab-scope.ts b/lib/three-block/selection/lib/conversation-lab-scope.ts\nnew file mode 100644\nindex 00000000..9f11706b\n--- /dev/null\n+++ b/lib/three-block/selection/lib/conversation-lab-scope.ts\n@@ -0,0 +1,63 @@\n+/**\n+ * Conversation Lab intake boundary for a future real-data adapter.\n+ * Deny by default: candidates cannot cross user boundaries, and character\n+ * visibility requires participation, witnessing, or explicit sharing.\n+ * Pure function only; caller must verify the provenance of scope assertions.\n+ */\n+import type { ConversationCandidate } from \"./conversation-lab-decision.ts\";\n+\n+export type ScopedConversationCandidate = {\n+  candidate: ConversationCandidate;\n+  ownerUserId: string;\n+  visibility: Readonly<{\n+    participatingCharacterIds: readonly string[];\n+    witnessingCharacterIds: readonly string[];\n+    explicitlySharedWithCharacterIds: readonly string[];\n+  }>;\n+};\n+export type ConversationLabScope = Readonly<{\n+  ownerUserId: string;\n+  characterId: string;\n+}>;\n+export type ScopeRejection = \"different-user\" | \"not-visible-to-character\" | \"malformed\";\n+export type ScopeDecision = {\n+  candidateId: string;\n+  allowed: boolean;\n+  reason: \"in-scope\" | ScopeRejection;\n+};\n+export function filterConversationLabScope(\n+  source: readonly ScopedConversationCandidate[],\n+  scope: ConversationLabScope,\n+): { candidates: ConversationCandidate[]; decisions: ScopeDecision[] } {\n+  if (!scope.ownerUserId.trim() || !scope.characterId.trim()) throw new Error(\"Missing lab scope\");\n+  const candidates: ConversationCandidate[] = [];\n+  const decisions: ScopeDecision[] = [];\n+  for (const item of source) {\n+    const raw = item as Partial<ScopedConversationCandidate>;\n+    const candidateId = typeof raw.candidate?.kind === \"string\" && typeof raw.candidate?.id === \"string\" && raw.candidate.id.trim()\n+      ? raw.candidate.kind + \":\" + raw.candidate.id : \"malformed\";\n+    const visibility = raw.visibility;\n+    const valid = typeof raw.ownerUserId === \"string\" && !!raw.ownerUserId.trim() &&\n+      typeof raw.candidate?.id === \"string\" && !!raw.candidate.id.trim() &&\n+      typeof raw.candidate?.kind === \"string\" &&\n+      typeof raw.candidate?.priority === \"number\" && Number.isFinite(raw.candidate.priority) &&\n+      Array.isArray(visibility?.participatingCharacterIds) &&\n+      Array.isArray(visibility?.witnessingCharacterIds) &&\n+      Array.isArray(visibility?.explicitlySharedWithCharacterIds) &&\n+      [visibility?.participatingCharacterIds, visibility?.witnessingCharacterIds, visibility?.explicitlySharedWithCharacterIds].every(\n+        entries => entries?.every(id => typeof id === \"string\" && !!id.trim())\n+      );\n+    if (!valid) {\n+      decisions.push({ candidateId, allowed: false, reason: \"malformed\" });\n+      continue;\n+    }\n+    const sameUser = item.ownerUserId === scope.ownerUserId;\n+    const visible = item.visibility.participatingCharacterIds.includes(scope.characterId) ||\n+      item.visibility.witnessingCharacterIds.includes(scope.characterId) ||\n+      item.visibility.explicitlySharedWithCharacterIds.includes(scope.characterId);\n+    const reason = !sameUser ? \"different-user\" : !visible ? \"not-visible-to-character\" : \"in-scope\";\n+    if (reason === \"in-scope\") candidates.push({ ...item.candidate });\n+    decisions.push({ candidateId, allowed: reason === \"in-scope\", reason });\n+  }\n+  return { candidates, decisions };\n+}\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/misaki/blob/46ac27140e2d540bdea8e24a2633fa6e724c347b/lib/three-block/selection/lib/conversation-lab-scope.ts",
+      "source": {
+        "path": "lib/three-block/selection/lib/conversation-lab-scope.ts",
+        "coverage": "全文",
+        "text": "/**\n * Conversation Lab intake boundary for a future real-data adapter.\n * Deny by default: candidates cannot cross user boundaries, and character\n * visibility requires participation, witnessing, or explicit sharing.\n * Pure function only; caller must verify the provenance of scope assertions.\n */\nimport type { ConversationCandidate } from \"./conversation-lab-decision.ts\";\n\nexport type ScopedConversationCandidate = {\n  candidate: ConversationCandidate;\n  ownerUserId: string;\n  visibility: Readonly<{\n    participatingCharacterIds: readonly string[];\n    witnessingCharacterIds: readonly string[];\n    explicitlySharedWithCharacterIds: readonly string[];\n  }>;\n};\nexport type ConversationLabScope = Readonly<{\n  ownerUserId: string;\n  characterId: string;\n}>;\nexport type ScopeRejection = \"different-user\" | \"not-visible-to-character\" | \"malformed\";\nexport type ScopeDecision = {\n  candidateId: string;\n  allowed: boolean;\n  reason: \"in-scope\" | ScopeRejection;\n};\nexport function filterConversationLabScope(\n  source: readonly ScopedConversationCandidate[],\n  scope: ConversationLabScope,\n): { candidates: ConversationCandidate[]; decisions: ScopeDecision[] } {\n  if (!scope.ownerUserId.trim() || !scope.characterId.trim()) throw new Error(\"Missing lab scope\");\n  const candidates: ConversationCandidate[] = [];\n  const decisions: ScopeDecision[] = [];\n  for (const item of source) {\n    const raw = item as Partial<ScopedConversationCandidate>;\n    const candidateId = typeof raw.candidate?.kind === \"string\" && typeof raw.candidate?.id === \"string\" && raw.candidate.id.trim()\n      ? raw.candidate.kind + \":\" + raw.candidate.id : \"malformed\";\n    const visibility = raw.visibility;\n    const valid = typeof raw.ownerUserId === \"string\" && !!raw.ownerUserId.trim() &&\n      typeof raw.candidate?.id === \"string\" && !!raw.candidate.id.trim() &&\n      typeof raw.candidate?.kind === \"string\" &&\n      typeof raw.candidate?.priority === \"number\" && Number.isFinite(raw.candidate.priority) &&\n      Array.isArray(visibility?.participatingCharacterIds) &&\n      Array.isArray(visibility?.witnessingCharacterIds) &&\n      Array.isArray(visibility?.explicitlySharedWithCharacterIds) &&\n      [visibility?.participatingCharacterIds, visibility?.witnessingCharacterIds, visibility?.explicitlySharedWithCharacterIds].every(\n        entries => entries?.every(id => typeof id === \"string\" && !!id.trim())\n      );\n    if (!valid) {\n      decisions.push({ candidateId, allowed: false, reason: \"malformed\" });\n      continue;\n    }\n    const sameUser = item.ownerUserId === scope.ownerUserId;\n    const visible = item.visibility.participatingCharacterIds.includes(scope.characterId) ||\n      item.visibility.witnessingCharacterIds.includes(scope.characterId) ||\n      item.visibility.explicitlySharedWithCharacterIds.includes(scope.characterId);\n    const reason = !sameUser ? \"different-user\" : !visible ? \"not-visible-to-character\" : \"in-scope\";\n    if (reason === \"in-scope\") candidates.push({ ...item.candidate });\n    decisions.push({ candidateId, allowed: reason === \"in-scope\", reason });\n  }\n  return { candidates, decisions };\n}\n",
+        "sha256": "3defe32f84ff430fb796e5da78ef868d782ce8794bd268860a6647c2af2b4118"
+      }
+    },
+    {
+      "path": "lib/three-block/tuning/lib/conversation-tuning-preview.ts",
+      "status": "modified",
+      "additions": 96,
+      "deletions": 0,
+      "patch": "diff --git a/lib/three-block/tuning/lib/conversation-tuning-preview.ts b/lib/three-block/tuning/lib/conversation-tuning-preview.ts\nnew file mode 100644\nindex 00000000..1c8d8485\n--- /dev/null\n+++ b/lib/three-block/tuning/lib/conversation-tuning-preview.ts\n@@ -0,0 +1,96 @@\n+/** #220: isolated tuning validation; no Gemini, database or production side effects. */\n+export type ReplyLength = \"short\" | \"medium\" | \"long\";\n+export type TuningSettings = Readonly<{\n+  warmth: number;\n+  humor: number;\n+  phrasingInitiative: number;\n+  questionTone: number;\n+  length: ReplyLength;\n+}>;\n+export type TuningDraft = Readonly<{\n+  tuningVersion: string;\n+  characterId: string;\n+  scope: \"preview\";\n+  settings: TuningSettings;\n+}>;\n+export type PreviewFixture = Readonly<{\n+  characterId: string;\n+  snapshotId: string;\n+  selectionRulesVersion: string;\n+  promptVersion: string;\n+  model: string;\n+  userInput: string;\n+  selectedFacts: readonly string[];\n+  requiredConstraints: readonly string[];\n+  forbiddenConstraints: readonly string[];\n+  questionAllowed: boolean;\n+}>;\n+export type PreviewPair = Readonly<{\n+  fixture: PreviewFixture;\n+  baseline: TuningDraft;\n+  candidate: TuningDraft;\n+  experiment: \"tuning\";\n+}>;\n+\n+function isRecord(value: unknown): value is Record<string, unknown> {\n+  return typeof value === \"object\" && value !== null && !Array.isArray(value);\n+}\n+function score(value: unknown): number {\n+  if (typeof value !== \"number\" || !Number.isFinite(value) || value < 0 || value > 100) {\n+    throw new Error(\"Invalid tuning score\");\n+  }\n+  return value;\n+}\n+export function validateTuningDraft(value: unknown): TuningDraft {\n+  if (!isRecord(value) || value.scope !== \"preview\" ||\n+      typeof value.characterId !== \"string\" || !/^[a-zA-Z0-9._-]{1,128}$/.test(value.characterId) ||\n+      typeof value.tuningVersion !== \"string\" || !/^[a-zA-Z0-9._-]{1,64}$/.test(value.tuningVersion) ||\n+      !isRecord(value.settings)) {\n+    throw new Error(\"Invalid preview tuning draft\");\n+  }\n+  const s = value.settings;\n+  if (s.length !== \"short\" && s.length !== \"medium\" && s.length !== \"long\") {\n+    throw new Error(\"Invalid reply length\");\n+  }\n+  return Object.freeze({\n+    tuningVersion: value.tuningVersion,\n+    characterId: value.characterId,\n+    scope: \"preview\" as const,\n+    settings: Object.freeze({\n+      warmth: score(s.warmth), humor: score(s.humor),\n+      phrasingInitiative: score(s.phrasingInitiative),\n+      questionTone: score(s.questionTone), length: s.length,\n+    }),\n+  });\n+}\n+export function createTuningPreviewPair(\n+  fixture: PreviewFixture, baseline: unknown, candidate: unknown,\n+): PreviewPair {\n+  if (typeof fixture.characterId !== \"string\" || !/^[a-zA-Z0-9._-]{1,128}$/.test(fixture.characterId) ||\n+      !fixture.snapshotId || !fixture.selectionRulesVersion || !fixture.promptVersion ||\n+      !fixture.model || !fixture.userInput ||\n+      !Array.isArray(fixture.selectedFacts) ||\n+      !Array.isArray(fixture.requiredConstraints) ||\n+      !Array.isArray(fixture.forbiddenConstraints) ||\n+      !fixture.selectedFacts.every(x => typeof x === \"string\" && x.length > 0) ||\n+      !fixture.requiredConstraints.every(x => typeof x === \"string\" && x.length > 0) ||\n+      !fixture.forbiddenConstraints.every(x => typeof x === \"string\" && x.length > 0) ||\n+      typeof fixture.questionAllowed !== \"boolean\") {\n+    throw new Error(\"Invalid or incomplete preview fixture\");\n+  }\n+  const a = validateTuningDraft(baseline);\n+  const b = validateTuningDraft(candidate);\n+  if (a.characterId !== fixture.characterId || b.characterId !== fixture.characterId) {\n+    throw new Error(\"Cross-character preview scope rejected\");\n+  }\n+  if (a.tuningVersion === b.tuningVersion && JSON.stringify(a.settings) !== JSON.stringify(b.settings)) {\n+    throw new Error(\"Conflicting settings for one tuning version\");\n+  }\n+  // Preview-only. The shared fixture ensures A/B cannot accidentally vary selected facts.\n+  return Object.freeze({fixture: Object.freeze({\n+    ...fixture,\n+    selectedFacts: Object.freeze([...fixture.selectedFacts]),\n+    requiredConstraints: Object.freeze([...fixture.requiredConstraints]),\n+    forbiddenConstraints: Object.freeze([...fixture.forbiddenConstraints]),\n+  }), baseline: a, candidate: b, experiment: \"tuning\" as const});\n+}\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/misaki/blob/46ac27140e2d540bdea8e24a2633fa6e724c347b/lib/three-block/tuning/lib/conversation-tuning-preview.ts",
+      "source": {
+        "path": "lib/three-block/tuning/lib/conversation-tuning-preview.ts",
+        "coverage": "全文",
+        "text": "/** #220: isolated tuning validation; no Gemini, database or production side effects. */\nexport type ReplyLength = \"short\" | \"medium\" | \"long\";\nexport type TuningSettings = Readonly<{\n  warmth: number;\n  humor: number;\n  phrasingInitiative: number;\n  questionTone: number;\n  length: ReplyLength;\n}>;\nexport type TuningDraft = Readonly<{\n  tuningVersion: string;\n  characterId: string;\n  scope: \"preview\";\n  settings: TuningSettings;\n}>;\nexport type PreviewFixture = Readonly<{\n  characterId: string;\n  snapshotId: string;\n  selectionRulesVersion: string;\n  promptVersion: string;\n  model: string;\n  userInput: string;\n  selectedFacts: readonly string[];\n  requiredConstraints: readonly string[];\n  forbiddenConstraints: readonly string[];\n  questionAllowed: boolean;\n}>;\nexport type PreviewPair = Readonly<{\n  fixture: PreviewFixture;\n  baseline: TuningDraft;\n  candidate: TuningDraft;\n  experiment: \"tuning\";\n}>;\n\nfunction isRecord(value: unknown): value is Record<string, unknown> {\n  return typeof value === \"object\" && value !== null && !Array.isArray(value);\n}\nfunction score(value: unknown): number {\n  if (typeof value !== \"number\" || !Number.isFinite(value) || value < 0 || value > 100) {\n    throw new Error(\"Invalid tuning score\");\n  }\n  return value;\n}\nexport function validateTuningDraft(value: unknown): TuningDraft {\n  if (!isRecord(value) || value.scope !== \"preview\" ||\n      typeof value.characterId !== \"string\" || !/^[a-zA-Z0-9._-]{1,128}$/.test(value.characterId) ||\n      typeof value.tuningVersion !== \"string\" || !/^[a-zA-Z0-9._-]{1,64}$/.test(value.tuningVersion) ||\n      !isRecord(value.settings)) {\n    throw new Error(\"Invalid preview tuning draft\");\n  }\n  const s = value.settings;\n  if (s.length !== \"short\" && s.length !== \"medium\" && s.length !== \"long\") {\n    throw new Error(\"Invalid reply length\");\n  }\n  return Object.freeze({\n    tuningVersion: value.tuningVersion,\n    characterId: value.characterId,\n    scope: \"preview\" as const,\n    settings: Object.freeze({\n      warmth: score(s.warmth), humor: score(s.humor),\n      phrasingInitiative: score(s.phrasingInitiative),\n      questionTone: score(s.questionTone), length: s.length,\n    }),\n  });\n}\nexport function createTuningPreviewPair(\n  fixture: PreviewFixture, baseline: unknown, candidate: unknown,\n): PreviewPair {\n  if (typeof fixture.characterId !== \"string\" || !/^[a-zA-Z0-9._-]{1,128}$/.test(fixture.characterId) ||\n      !fixture.snapshotId || !fixture.selectionRulesVersion || !fixture.promptVersion ||\n      !fixture.model || !fixture.userInput ||\n      !Array.isArray(fixture.selectedFacts) ||\n      !Array.isArray(fixture.requiredConstraints) ||\n      !Array.isArray(fixture.forbiddenConstraints) ||\n      !fixture.selectedFacts.every(x => typeof x === \"string\" && x.length > 0) ||\n      !fixture.requiredConstraints.every(x => typeof x === \"string\" && x.length > 0) ||\n      !fixture.forbiddenConstraints.every(x => typeof x === \"string\" && x.length > 0) ||\n      typeof fixture.questionAllowed !== \"boolean\") {\n    throw new Error(\"Invalid or incomplete preview fixture\");\n  }\n  const a = validateTuningDraft(baseline);\n  const b = validateTuningDraft(candidate);\n  if (a.characterId !== fixture.characterId || b.characterId !== fixture.characterId) {\n    throw new Error(\"Cross-character preview scope rejected\");\n  }\n  if (a.tuningVersion === b.tuningVersion && JSON.stringify(a.settings) !== JSON.stringify(b.settings)) {\n    throw new Error(\"Conflicting settings for one tuning version\");\n  }\n  // Preview-only. The shared fixture ensures A/B cannot accidentally vary selected facts.\n  return Object.freeze({fixture: Object.freeze({\n    ...fixture,\n    selectedFacts: Object.freeze([...fixture.selectedFacts]),\n    requiredConstraints: Object.freeze([...fixture.requiredConstraints]),\n    forbiddenConstraints: Object.freeze([...fixture.forbiddenConstraints]),\n  }), baseline: a, candidate: b, experiment: \"tuning\" as const});\n}\n",
+        "sha256": "ca10c818a6758853ffc3bef6ea1c169184f5ec413b49aa67ff382c1c328abddb"
+      }
+    },
+    {
+      "path": "tests/three-block/one-pass.ts",
+      "status": "modified",
+      "additions": 2,
+      "deletions": 117,
+      "patch": "diff --git a/tests/three-block/one-pass.ts b/tests/three-block/one-pass.ts\nindex 5670ce05..c1843b3e 100644\n--- a/tests/three-block/one-pass.ts\n+++ b/tests/three-block/one-pass.ts\n@@ -1,117 +1,2 @@\n-import { DEFAULT_CONVERSATION_RULES } from './vendor/selection/lib/conversation-lab-decision.ts';\n-import { prepareScopedConversationHandoff } from './vendor/selection/lib/conversation-lab-pipeline.ts';\n-import type { ConversationLabScope, ScopedConversationCandidate } from './vendor/selection/lib/conversation-lab-scope.ts';\n-import { createTuningPreviewPair, validateTuningDraft, type TuningDraft } from './vendor/tuning/lib/conversation-tuning-preview.ts';\n-import { makePromptVariants } from './vendor/slimming/lib/context-ab-prompt.ts';\n-\n-type Material = ScopedConversationCandidate & {\n-  source: { engine: string; version: string; evidence: string };\n-  forgotten: boolean;\n-  actionResult?: 'failed';\n-};\n-type Constraint = { id: string; kind: 'required' | 'forbidden'; value: string };\n-type Turn = {\n-  scope: ConversationLabScope;\n-  materials: Material[];\n-  now: string;\n-  expiresAt: string;\n-  snapshotId: string;\n-  selectionRulesVersion: string;\n-  userInput: string;\n-  intent: 'respond' | 'silent';\n-  questionAllowed: boolean;\n-  constraints: Constraint[];\n-};\n-\n-// Synthetic approved-version pointer. Each session pins an immutable preview draft.\n-export function createPreviewSessions(current: TuningDraft, confirmedRestore: TuningDraft) {\n-  let approved = validateTuningDraft(current);\n-  const restoreTarget = validateTuningDraft(confirmedRestore);\n-  if (approved.characterId !== restoreTarget.characterId) throw new Error('Cross-character restore');\n-  return {\n-    start: () => approved,\n-    restore: () => { approved = restoreTarget; },\n-  };\n-}\n-\n-// Fixture-only boundary: no network-capable adapter, persistent state or production imports.\n-export function runOnePass(input: Turn, session: TuningDraft, options: {\n-  afterTuning?: () => void;\n-  stubReply?: string;\n-} = {}) {\n-  const turn = structuredClone(input);\n-  const now = new Date(turn.now);\n-  if (!(Date.parse(turn.expiresAt) > now.getTime())) throw new Error('Invalid snapshot lifetime');\n-  if (typeof turn.questionAllowed !== 'boolean') throw new Error('Missing question decision');\n-\n-  const candidateKey = ({ kind, id }: Material['candidate']) => `${kind}:${id}`;\n-  const originals = new Map(turn.materials.map(material => [candidateKey(material.candidate), material]));\n-  if (originals.size !== turn.materials.length) throw new Error('Duplicate synthetic material identity');\n-  const { handoff } = prepareScopedConversationHandoff(\n-    turn.materials.filter(material => !material.forgotten), turn.scope, DEFAULT_CONVERSATION_RULES,\n-    { snapshotId: turn.snapshotId, selectionRulesVersion: turn.selectionRulesVersion }, now,\n-  );\n-  const selected = handoff.selected.map(candidate => {\n-    const original = originals.get(candidateKey(candidate));\n-    if (!original) throw new Error('Missing synthetic source metadata');\n-    return { ...original, candidate };\n-  });\n-  const expiresAt = new Date(Math.min(Date.parse(turn.expiresAt), ...selected.map(({candidate}) =>\n-    candidate.expiresAt ? Date.parse(candidate.expiresAt) : Infinity))).toISOString();\n-  const selection = {\n-    schemaVersion: handoff.schemaVersion,\n-    selectionRulesVersion: handoff.selectionRulesVersion,\n-    snapshotId: handoff.snapshotId,\n-    scope: turn.scope,\n-    createdAt: turn.now,\n-    expiresAt,\n-    selected,\n-    intent: turn.intent,\n-    questionAllowed: turn.questionAllowed,\n-    constraints: turn.constraints,\n-  };\n-  const preview = createTuningPreviewPair({\n-    characterId: selection.scope.characterId,\n-    snapshotId: selection.snapshotId,\n-    selectionRulesVersion: selection.selectionRulesVersion,\n-    promptVersion: 'synthetic-prompt-v1',\n-    model: 'synthetic-stub',\n-    userInput: turn.userInput,\n-    selectedFacts: selection.selected.map(material => material.candidate.text),\n-    requiredConstraints: selection.constraints.filter(c => c.kind === 'required').map(c => c.value),\n-    forbiddenConstraints: selection.constraints.filter(c => c.kind === 'forbidden').map(c => c.value),\n-    questionAllowed: selection.questionAllowed,\n-  }, session, session);\n-  const tuned = {\n-    ...structuredClone(selection),\n-    snapshotId: preview.fixture.snapshotId,\n-    selectionRulesVersion: preview.fixture.selectionRulesVersion,\n-    questionAllowed: preview.fixture.questionAllowed,\n-    tuningVersion: preview.baseline.tuningVersion,\n-    settings: preview.baseline.settings,\n-    promptVersion: preview.fixture.promptVersion,\n-  };\n-  options.afterTuning?.();\n-\n-  const modelCalls: string[] = [];\n-  const sends: { text: string; contract: typeof tuned }[] = [];\n-  const trace = { selection, tuned, modelCalls, sends };\n-  if (tuned.intent === 'silent') return { ...trace, result: 'silent' as const };\n-\n-  const { B: prompt, metrics } = makePromptVariants(\n-    '合成材料と調律・制約は同送の構造化入力を参照。\\n{{RECENT_REPLY_SECTION}}',\n-    ['合成履歴の直近発言。'.repeat(32)],\n-  );\n-  modelCalls.push(JSON.stringify({ prompt, contract: tuned, userInput: preview.fixture.userInput }));\n-  const { contract }: { contract: typeof tuned } = JSON.parse(modelCalls[0]);\n-  const failedAction = contract.selected.some(material => material.actionResult === 'failed');\n-  const text = options.stubReply ?? (failedAction ? '満席で予約できなかった。' : '合成材料を確認したよ。');\n-  if (failedAction && /予約できた|予約済み|予約完了/u.test(text)) {\n-    return { ...trace, metrics, result: 'false-completion' as const };\n-  }\n-  if (!contract.questionAllowed && /[?？]/u.test(text)) {\n-    return { ...trace, metrics, result: 'question-forbidden' as const };\n-  }\n-  sends.push({ text, contract });\n-  return { ...trace, metrics, result: 'sent' as const };\n-}\n+export { runIsolatedTurn as runOnePass } from '../../lib/three-block/isolated-runtime.ts';\n+export { createPreviewSessions } from '../../lib/three-block/isolated-prepare.ts';\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/misaki/blob/46ac27140e2d540bdea8e24a2633fa6e724c347b/tests/three-block/one-pass.ts",
+      "source": {
+        "path": "tests/three-block/one-pass.ts",
+        "coverage": "全文",
+        "text": "export { runIsolatedTurn as runOnePass } from '../../lib/three-block/isolated-runtime.ts';\nexport { createPreviewSessions } from '../../lib/three-block/isolated-prepare.ts';\n",
+        "sha256": "c52237bcf904236e3cda5950624e144075a9285e1660f6e6634ca82440e967b1"
+      }
+    }
+  ],
+  "file_count": 8,
+  "reported_file_count": 8,
+  "commits": [
+    {
+      "sha": "7147bb98dccfd4d5e63d76e1cc250853aad85db5",
+      "message": "Extract isolated three-block preparation (#229)\n",
+      "url": "https://github.com/miyazaki1016/misaki/commit/7147bb98dccfd4d5e63d76e1cc250853aad85db5"
+    },
+    {
+      "sha": "e88f25610b8e2632cb4607c436705eeceb2917f4",
+      "message": "Reuse extracted preparation in existing five-case harness (#229)\n",
+      "url": "https://github.com/miyazaki1016/misaki/commit/e88f25610b8e2632cb4607c436705eeceb2917f4"
+    },
+    {
+      "sha": "f2478b1a3a028d9398b7dea1a9719703a1fc57c2",
+      "message": "Extract synthetic generation and response checks (#229)\n",
+      "url": "https://github.com/miyazaki1016/misaki/commit/f2478b1a3a028d9398b7dea1a9719703a1fc57c2"
+    },
+    {
+      "sha": "920cc5821517c814da62b68af0d241b81b95c9dc",
+      "message": "Run existing integration fixtures through isolated runtime (#229)\n",
+      "url": "https://github.com/miyazaki1016/misaki/commit/920cc5821517c814da62b68af0d241b81b95c9dc"
+    },
+    {
+      "sha": "46ac27140e2d540bdea8e24a2633fa6e724c347b",
+      "message": "Promote isolated selection and tuning modules from pinned vendor (#231)\n",
+      "url": "https://github.com/miyazaki1016/misaki/commit/46ac27140e2d540bdea8e24a2633fa6e724c347b"
+    }
+  ],
+  "comments": [
+    {
+      "body": "2026-12-01 引継ぎ記録：#229 の隔離モジュール抽出を Draft PR #230、branch feat/229-three-block-isolated-runtime、HEAD 920cc5821517c814da62b68af0d241b81b95c9dc で実施。Issue照合 https://github.com/miyazaki1016/misaki/actions/runs/46613132356 SHA256一致・REVIEW_RECORDED。PR照合/回帰 https://github.com/miyazaki1016/misaki/actions/runs/46613890819 成功、分類 https://github.com/miyazaki1016/misaki/actions/runs/46613890852 成功、npm test/type/build https://github.com/miyazaki1016/misaki/actions/runs/46613890990 成功。既存5ケースを抽出先へ接続。固定版vendorへのtests依存、合成専用スタブ、簡易返答検査は残存。実経路接続前に依存方向・正式な発言検査・認可・版互換性をレビューする。main/本番/DB/実Gemini未変更。次は独立レビュー、実経路接続は別承認。",
+      "url": "https://github.com/miyazaki1016/misaki/pull/230#issuecomment-7306358203"
+    }
+  ],
+  "reviews": [],
+  "runs": [
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "46ac27140e2d540bdea8e24a2633fa6e724c347b",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/misaki/actions/runs/46806197873",
+      "id": 46806197873,
+      "updated_at": "2026-12-02T03:56:30Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Canonical relationship integration tests",
+      "head_sha": "46ac27140e2d540bdea8e24a2633fa6e724c347b",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/misaki/actions/runs/46806197800",
+      "id": 46806197800,
+      "updated_at": "2026-12-02T03:57:11Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "PR promotion classification (review only)",
+      "head_sha": "46ac27140e2d540bdea8e24a2633fa6e724c347b",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/misaki/actions/runs/46806197897",
+      "id": 46806197897,
+      "updated_at": "2026-12-02T03:56:23Z",
+      "event": "pull_request"
+    }
+  ],
+  "symbols": [
+    "CONVERSATION_LAB_SCHEMA_VERSION",
+    "DEFAULT_CONVERSATION_RULES",
+    "a",
+    "approved",
+    "b",
+    "buildConversationSelectionHandoff",
+    "buildScopedConversationAudit",
+    "candidate",
+    "candidateId",
+    "candidateKey",
+    "candidates",
+    "createPreviewSessions",
+    "createTuningPreviewPair",
+    "decisions",
+    "does",
+    "expiresAt",
+    "failedAction",
+    "filterConversationLabScope",
+    "handoff",
+    "identities",
+    "identity",
+    "isRecord",
+    "item",
+    "modelCalls",
+    "now",
+    "only",
+    "original",
+    "originals",
+    "prepareIsolatedTurn",
+    "prepareScopedConversationHandoff",
+    "preview",
+    "raw",
+    "reason",
+    "redactSelectionHandoff",
+    "restoreTarget",
+    "result",
+    "runIsolatedTurn",
+    "runOnePass",
+    "s",
+    "sameUser",
+    "scoped",
+    "score",
+    "seen",
+    "selectConversationMaterials",
+    "selected",
+    "selection",
+    "sends",
+    "sorted",
+    "text",
+    "trace",
+    "tuned",
+    "turn",
+    "valid",
+    "validateTuningDraft",
+    "visibility",
+    "visible"
+  ],
+  "related_sources": [
+    {
+      "path": "tests/three-block/vendor/slimming/lib/context-ab-prompt.ts",
+      "coverage": "全文",
+      "text": "/** Deterministic, non-committing A/B prompt construction.\n * This module performs no network calls, DB reads/writes, or logging.\n * Inputs must be provided by a separate explicitly approved isolated harness.\n */\nexport const REPEAT_GUIDANCE = [\n  \"【直近の美咲の発言と表現の重複】\",\n  \"直近の美咲の発言は会話履歴に含まれています。\",\n  \"会話履歴を参照し、同じ表現をそのまま繰り返さないでください。\",\n].join(\"\\n\");\n\nexport type PromptVariant = \"A\" | \"B\";\n\nexport function makeRecentReplySection(\n  variant: PromptVariant,\n  recentReplies: readonly string[],\n): string {\n  if (variant === \"A\") {\n    const recentTopicText = recentReplies.length\n      ? recentReplies.map((reply) => `・${reply}`).join(\"\\n\")\n      : \"なし\";\n    return [\n      \"【直近の美咲の発言】\",\n      recentTopicText,\n      \"同じ表現を\",\n      \"そのまま繰り返さないでください。\",\n    ].join(\"\\n\\n\");\n  }\n  return REPEAT_GUIDANCE;\n}\n\nexport function makePromptVariants(\n  basePromptWithPlaceholder: string,\n  recentReplies: readonly string[],\n  placeholder = \"{{RECENT_REPLY_SECTION}}\",\n) {\n  if (basePromptWithPlaceholder.split(placeholder).length !== 2) {\n    throw new Error(\"Expected exactly one recent reply section placeholder\");\n  }\n  const A = basePromptWithPlaceholder.replace(\n    placeholder,\n    makeRecentReplySection(\"A\", recentReplies),\n  );\n  const B = basePromptWithPlaceholder.replace(\n    placeholder,\n    makeRecentReplySection(\"B\", recentReplies),\n  );\n  return {\n    A,\n    B,\n    metrics: {\n      aChars: A.length,\n      bChars: B.length,\n      savedChars: A.length - B.length,\n    },\n  };\n}\n",
+      "sha256": "001c4aedfc59613ff3edd35ce229e0ec566939da9e525444f927a59e1742a032",
+      "url": "https://github.com/miyazaki1016/misaki/blob/46ac27140e2d540bdea8e24a2633fa6e724c347b/tests/three-block/vendor/slimming/lib/context-ab-prompt.ts"
+    }
+  ],
+  "curated": {},
+  "implementation": "変更差分を取得。実装の受入完了は未認定",
+  "verification": "Actionsの成否は実行単位の事実。製品の受入検証とは別",
+  "production": "未確認（main統合／Vercelプレビューから推定しない）",
+  "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
+  "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
+  "fingerprint": "94d5ff771f6efb0d8aa49a5a14bdb102274c7cb192d09c397f323ea4419134f5",
+  "ci_digest": "1619191097e7833690534d57851a383e7b5d6aafbbbbe9fd3982b618c1b03b8c",
+  "collected_at": "2026-12-02T04:27:55.807705+00:00",
+  "decisions": []
+}

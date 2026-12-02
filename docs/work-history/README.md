@@ -4,7 +4,7 @@
 
 実装の存在、検証の成功、main統合、本番反映を別々に扱います。未確認を完成扱いしません。
 
-更新 (UTC): 2026-12-02T01:42:13.057055+00:00
+更新 (UTC): 2026-12-02T04:27:55.807705+00:00
 
 ## 全案件
 
@@ -93,6 +93,7 @@
 | [feat/misaki-lp-refresh-204](cases/branch-52e23902d6b56398.md) | 画面・表示：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [sora/profile-aware-life-events](cases/branch-561d4f92479230e8.md) | その他の開発：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [design/shared-conversation-engine-contract-20261015](cases/branch-56aca799dd70922c.md) | 記憶・会話：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
+| [docs/232-continuous-work-residuals](cases/branch-5729b3787e905841.md) | その他の開発：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [fix/lounge-tap-hint](cases/branch-57af258408067461.md) | ラウンジ・画面：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [work/conversation-context-compression-spike](cases/branch-5b98ae5ac6b68600.md) | 記憶・会話・画面・表示：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [cleanup/legacy-proactive-tags](cases/branch-5e09e6de95bfa770.md) | その他の開発：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
@@ -201,6 +202,7 @@
 | [docs/multi-character-data-scope-inventory](cases/branch-d8a0ec81a2c989d6.md) | 開発管理：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [chore/development-inventory-automation-20261031](cases/branch-d92ca54cbab20357.md) | 開発管理：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [work/ab-20-pair-dispatch](cases/branch-d9e736cfde461ee6.md) | その他の開発：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
+| [feat/preflight-fingerprint-234](cases/branch-dafd72e08a92c9b6.md) | 開発管理：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [work/ab-http-diagnostics-dispatch](cases/branch-dcbc9ec1b1644742.md) | その他の開発：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [work/quality-long-history-workflow](cases/branch-de9101df6719fc35.md) | 開発管理：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [automation/ledger-facts-41361148505](cases/branch-dea6baa9f1465516.md) | 開発管理：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
@@ -228,7 +230,7 @@
 | [work/context-no-duplicate-replies-ab](cases/branch-f2dba8e26e4c9402.md) | 記憶・会話・開発管理・画面・表示：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [feat/inventory-delta-candidates-20261101](cases/branch-f54fba9240a4e12b.md) | 開発管理：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [feat/pr-promotion-policy-review-20261102](cases/branch-f70b38dbc740ec35.md) | 開発管理：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
-| [feat/229-three-block-isolated-runtime](cases/branch-f832b5774b3223b4.md) | その他の開発：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
+| [feat/229-three-block-isolated-runtime](cases/branch-f832b5774b3223b4.md) | 記憶・会話：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [feat/lounge-shortcut-preview-20261030](cases/branch-f87ab537bd23a447.md) | ラウンジ・画面：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [experiment/shared-conversation-history-v1-20261015](cases/branch-fc35db20bd870b9a.md) | 雨量・全国検知・記憶・会話・開発管理・画面・表示：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [fix/ledger-workflow-yaml-corruption-20261103](cases/branch-fd3715b29c8dd1a1.md) | 開発管理：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
@@ -350,8 +352,10 @@
 | [実装判断を着手前の自動照合に接続し履歴抽出を拡充](cases/pr-225.md) | 開発管理：開発資産の把握・引継ぎ・レビューを支援する変更 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [着手前照合の最新原本再取得と再実行の改善](cases/pr-228.md) | 開発管理：開発資産の把握・引継ぎ・レビューを支援する変更 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [旧ブラウザ自発メッセージ経路を削除する](cases/pr-23.md) | 記憶・会話・画面・表示：旧ブラウザ自発メッセージ経路を削除する | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
-| [#229 3ブロック隔離実行境界の分離](cases/pr-230.md) | その他の開発：変更対象ファイルに関する開発。具体的な目的は原文・差分を確認 | main祖先として未確認（squash・同等実装は別途照合） | 未確認 |
+| [#229 3ブロック隔離実行境界の分離](cases/pr-230.md) | 記憶・会話：会話や記憶・関係性を扱う処理の変更 | main祖先として未確認（squash・同等実装は別途照合） | 未確認 |
 | [#232 開発運用ルールの統合と依存工程だけの待機](cases/pr-233.md) | 開発管理：開発資産の把握・引継ぎ・レビューを支援する変更 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
+| [#234 通常チャット自身による着手前SHA-256一致確認の標準化](cases/pr-235.md) | 開発管理：開発資産の把握・引継ぎ・レビューを支援する変更 | main祖先として未確認（squash・同等実装は別途照合） | 未確認 |
+| [開発運用ルール残差分の統一（#232）](cases/pr-236.md) | 開発管理：開発資産の把握・引継ぎ・レビューを支援する変更 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [匿名セッションの一時切断で会話を消さない](cases/pr-24.md) | 記憶・会話：匿名セッションの一時切断で会話を消さない | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [Gemini返答待ちにタイムアウトと診断ログを追加する](cases/pr-25.md) | 記憶・会話：Gemini返答待ちにタイムアウトと診断ログを追加する | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [チャット応答の工程別タイミングを計測する](cases/pr-26.md) | 記憶・会話：チャット応答の工程別タイミングを計測する | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
@@ -549,6 +553,11 @@
 - lib/temporary-state-error.ts：[branch-2a59b8d0ebd1a336](cases/branch-2a59b8d0ebd1a336.md), [pr-131](cases/pr-131.md), [pr-215](cases/pr-215.md)
 - lib/three-block/isolated-prepare.ts：[branch-f832b5774b3223b4](cases/branch-f832b5774b3223b4.md), [pr-230](cases/pr-230.md)
 - lib/three-block/isolated-runtime.ts：[branch-f832b5774b3223b4](cases/branch-f832b5774b3223b4.md), [pr-230](cases/pr-230.md)
+- lib/three-block/selection/lib/conversation-lab-decision.ts：[branch-f832b5774b3223b4](cases/branch-f832b5774b3223b4.md), [pr-230](cases/pr-230.md)
+- lib/three-block/selection/lib/conversation-lab-handoff.ts：[branch-f832b5774b3223b4](cases/branch-f832b5774b3223b4.md), [pr-230](cases/pr-230.md)
+- lib/three-block/selection/lib/conversation-lab-pipeline.ts：[branch-f832b5774b3223b4](cases/branch-f832b5774b3223b4.md), [pr-230](cases/pr-230.md)
+- lib/three-block/selection/lib/conversation-lab-scope.ts：[branch-f832b5774b3223b4](cases/branch-f832b5774b3223b4.md), [pr-230](cases/pr-230.md)
+- lib/three-block/tuning/lib/conversation-tuning-preview.ts：[branch-f832b5774b3223b4](cases/branch-f832b5774b3223b4.md), [pr-230](cases/pr-230.md)
 - lib/tokyo-life-events.ts：[pr-34](cases/pr-34.md), [pr-35](cases/pr-35.md)
 - middleware.ts：[branch-c1c09c8589ffaf5e](cases/branch-c1c09c8589ffaf5e.md), [pr-29](cases/pr-29.md), [pr-31](cases/pr-31.md), [pr-32](cases/pr-32.md), [pr-38](cases/pr-38.md), [pr-39](cases/pr-39.md)
 - public/lab/transparent-lounge-muse-v3/index.html：[branch-00773574df2cf2d3](cases/branch-00773574df2cf2d3.md), [pr-94](cases/pr-94.md)
@@ -583,6 +592,7 @@
 - scripts/pr_promotion_policy.py：[branch-f70b38dbc740ec35](cases/branch-f70b38dbc740ec35.md), [pr-134](cases/pr-134.md)
 - scripts/pr_promotion_review.py：[branch-a448d35df12eb780](cases/branch-a448d35df12eb780.md), [pr-135](cases/pr-135.md)
 - scripts/pr_review_handoff.py：[branch-136d018fe1cd5ebc](cases/branch-136d018fe1cd5ebc.md), [pr-136](cases/pr-136.md)
+- scripts/preflight-fingerprint.mjs：[branch-dafd72e08a92c9b6](cases/branch-dafd72e08a92c9b6.md), [pr-235](cases/pr-235.md)
 - scripts/run-conversation-smoke.ts：[branch-ae082efda294b17a](cases/branch-ae082efda294b17a.md), [pr-86](cases/pr-86.md)
 - scripts/run-live-synthetic-quality-eval.ts：[branch-8fb3e7f76aab269c](cases/branch-8fb3e7f76aab269c.md), [branch-f2dba8e26e4c9402](cases/branch-f2dba8e26e4c9402.md), [pr-78](cases/pr-78.md)
 - scripts/run-synthetic-quality-checks.ts：[branch-8fb3e7f76aab269c](cases/branch-8fb3e7f76aab269c.md), [branch-f2dba8e26e4c9402](cases/branch-f2dba8e26e4c9402.md), [pr-78](cases/pr-78.md)
