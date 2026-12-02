@@ -14,6 +14,18 @@
 {
   "checkpoints": [
     {
+      "issue": 232,
+      "goal": "開発運用ルール残差分の統一と通常チャット連続実行検証",
+      "status": "active",
+      "updated": "2026-12-02",
+      "pause_reason": "",
+      "blocked_by": [],
+      "next": "docs/232-continuous-work-residuals のDraft PRを確認し最新HEADのCI・受入を検証する。main・本番・DB・権限変更禁止。",
+      "completion": "6項目の文書差分、最新HEAD CI、保存後原本再取得、連続実行証拠を確認する。",
+      "evidence": ["https://github.com/miyazaki1016/misaki/issues/232", "https://github.com/miyazaki1016/misaki/actions/runs/46808343516", "https://github.com/miyazaki1016/misaki/issues/232#issuecomment-7334663751"],
+      "stages": {"implementation":{"status":"unconfirmed","evidence":[]},"verification":{"status":"unconfirmed","evidence":[]},"main":{"status":"unconfirmed","evidence":[]},"production":{"status":"not_applicable","evidence":["https://github.com/miyazaki1016/misaki/issues/232"]},"device":{"status":"not_applicable","evidence":["https://github.com/miyazaki1016/misaki/issues/232"]}}
+    },
+    {
       "issue": 102,
       "goal": "エンジン総点検：埋もれた成果の所在・実装・本番利用と再開先を確認",
       "status": "active",
