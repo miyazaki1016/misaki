@@ -44,6 +44,7 @@
 | #199 | 会話研究室：判断材料の選別・理由記録の純粋ロジック（第1段階） | feat/life-context-engine-198 |
 | #221 | [Draft] #220 会話チューニングアプリ：プレビュー・最小契約・安全な反映設計 | feature/conversation-tuning-220 |
 | #230 | #229 3ブロック隔離実行境界の分離 | feat/229-three-block-isolated-runtime |
+| #235 | #234 通常チャット自身による着手前SHA-256一致確認の標準化 | feat/preflight-fingerprint-234 |
 
 全ブランチのmain差分と滞留候補はGitHub Actionsのdevelopment-inventory成果物を参照。
 既存案件ID・判断欄は変更しません。

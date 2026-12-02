@@ -57,6 +57,47 @@
         "from": "既存のエンジン総点検から匿名期限と忘却のコード境界確認を再開",
         "evidence": "https://github.com/miyazaki1016/misaki/issues/102#issuecomment-6815091619"
       }
+    },
+    {
+      "issue": 232,
+      "goal": "開発運用ルール残差分の統一と通常チャット連続実行検証",
+      "status": "active",
+      "updated": "2026-12-02",
+      "pause_reason": "",
+      "blocked_by": [],
+      "next": "docs/232-continuous-work-residuals のDraft PRを確認し最新HEADのCI・受入を検証する。main・本番・DB・権限変更禁止。",
+      "completion": "6項目の文書差分、最新HEAD CI、保存後原本再取得、連続実行証拠を確認する。",
+      "evidence": [
+        "https://github.com/miyazaki1016/misaki/issues/232",
+        "https://github.com/miyazaki1016/misaki/actions/runs/46808343516",
+        "https://github.com/miyazaki1016/misaki/issues/232#issuecomment-7334663751"
+      ],
+      "stages": {
+        "implementation": {
+          "status": "unconfirmed",
+          "evidence": []
+        },
+        "verification": {
+          "status": "unconfirmed",
+          "evidence": []
+        },
+        "main": {
+          "status": "unconfirmed",
+          "evidence": []
+        },
+        "production": {
+          "status": "not_applicable",
+          "evidence": [
+            "https://github.com/miyazaki1016/misaki/issues/232"
+          ]
+        },
+        "device": {
+          "status": "not_applicable",
+          "evidence": [
+            "https://github.com/miyazaki1016/misaki/issues/232"
+          ]
+        }
+      }
     }
   ]
 }
@@ -305,10 +346,12 @@ PR #193 のDB変更5本が未適用。旧RPC撤去と登録確認時の期限切
 | #213 | チャット上部の運転向け注意書きを削除 | merged | `f565adedc184b3b633c086e85853e48ad64a356f` | 2026-11-25T04:53:00Z |
 | #215 | 期限切れの匿名チャットから5秒後に新しい会話へ移動 | merged | `e4237a363590beede7f90bff766a2140d53d293f` | 2026-11-25T04:51:50Z |
 | #217 | ラウンジの案内文を変更 | merged | `a952950acc6ad9dcd4be7cced948058fadb60fac` | 2026-11-25T04:52:47Z |
-| #219 | Draft: 美咲の会話成熟化3ブロック統合レビュー（#218） | merged | `6dec8e6ba75a34f83f9fc413f4300a53b6c92be4` | 2026-12-01T09:13:48Z |
+| #219 | Draft: 美咲の会話成熟化3ブロック統合レビュー（#218） | merged | `6dec8e6ba75a34f83f9fc413f4300a53b6c92be4` | 2026-12-02T04:02:59Z |
 | #221 | [Draft] #220 会話チューニングアプリ：プレビュー・最小契約・安全な反映設計 | open | `74780ba0100d629ec7046a097deaecb430b35a30` | 2026-11-21T14:23:30Z |
 | #225 | 実装判断を着手前の自動照合に接続し履歴抽出を拡充 | merged | `a6dcd95428380468a12651dd822bb941396308db` | 2026-11-25T04:49:44Z |
 | #228 | 着手前照合の最新原本再取得と再実行の改善 | merged | `2bcd0db6d68b26686bc8cad0e64a048e4a256d01` | 2026-11-25T04:52:54Z |
-| #230 | #229 3ブロック隔離実行境界の分離 | open | `920cc5821517c814da62b68af0d241b81b95c9dc` | 2026-12-01T09:12:08Z |
-| #233 | #232 開発運用ルールの統合と依存工程だけの待機 | merged | `bd2ee550f232b93e6709c5f57d20830fb10144b4` | 2026-12-02T01:41:56Z |
+| #230 | #229 3ブロック隔離実行境界の分離 | open | `46ac27140e2d540bdea8e24a2633fa6e724c347b` | 2026-12-02T03:56:06Z |
+| #233 | #232 開発運用ルールの統合と依存工程だけの待機 | merged | `bd2ee550f232b93e6709c5f57d20830fb10144b4` | 2026-12-02T01:47:56Z |
+| #235 | #234 通常チャット自身による着手前SHA-256一致確認の標準化 | open | `2426ae16fc5490a846ea7060a39e055603be5c1f` | 2026-12-02T03:38:30Z |
+| #236 | 開発運用ルール残差分の統一（#232） | merged | `051172830fe16e8f883b8b2364440ca469926c87` | 2026-12-02T04:27:37Z |
 <!-- INVENTORY_FACTS_END -->
