@@ -1,6 +1,6 @@
 // Synthetic-only execution boundary. No live model or delivery adapter.
 import { prepareIsolatedTurn } from './isolated-prepare.ts';
-import { makePromptVariants } from '../../tests/three-block/vendor/slimming/lib/context-ab-prompt.ts';
+import { makePromptVariants } from './slimming/lib/context-ab-prompt.ts';
 
 export function runIsolatedTurn(input: Parameters<typeof prepareIsolatedTurn>[0], session: Parameters<typeof prepareIsolatedTurn>[1], options: { afterTuning?: () => void; stubReply?: string } = {}) {
   const { selection, tuned, userInput } = prepareIsolatedTurn(input, session, options);
