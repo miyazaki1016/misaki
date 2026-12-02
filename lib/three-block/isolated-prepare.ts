@@ -1,7 +1,7 @@
-import { DEFAULT_CONVERSATION_RULES } from '../../tests/three-block/vendor/selection/lib/conversation-lab-decision.ts';
-import { prepareScopedConversationHandoff } from '../../tests/three-block/vendor/selection/lib/conversation-lab-pipeline.ts';
-import type { ConversationLabScope, ScopedConversationCandidate } from '../../tests/three-block/vendor/selection/lib/conversation-lab-scope.ts';
-import { createTuningPreviewPair, validateTuningDraft, type TuningDraft } from '../../tests/three-block/vendor/tuning/lib/conversation-tuning-preview.ts';
+import { DEFAULT_CONVERSATION_RULES } from './selection/lib/conversation-lab-decision.ts';
+import { prepareScopedConversationHandoff } from './selection/lib/conversation-lab-pipeline.ts';
+import type { ConversationLabScope, ScopedConversationCandidate } from './selection/lib/conversation-lab-scope.ts';
+import { createTuningPreviewPair, validateTuningDraft, type TuningDraft } from './tuning/lib/conversation-tuning-preview.ts';
 
 type Material = ScopedConversationCandidate & {
   source: { engine: string; version: string; evidence: string };
