@@ -4,7 +4,7 @@
 
 実装の存在、検証の成功、main統合、本番反映を別々に扱います。未確認を完成扱いしません。
 
-更新 (UTC): 2026-12-02T04:27:55.807705+00:00
+更新 (UTC): 2026-12-02T22:43:21.057371+00:00
 
 ## 全案件
 
@@ -557,6 +557,7 @@
 - lib/three-block/selection/lib/conversation-lab-handoff.ts：[branch-f832b5774b3223b4](cases/branch-f832b5774b3223b4.md), [pr-230](cases/pr-230.md)
 - lib/three-block/selection/lib/conversation-lab-pipeline.ts：[branch-f832b5774b3223b4](cases/branch-f832b5774b3223b4.md), [pr-230](cases/pr-230.md)
 - lib/three-block/selection/lib/conversation-lab-scope.ts：[branch-f832b5774b3223b4](cases/branch-f832b5774b3223b4.md), [pr-230](cases/pr-230.md)
+- lib/three-block/slimming/lib/context-ab-prompt.ts：[branch-f832b5774b3223b4](cases/branch-f832b5774b3223b4.md), [pr-230](cases/pr-230.md)
 - lib/three-block/tuning/lib/conversation-tuning-preview.ts：[branch-f832b5774b3223b4](cases/branch-f832b5774b3223b4.md), [pr-230](cases/pr-230.md)
 - lib/tokyo-life-events.ts：[pr-34](cases/pr-34.md), [pr-35](cases/pr-35.md)
 - middleware.ts：[branch-c1c09c8589ffaf5e](cases/branch-c1c09c8589ffaf5e.md), [pr-29](cases/pr-29.md), [pr-31](cases/pr-31.md), [pr-32](cases/pr-32.md), [pr-38](cases/pr-38.md), [pr-39](cases/pr-39.md)
