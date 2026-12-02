@@ -67,6 +67,9 @@ async function fetchIssue(repo, number) {
     if (!res.ok) throw new Error(`comments fetch failed: ${res.status} ${res.statusText}`);
     const comments = await res.json();
     for (const c of comments) {
+      // Only the bot's own result comment counts; a marker-shaped text in a
+      // human comment must never be treated as a preflight result.
+      if ((c.user || {}).login !== 'github-actions[bot]') continue;
       const m = /<!-- development-preflight-result:v1\s*\n(\{[\s\S]*?\})\s*\n-->/.exec(c.body || '');
       if (m) {
         try { expected = JSON.parse(m[1]).request_sha256; } catch { /* keep looking */ }
