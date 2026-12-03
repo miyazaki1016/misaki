@@ -1,5 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { assertIsolatedAuthorization } from '../lib/three-block/isolated-authorization.ts';
+import { prepareIsolatedTurn } from '../lib/three-block/isolated-prepare.ts';
+import { runIsolatedTurn, runPreparedIsolatedTurn } from '../lib/three-block/isolated-runtime.ts';
+import { validateReply } from '../lib/three-block/reply-validation.ts';
 import { createPreviewSessions, runOnePass } from './three-block/one-pass.ts';
 
 type Turn = Parameters<typeof runOnePass>[0];
@@ -101,4 +105,95 @@ test('5. a generated question is blocked when questions are forbidden', () => {
   assert.equal(denied.result, 'question-forbidden');
   assert.deepEqual(denied.sends, []);
   assert.equal(runOnePass(fixture(), current, { stubReply }).sends[0].text, stubReply);
+});
+
+ test('6. test-only restore seam runs once and preserves the prepared responding turn', () => {
+  const sessions = createPreviewSessions(current, restored);
+  let calls = 0;
+  const run = runOnePass(fixture(), sessions.start(), { afterTuning: () => { calls++; sessions.restore(); } });
+  assert.equal(calls, 1);
+  assert.equal(run.result, 'sent');
+  assert.equal(run.modelCalls.length, 1);
+  assert.equal(run.sends.length, 1);
+  assert.equal(run.sends[0].contract.tuningVersion, current.tuningVersion);
+  assert.equal(runOnePass(fixture(), sessions.start()).tuned.tuningVersion, restored.tuningVersion);
+});
+
+test('7. tuning version changes preserve the selection and prompt contract', () => {
+  const input = fixture();
+  const a = runOnePass(input, current);
+  const b = runOnePass(input, restored);
+  assert.deepEqual(a.selection, b.selection);
+  const { tuningVersion: av, settings: as, ...ac } = a.tuned;
+  const { tuningVersion: bv, settings: bs, ...bc } = b.tuned;
+  assert.notEqual(av, bv);
+  assert.notDeepEqual(as, bs);
+  assert.deepEqual(ac, bc);
+  assert.deepEqual(JSON.parse(a.modelCalls[0]).contract, a.tuned);
+  assert.deepEqual(JSON.parse(b.modelCalls[0]).contract, b.tuned);
+});
+
+test('8. pinned version is immutable despite caller mutation and repeated restore', () => {
+  const mutable = { ...current, settings: { ...current.settings } };
+  const sessions = createPreviewSessions(mutable, restored);
+  const pinned = sessions.start();
+  mutable.settings.warmth = 1;
+  sessions.restore();
+  sessions.restore();
+  assert.equal(runOnePass(fixture(), pinned).tuned.settings.warmth, current.settings.warmth);
+  assert.deepEqual(runOnePass(fixture(), sessions.start()).tuned.settings, restored.settings);
+  assert.ok(Object.isFrozen(pinned) && Object.isFrozen(pinned.settings));
+});
+
+test('9. invalid tuning version and cross-character restore fail closed', () => {
+  assert.throws(() => runOnePass(fixture(), { ...current, tuningVersion: '' }), /Invalid preview tuning draft/);
+  assert.throws(() => createPreviewSessions(current, { ...restored, characterId: 'other' }), /Cross-character restore/);
+  assert.throws(() => runOnePass(fixture(), { ...current, characterId: 'other' }), /Cross-character preview scope rejected/);
+});
+
+test('10. independent reply validation preserves rejection precedence and accepted text', () => {
+  const contract = { selected: [{ actionResult: 'failed' }], questionAllowed: false };
+  for (const text of ['予約できた？', '予約済み', '予約完了']) assert.equal(validateReply(text, contract), 'false-completion');
+  for (const text of ['確認する？', '確認する?']) assert.equal(validateReply(text, contract), 'question-forbidden');
+  assert.equal(validateReply('満席で予約できなかった。', contract), 'accepted');
+  assert.equal(validateReply('予約できた？', { selected: [], questionAllowed: true }), 'accepted');
+});
+
+test('11. synthetic authorization rejects wrong scope, version and expiry', () => {
+  const input = fixture();
+  const prepared = prepareIsolatedTurn(input, current);
+  const grant = { scope, tuningVersion: current.tuningVersion, now: input.now };
+  assert.doesNotThrow(() => assertIsolatedAuthorization(prepared, grant));
+  assert.throws(() => assertIsolatedAuthorization(prepared, { ...grant, scope: { ...scope, ownerUserId: 'other' } }), /Unauthorized isolated scope/);
+  assert.throws(() => assertIsolatedAuthorization(prepared, { ...grant, scope: { ...scope, characterId: 'other' } }), /Unauthorized isolated scope/);
+  assert.throws(() => assertIsolatedAuthorization(prepared, { ...grant, tuningVersion: restored.tuningVersion }), /Unauthorized isolated tuning version/);
+  assert.throws(() => assertIsolatedAuthorization(prepared, { ...grant, now: prepared.tuned.expiresAt }), /Expired isolated authorization/);
+});
+test('12. prepared execution rejects cloned and modified preparations', () => {
+  const prepared = prepareIsolatedTurn(fixture(), current);
+  const options = { authorization: { scope, tuningVersion: current.tuningVersion, now: fixture().now } };
+  assert.throws(() => runPreparedIsolatedTurn(structuredClone(prepared), options), /Untrusted or modified/);
+  prepared.tuned.questionAllowed = false;
+  assert.throws(() => runPreparedIsolatedTurn(prepared, options), /Untrusted or modified/);
+});
+
+test('13. both execution entry points require an explicit matching synthetic grant', () => {
+  const input = fixture();
+  const prepared = prepareIsolatedTurn(input, current);
+  const grant = { scope, tuningVersion: current.tuningVersion, now: input.now };
+  const missing = {} as Parameters<typeof runPreparedIsolatedTurn>[1];
+  assert.throws(() => runPreparedIsolatedTurn(prepared, missing), /Missing isolated authorization/);
+  assert.throws(() => runIsolatedTurn(input, current, missing), /Missing isolated authorization/);
+  for (const authorization of [
+    { ...grant, scope: { ...scope, ownerUserId: 'other' } },
+    { ...grant, scope: { ...scope, characterId: 'other' } },
+    { ...grant, tuningVersion: restored.tuningVersion },
+    { ...grant, now: prepared.tuned.expiresAt },
+  ]) {
+    assert.throws(() => runPreparedIsolatedTurn(prepared, { authorization }), /Unauthorized|Expired/);
+    assert.throws(() => runIsolatedTurn(input, current, { authorization }), /Unauthorized|Expired/);
+  }
+  assert.equal(runPreparedIsolatedTurn(prepared, { authorization: grant }).result, 'sent');
+  assert.equal(runIsolatedTurn(input, current, { authorization: grant }).result, 'sent');
+  assert.throws(() => runIsolatedTurn({ ...input, intent: 'silent' }, current, missing), /Missing isolated authorization/);
 });
