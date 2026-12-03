@@ -4,6 +4,12 @@
 
 **案件の状態・担当・次の一手を更新する場所はここ。** 状態を変える際は、確認日・PRやブランチ・該当ファイル・検証証拠を残す。main、本番、実機は別々に判定する。
 
+## LP写真の差し替え（2026-12-04）
+
+- [Issue #240](https://github.com/miyazaki1016/misaki/issues/240) ／ `feat/240-lp-photos`。承認済み6場面の素材を再利用。プロフィールとCTAのスマホ版は文面入りカードを再合成し、朝・仕事終わり・夜・一日の紹介はHTMLで文面を表示。
+- [着手前照合](https://github.com/miyazaki1016/misaki/actions/runs/47158844257) は REVIEW_RECORDED・confirmed・success。ローカルの既存テスト448件成功。
+- 次はDraft PRの最新HEADのCIを確認し、[Issue #239](https://github.com/miyazaki1016/misaki/issues/239)からMuseの独立レビューへ渡す。main統合・本番反映は別工程。
+
 ## 中断と再開のチェックポイント（正本）
 
 親目的は [Issue #102](https://github.com/miyazaki1016/misaki/issues/102)。既存の忘れ物棚卸しを再利用し、「エンジン総点検」自体を未完了のまま追跡する。[中断・復帰の手順](WORK_RESUME.md)に従う。自動生成物は候補表示であり、この正本の状態を書き換えない。
