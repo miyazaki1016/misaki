@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { assertIsolatedAuthorization } from '../lib/three-block/isolated-authorization.ts';
 import { prepareIsolatedTurn } from '../lib/three-block/isolated-prepare.ts';
-import { runPreparedIsolatedTurn } from '../lib/three-block/isolated-runtime.ts';
+import { runIsolatedTurn, runPreparedIsolatedTurn } from '../lib/three-block/isolated-runtime.ts';
 import { validateReply } from '../lib/three-block/reply-validation.ts';
 import { createPreviewSessions, runOnePass } from './three-block/one-pass.ts';
 
@@ -171,7 +171,29 @@ test('11. synthetic authorization rejects wrong scope, version and expiry', () =
 });
 test('12. prepared execution rejects cloned and modified preparations', () => {
   const prepared = prepareIsolatedTurn(fixture(), current);
-  assert.throws(() => runPreparedIsolatedTurn(structuredClone(prepared)), /Untrusted or modified/);
+  const options = { authorization: { scope, tuningVersion: current.tuningVersion, now: fixture().now } };
+  assert.throws(() => runPreparedIsolatedTurn(structuredClone(prepared), options), /Untrusted or modified/);
   prepared.tuned.questionAllowed = false;
-  assert.throws(() => runPreparedIsolatedTurn(prepared), /Untrusted or modified/);
+  assert.throws(() => runPreparedIsolatedTurn(prepared, options), /Untrusted or modified/);
+});
+
+test('13. both execution entry points require an explicit matching synthetic grant', () => {
+  const input = fixture();
+  const prepared = prepareIsolatedTurn(input, current);
+  const grant = { scope, tuningVersion: current.tuningVersion, now: input.now };
+  const missing = {} as Parameters<typeof runPreparedIsolatedTurn>[1];
+  assert.throws(() => runPreparedIsolatedTurn(prepared, missing), /Missing isolated authorization/);
+  assert.throws(() => runIsolatedTurn(input, current, missing), /Missing isolated authorization/);
+  for (const authorization of [
+    { ...grant, scope: { ...scope, ownerUserId: 'other' } },
+    { ...grant, scope: { ...scope, characterId: 'other' } },
+    { ...grant, tuningVersion: restored.tuningVersion },
+    { ...grant, now: prepared.tuned.expiresAt },
+  ]) {
+    assert.throws(() => runPreparedIsolatedTurn(prepared, { authorization }), /Unauthorized|Expired/);
+    assert.throws(() => runIsolatedTurn(input, current, { authorization }), /Unauthorized|Expired/);
+  }
+  assert.equal(runPreparedIsolatedTurn(prepared, { authorization: grant }).result, 'sent');
+  assert.equal(runIsolatedTurn(input, current, { authorization: grant }).result, 'sent');
+  assert.throws(() => runIsolatedTurn({ ...input, intent: 'silent' }, current, missing), /Missing isolated authorization/);
 });
