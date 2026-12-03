@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { validateReply } from '../lib/three-block/reply-validation.ts';
 import { createPreviewSessions, runOnePass } from './three-block/one-pass.ts';
 
 type Turn = Parameters<typeof runOnePass>[0];
@@ -145,4 +146,12 @@ test('9. invalid tuning version and cross-character restore fail closed', () => 
   assert.throws(() => runOnePass(fixture(), { ...current, tuningVersion: '' }), /Invalid preview tuning draft/);
   assert.throws(() => createPreviewSessions(current, { ...restored, characterId: 'other' }), /Cross-character restore/);
   assert.throws(() => runOnePass(fixture(), { ...current, characterId: 'other' }), /Cross-character preview scope rejected/);
+});
+
+test('10. independent reply validation preserves rejection precedence and accepted text', () => {
+  const contract = { selected: [{ actionResult: 'failed' }], questionAllowed: false };
+  for (const text of ['予約できた？', '予約済み', '予約完了']) assert.equal(validateReply(text, contract), 'false-completion');
+  for (const text of ['確認する？', '確認する?']) assert.equal(validateReply(text, contract), 'question-forbidden');
+  assert.equal(validateReply('満席で予約できなかった。', contract), 'accepted');
+  assert.equal(validateReply('予約できた？', { selected: [], questionAllowed: true }), 'accepted');
 });
