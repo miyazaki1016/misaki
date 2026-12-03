@@ -4,14 +4,17 @@ import { assertIsolatedAuthorization } from './isolated-authorization.ts';
 import { assertPreparedIntegrity, prepareIsolatedTurn } from './isolated-prepare.ts';
 import { makePromptVariants } from './slimming/lib/context-ab-prompt.ts';
 
-export function runIsolatedTurn(input: Parameters<typeof prepareIsolatedTurn>[0], session: Parameters<typeof prepareIsolatedTurn>[1], options: { stubReply?: string } = {}) {
+type ExecutionOptions = { stubReply?: string; authorization: Parameters<typeof assertIsolatedAuthorization>[1] };
+
+export function runIsolatedTurn(input: Parameters<typeof prepareIsolatedTurn>[0], session: Parameters<typeof prepareIsolatedTurn>[1], options: ExecutionOptions) {
   return runPreparedIsolatedTurn(prepareIsolatedTurn(input, session), options);
 }
 
-export function runPreparedIsolatedTurn(prepared: ReturnType<typeof prepareIsolatedTurn>, options: { stubReply?: string; authorization?: Parameters<typeof assertIsolatedAuthorization>[1] } = {}) {
+export function runPreparedIsolatedTurn(prepared: ReturnType<typeof prepareIsolatedTurn>, options: ExecutionOptions) {
   assertPreparedIntegrity(prepared);
   const { selection, tuned, userInput } = prepared;
-  if (options.authorization) assertIsolatedAuthorization(prepared, options.authorization);
+  if (!options?.authorization) throw new Error('Missing isolated authorization');
+  assertIsolatedAuthorization(prepared, options.authorization);
   const modelCalls: string[] = [];
   const sends: { text: string; contract: typeof tuned }[] = [];
   const trace = { selection, tuned, modelCalls, sends };
