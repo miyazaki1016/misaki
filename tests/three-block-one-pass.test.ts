@@ -102,3 +102,15 @@ test('5. a generated question is blocked when questions are forbidden', () => {
   assert.deepEqual(denied.sends, []);
   assert.equal(runOnePass(fixture(), current, { stubReply }).sends[0].text, stubReply);
 });
+
+ test('6. test-only restore seam runs once and preserves the prepared responding turn', () => {
+  const sessions = createPreviewSessions(current, restored);
+  let calls = 0;
+  const run = runOnePass(fixture(), sessions.start(), { afterTuning: () => { calls++; sessions.restore(); } });
+  assert.equal(calls, 1);
+  assert.equal(run.result, 'sent');
+  assert.equal(run.modelCalls.length, 1);
+  assert.equal(run.sends.length, 1);
+  assert.equal(run.sends[0].contract.tuningVersion, current.tuningVersion);
+  assert.equal(runOnePass(fixture(), sessions.start()).tuned.tuningVersion, restored.tuningVersion);
+});
