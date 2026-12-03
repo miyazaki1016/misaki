@@ -2,8 +2,12 @@
 import { prepareIsolatedTurn } from './isolated-prepare.ts';
 import { makePromptVariants } from './slimming/lib/context-ab-prompt.ts';
 
-export function runIsolatedTurn(input: Parameters<typeof prepareIsolatedTurn>[0], session: Parameters<typeof prepareIsolatedTurn>[1], options: { afterTuning?: () => void; stubReply?: string } = {}) {
-  const { selection, tuned, userInput } = prepareIsolatedTurn(input, session, options);
+export function runIsolatedTurn(input: Parameters<typeof prepareIsolatedTurn>[0], session: Parameters<typeof prepareIsolatedTurn>[1], options: { stubReply?: string } = {}) {
+  return runPreparedIsolatedTurn(prepareIsolatedTurn(input, session), options);
+}
+
+export function runPreparedIsolatedTurn(prepared: ReturnType<typeof prepareIsolatedTurn>, options: { stubReply?: string } = {}) {
+  const { selection, tuned, userInput } = prepared;
   const modelCalls: string[] = [];
   const sends: { text: string; contract: typeof tuned }[] = [];
   const trace = { selection, tuned, modelCalls, sends };
