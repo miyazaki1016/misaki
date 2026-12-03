@@ -44,6 +44,9 @@
 | #199 | 会話研究室：判断材料の選別・理由記録の純粋ロジック（第1段階） | feat/life-context-engine-198 |
 | #221 | [Draft] #220 会話チューニングアプリ：プレビュー・最小契約・安全な反映設計 | feature/conversation-tuning-220 |
 | #235 | #234 通常チャット自身による着手前SHA-256一致確認の標準化 | feat/preflight-fingerprint-234 |
+| #238 | #237 第四段階 4-1：信頼済み認証主体・時計・準備前認可 | feat/237-three-block-real-path-adapter |
+| #243 | 美咲の構想・思想継承を既存の総覧と開発台帳につなぐ | docs/misaki-vision-continuity-242 |
+| #245 | 着手前照合と構想・思想継承を統合 | feat/vision-preflight-244 |
 
 全ブランチのmain差分と滞留候補はGitHub Actionsのdevelopment-inventory成果物を参照。
 既存案件ID・判断欄は変更しません。
