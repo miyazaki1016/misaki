@@ -322,3 +322,13 @@ PR #193 のDB変更5本が未適用。旧RPC撤去と登録確認時の期限切
 ### 2026-12-03 #231 — 隔離認可必須化
 - 旧HEAD b2c81f1 のCI4件成功（47061506070 / 47061506198 / 47061506060 / 47061506100）。両実行入口で明示的合成認可を必須化し、沈黙時も省略拒否。既存試験シームは復元前の合成認可を固定。13ケース目追加。
 - 保存 827afec42b0267ff80087ce008e0d0ebb6cb75c1 / cd8f5cd524e7871ae1fafb28d2a4b6e75055f6b9 / 11bf630da31236ce1e13c435cf29e35a0a8b9d84。最新CI待ち。合成grantは呼出元提供であり実認証・信頼済み時刻・承認版の本番保証ではない。Muse独立レビュー未実施。main・本番・DB・権限変更なし。
+
+
+## Issue #237 / Draft PR #238 — 第四段階 4-1（2026-12-03）
+
+- 着手前照合: REVIEW_RECORDED / confirmed / success、独立SHA-256一致。https://github.com/miyazaki1016/misaki/actions/runs/47110579067
+- PR #219・#230の隔離境界を再利用。4-1アダプタと単体テストを追加し保存後一致確認済み。TTL暫定60秒。実経路未接続。
+- 検証用2ファイル削除済み。Draft PR: https://github.com/miyazaki1016/misaki/pull/238
+- 観測対象HEAD: `72660cd4140f148a40a8c50df93aabd62bfd5b28`。CI観測: [{"name":"classify","status":"in_progress","conclusion":null},{"name":"preflight","status":"in_progress","conclusion":null},{"name":"regression","status":"queued","conclusion":null},{"name":"test","status":"in_progress","conclusion":null}]。Actions: [{"name":"Canonical relationship integration tests","status":"in_progress","conclusion":null,"url":"https://github.com/miyazaki1016/misaki/actions/runs/47127800045"},{"name":"PR promotion classification (review only)","status":"in_progress","conclusion":null,"url":"https://github.com/miyazaki1016/misaki/actions/runs/47127800008"}]。
+- 台帳更新後のHEADは別途CI確認が必要。未実行・実行中・失敗は合格扱いしない。
+- 残件: 最新HEADのCI、PR追加候補照合、Museレビュー、4-2・4-3。mainマージ、本番有効化、実Gemini、DB・権限変更は別承認。
