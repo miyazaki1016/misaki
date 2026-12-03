@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { assertIsolatedAuthorization } from '../lib/three-block/isolated-authorization.ts';
+import { prepareIsolatedTurn } from '../lib/three-block/isolated-prepare.ts';
+import { runPreparedIsolatedTurn } from '../lib/three-block/isolated-runtime.ts';
 import { validateReply } from '../lib/three-block/reply-validation.ts';
 import { createPreviewSessions, runOnePass } from './three-block/one-pass.ts';
 
@@ -154,4 +157,21 @@ test('10. independent reply validation preserves rejection precedence and accept
   for (const text of ['確認する？', '確認する?']) assert.equal(validateReply(text, contract), 'question-forbidden');
   assert.equal(validateReply('満席で予約できなかった。', contract), 'accepted');
   assert.equal(validateReply('予約できた？', { selected: [], questionAllowed: true }), 'accepted');
+});
+
+test('11. synthetic authorization rejects wrong scope, version and expiry', () => {
+  const input = fixture();
+  const prepared = prepareIsolatedTurn(input, current);
+  const grant = { scope, tuningVersion: current.tuningVersion, now: input.now };
+  assert.doesNotThrow(() => assertIsolatedAuthorization(prepared, grant));
+  assert.throws(() => assertIsolatedAuthorization(prepared, { ...grant, scope: { ...scope, ownerUserId: 'other' } }), /Unauthorized isolated scope/);
+  assert.throws(() => assertIsolatedAuthorization(prepared, { ...grant, scope: { ...scope, characterId: 'other' } }), /Unauthorized isolated scope/);
+  assert.throws(() => assertIsolatedAuthorization(prepared, { ...grant, tuningVersion: restored.tuningVersion }), /Unauthorized isolated tuning version/);
+  assert.throws(() => assertIsolatedAuthorization(prepared, { ...grant, now: prepared.tuned.expiresAt }), /Expired isolated authorization/);
+});
+test('12. prepared execution rejects cloned and modified preparations', () => {
+  const prepared = prepareIsolatedTurn(fixture(), current);
+  assert.throws(() => runPreparedIsolatedTurn(structuredClone(prepared)), /Untrusted or modified/);
+  prepared.tuned.questionAllowed = false;
+  assert.throws(() => runPreparedIsolatedTurn(prepared), /Untrusted or modified/);
 });
