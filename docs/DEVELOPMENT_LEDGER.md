@@ -14,6 +14,44 @@
 {
   "checkpoints": [
     {
+      "issue": 242,
+      "goal": "美咲のラウンジ・会話・記憶／想い出・関係の成長の原点と判断を、担当交代後にGitHubから復元できるようにする",
+      "status": "active",
+      "updated": "2026-12-04",
+      "blocked_by": [],
+      "next": "Draft PRの最新HEADで必要なCIを確認する。次に保存命令のない構想相談で根拠付き保存を実測し、別の通常チャットにIssue #242だけを渡して決定・提案・次の作業・許可範囲の復元を確認する。",
+      "completion": "GitHub再取得、最新HEADの必要CI全成功、自発保存と独立した通常チャットの復元の証拠を記録し、Issue #239でMuseへ報告する。",
+      "evidence": [
+        "https://github.com/miyazaki1016/misaki/issues/242",
+        "https://github.com/miyazaki1016/misaki/actions/runs/47164115854",
+        "https://github.com/miyazaki1016/misaki/blob/docs/misaki-vision-continuity-242/docs/IMPLEMENTATION_OVERVIEW.md#構想思想の継承"
+      ],
+      "review_when": "独立した通常チャットの試験結果が得られた時点で再確認。mainマージ、本番、DB、権限、外部設定、アプリ機能、さきどりへの書き込みは別途承認。",
+      "stages": {
+        "implementation": {
+          "status": "unconfirmed"
+        },
+        "verification": {
+          "status": "unconfirmed"
+        },
+        "main": {
+          "status": "unconfirmed"
+        },
+        "production": {
+          "status": "not_applicable",
+          "evidence": [
+            "https://github.com/miyazaki1016/misaki/issues/242"
+          ]
+        },
+        "device": {
+          "status": "not_applicable",
+          "evidence": [
+            "https://github.com/miyazaki1016/misaki/issues/242"
+          ]
+        }
+      }
+    },
+    {
       "issue": 102,
       "goal": "エンジン総点検：埋もれた成果の所在・実装・本番利用と再開先を確認",
       "status": "active",
@@ -322,3 +360,17 @@ PR #193 のDB変更5本が未適用。旧RPC撤去と登録確認時の期限切
 ### 2026-12-03 #231 — 隔離認可必須化
 - 旧HEAD b2c81f1 のCI4件成功（47061506070 / 47061506198 / 47061506060 / 47061506100）。両実行入口で明示的合成認可を必須化し、沈黙時も省略拒否。既存試験シームは復元前の合成認可を固定。13ケース目追加。
 - 保存 827afec42b0267ff80087ce008e0d0ebb6cb75c1 / cd8f5cd524e7871ae1fafb28d2a4b6e75055f6b9 / 11bf630da31236ce1e13c435cf29e35a0a8b9d84。最新CI待ち。合成grantは呼出元提供であり実認証・信頼済み時刻・承認版の本番保証ではない。Muse独立レビュー未実施。main・本番・DB・権限変更なし。
+
+
+## 構想・思想継承の受入記録
+
+[Issue #242](https://github.com/miyazaki1016/misaki/issues/242) · [着手前照合](https://github.com/miyazaki1016/misaki/actions/runs/47164115854) · [構想の所在](IMPLEMENTATION_OVERVIEW.md#構想思想の継承)
+
+2026-12-04　現行・旧総覧、関連Draftと既存調査を照合。4領域の対応と根拠を総覧に追記。文書だけをDraftで検証し、mainへのマージを含まない。
+
+| 工程 | 状態 | 必要な証拠 |
+| --- | --- | --- |
+| 既存成果の再利用 | 旧資料・研究・検証原本を確認 | Issueの照合判断と、総覧の固定リンク |
+| 相談からの自発保存 | 未実施 | 保存指示のない実際の相談、決定根拠、保存コミットとGitHubからの再取得 |
+| 独立した通常チャットでの復元 | 未実施 | 別の通常チャットからの回答と固定SHA。決定と提案、次の一手、許可範囲の一致 |
+| 文書変更の検証 | 最新HEADのCI確認前 | Draft PRのチェックと対象SHA |

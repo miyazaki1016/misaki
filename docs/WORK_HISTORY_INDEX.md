@@ -44,3 +44,9 @@
 2. 該当するPR・研究ブランチ・CI・関連資料を確認してから、既存成果を流用する。
 3. **mainにある／ブランチにある／本番にある／実機で動いた**を別々に扱う。
 4. 新しい重要な検証結果は、単なるPRタイトルだけでなく、ここに**数値・前提・結論・一次証拠リンク**を追記して再発見できるようにする。
+
+## 構想の根拠を探す
+
+[構想・思想の継承](IMPLEMENTATION_OVERVIEW.md#構想思想の継承)の対応表から、旧総覧の固定行と各領域の判断記録に戻れる。関連する調査・検証は、ラウンジと発話場面 [#140](https://github.com/miyazaki1016/misaki/pull/140)、会話の隔離試験 [#230](https://github.com/miyazaki1016/misaki/pull/230)、記憶の監査・忘却・匿名期限 [#101](https://github.com/miyazaki1016/misaki/pull/101)・[#66](https://github.com/miyazaki1016/misaki/pull/66)・[#193](https://github.com/miyazaki1016/misaki/pull/193)、関係性の設計・比較・関係時間 [#84](https://github.com/miyazaki1016/misaki/pull/84)・[#85](https://github.com/miyazaki1016/misaki/pull/85)・[#31](https://github.com/miyazaki1016/misaki/pull/31)を入口とする。
+
+既存棚卸しはPR名・説明・変更ファイル・テスト・証拠リンクから案件を探せる。再開候補は実行対象の台帳にある `work-resume:v1` から生成し、mainの日次結果がDraftブランチ上のチェックポイントまで読んだとは扱わない。構想本文の個々の決定・提案・保留を分類し、実装との整合差まで検出する処理は未確認。必要になれば抽出対象・確認方法を別案件で検討する。 [既存棚卸しのトリガーと実行範囲](https://github.com/miyazaki1016/misaki/blob/17111257b877ad99517819f6083c041cf2a28880/.github/workflows/development-inventory.yml) · [既存の履歴収集](https://github.com/miyazaki1016/misaki/blob/17111257b877ad99517819f6083c041cf2a28880/scripts/development_history_evidence.py) · [台帳の再開候補生成](https://github.com/miyazaki1016/misaki/blob/17111257b877ad99517819f6083c041cf2a28880/scripts/development_resume.py)
