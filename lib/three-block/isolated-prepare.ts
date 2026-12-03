@@ -33,6 +33,11 @@ export function createPreviewSessions(current: TuningDraft, confirmedRestore: Tu
   };
 }
 
+const preparedSnapshots = new WeakMap<object, string>();
+export function assertPreparedIntegrity(prepared: object): void {
+  if (preparedSnapshots.get(prepared) !== JSON.stringify(prepared)) throw new Error('Untrusted or modified isolated preparation');
+}
+
 // Isolated preparation only; no network, persistence or production wiring.
 export function prepareIsolatedTurn(input: Turn, session: TuningDraft) {
   const turn = structuredClone(input);
@@ -88,5 +93,7 @@ export function prepareIsolatedTurn(input: Turn, session: TuningDraft) {
     promptVersion: preview.fixture.promptVersion,
   };
 
-  return { selection, tuned, userInput: preview.fixture.userInput };
+  const prepared = { selection, tuned, userInput: preview.fixture.userInput };
+  preparedSnapshots.set(prepared, JSON.stringify(prepared));
+  return prepared;
 }
