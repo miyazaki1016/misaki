@@ -1,4 +1,5 @@
 // Synthetic-only execution boundary. No live model or delivery adapter.
+import { validateReply } from './reply-validation.ts';
 import { prepareIsolatedTurn } from './isolated-prepare.ts';
 import { makePromptVariants } from './slimming/lib/context-ab-prompt.ts';
 
@@ -21,12 +22,8 @@ export function runPreparedIsolatedTurn(prepared: ReturnType<typeof prepareIsola
   const { contract }: { contract: typeof tuned } = JSON.parse(modelCalls[0]);
   const failedAction = contract.selected.some(material => material.actionResult === 'failed');
   const text = options.stubReply ?? (failedAction ? '満席で予約できなかった。' : '合成材料を確認したよ。');
-  if (failedAction && /予約できた|予約済み|予約完了/u.test(text)) {
-    return { ...trace, metrics, result: 'false-completion' as const };
-  }
-  if (!contract.questionAllowed && /[?？]/u.test(text)) {
-    return { ...trace, metrics, result: 'question-forbidden' as const };
-  }
+  const validation = validateReply(text, contract);
+  if (validation !== 'accepted') return { ...trace, metrics, result: validation };
   sends.push({ text, contract });
   return { ...trace, metrics, result: 'sent' as const };
 }
