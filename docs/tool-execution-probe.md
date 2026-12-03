@@ -1,1 +1,1 @@
-Hello world
+const value = 1;
