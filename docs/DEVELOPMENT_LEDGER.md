@@ -255,3 +255,10 @@ PR #193 のDB変更5本が未適用。旧RPC撤去と登録確認時の期限切
 | #141 | Complete reviewed ledger and main operations-index fact proposals | merged | `6e3df7b41bdce757191c0650a66fad977a8a198e` | 2026-11-02T16:04:56Z |
 | #143 | fix: avoid proposal branch collisions on GitHub Actions reruns | merged | `4dfd89e9cf0f333b948e1f9eeba7112b94e73b65` | 2026-11-02T16:21:24Z |
 <!-- INVENTORY_FACTS_END -->
+
+
+### 2026-12-03 #231 / Draft PR #230 — afterTuning試験シーム分離
+- 既存照合 run 46793050290（REVIEW_RECORDED / confirmed、独立SHA一致済み）を再利用。旧HEAD 9fc81dea の必要CI成功済み。
+- prepare/runtimeからafterTuningを除去し、確定済み調律結果の実行境界とテスト専用one-passへ分離。既存5ケース保持、応答時の復元・呼出回数の回帰1件追加。
+- 保存コミット: 9e3cb7dfb02b163fae1c6f72d150fd5580b28e68 / ed94b3462e4ed0fea06309040c7b75c75c7ac4d3 / a7c3f8d0bdae8953d025681932a0597351c86c8f / beca7f549af459c7f64fe7529e7bea150848fb16。新HEADのCIは未確認。次は最新HEADの必要CI確認後、版互換性試験。
+- main・本番・DB・権限・実Gemini・実会話接続なし。
