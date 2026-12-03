@@ -14,6 +14,21 @@
 {
   "checkpoints": [
     {
+      "issue": 244,
+      "goal": "着手前照合と構想・思想継承の統合",
+      "status": "review",
+      "updated": "2026-12-04",
+      "pause_reason": "",
+      "blocked_by": [],
+      "next": "最新HEADの必要CIとMuse独立レビューを確認し、指摘対応後に同じHEADを再検証する。",
+      "completion": "両案件の必要CIとMuseレビュー合格、main統合後の棚卸し・着手前照合確認、窓口報告。",
+      "evidence": [
+        "https://github.com/miyazaki1016/misaki/issues/244",
+        "https://github.com/miyazaki1016/misaki/actions/runs/47177389489",
+        "https://github.com/miyazaki1016/misaki/pull/243"
+      ]
+    },
+    {
       "issue": 102,
       "goal": "エンジン総点検：埋もれた成果の所在・実装・本番利用と再開先を確認",
       "status": "active",
