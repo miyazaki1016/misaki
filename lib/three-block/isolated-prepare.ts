@@ -34,9 +34,7 @@ export function createPreviewSessions(current: TuningDraft, confirmedRestore: Tu
 }
 
 // Isolated preparation only; no network, persistence or production wiring.
-export function prepareIsolatedTurn(input: Turn, session: TuningDraft, options: {
-  afterTuning?: () => void;
-} = {}) {
+export function prepareIsolatedTurn(input: Turn, session: TuningDraft) {
   const turn = structuredClone(input);
   const now = new Date(turn.now);
   if (!(Date.parse(turn.expiresAt) > now.getTime())) throw new Error('Invalid snapshot lifetime');
@@ -89,7 +87,6 @@ export function prepareIsolatedTurn(input: Turn, session: TuningDraft, options: 
     settings: preview.baseline.settings,
     promptVersion: preview.fixture.promptVersion,
   };
-  options.afterTuning?.();
 
   return { selection, tuned, userInput: preview.fixture.userInput };
 }
