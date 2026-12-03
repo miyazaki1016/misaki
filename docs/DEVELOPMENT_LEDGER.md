@@ -14,44 +14,6 @@
 {
   "checkpoints": [
     {
-      "issue": 242,
-      "goal": "美咲のラウンジ・会話・記憶／想い出・関係の成長の原点と判断を、担当交代後にGitHubから復元できるようにする",
-      "status": "active",
-      "updated": "2026-12-04",
-      "blocked_by": [],
-      "next": "Draft PRの最新HEADで必要なCIを確認する。次に保存命令のない構想相談で根拠付き保存を実測し、別の通常チャットにIssue #242だけを渡して決定・提案・次の作業・許可範囲の復元を確認する。",
-      "completion": "GitHub再取得、最新HEADの必要CI全成功、自発保存と独立した通常チャットの復元の証拠を記録し、Issue #239でMuseへ報告する。",
-      "evidence": [
-        "https://github.com/miyazaki1016/misaki/issues/242",
-        "https://github.com/miyazaki1016/misaki/actions/runs/47164115854",
-        "https://github.com/miyazaki1016/misaki/blob/docs/misaki-vision-continuity-242/docs/IMPLEMENTATION_OVERVIEW.md#構想思想の継承"
-      ],
-      "review_when": "独立した通常チャットの試験結果が得られた時点で再確認。mainマージ、本番、DB、権限、外部設定、アプリ機能、さきどりへの書き込みは別途承認。",
-      "stages": {
-        "implementation": {
-          "status": "unconfirmed"
-        },
-        "verification": {
-          "status": "unconfirmed"
-        },
-        "main": {
-          "status": "unconfirmed"
-        },
-        "production": {
-          "status": "not_applicable",
-          "evidence": [
-            "https://github.com/miyazaki1016/misaki/issues/242"
-          ]
-        },
-        "device": {
-          "status": "not_applicable",
-          "evidence": [
-            "https://github.com/miyazaki1016/misaki/issues/242"
-          ]
-        }
-      }
-    },
-    {
       "issue": 102,
       "goal": "エンジン総点検：埋もれた成果の所在・実装・本番利用と再開先を確認",
       "status": "active",
@@ -133,6 +95,45 @@
           "status": "not_applicable",
           "evidence": [
             "https://github.com/miyazaki1016/misaki/issues/232"
+          ]
+        }
+      }
+    },
+    {
+      "issue": 242,
+      "goal": "美咲のラウンジ・会話・記憶／想い出・関係の成長の原点と判断を、担当交代後にGitHubから復元できるようにする",
+      "status": "active",
+      "updated": "2026-12-04",
+      "blocked_by": [],
+      "next": "Draft PRの最新HEADで必要なCIを確認する。次に保存命令のない構想相談で根拠付き保存を実測し、別の通常チャットにIssue #242だけを渡して決定・提案・次の作業・許可範囲の復元を確認する。",
+      "completion": "GitHub再取得、最新HEADの必要CI全成功、自発保存と独立した通常チャットの復元の証拠を記録し、Issue #239でMuseへ報告する。",
+      "evidence": [
+        "https://github.com/miyazaki1016/misaki/issues/242",
+        "https://github.com/miyazaki1016/misaki/actions/runs/47164115854",
+        "https://github.com/miyazaki1016/misaki/blob/docs/misaki-vision-continuity-242/docs/IMPLEMENTATION_OVERVIEW.md#構想思想の継承",
+        "https://github.com/miyazaki1016/misaki/pull/243"
+      ],
+      "review_when": "独立した通常チャットの試験結果が得られた時点で再確認。mainマージ、本番、DB、権限、外部設定、アプリ機能、さきどりへの書き込みは別途承認。",
+      "stages": {
+        "implementation": {
+          "status": "unconfirmed"
+        },
+        "verification": {
+          "status": "unconfirmed"
+        },
+        "main": {
+          "status": "unconfirmed"
+        },
+        "production": {
+          "status": "not_applicable",
+          "evidence": [
+            "https://github.com/miyazaki1016/misaki/issues/242"
+          ]
+        },
+        "device": {
+          "status": "not_applicable",
+          "evidence": [
+            "https://github.com/miyazaki1016/misaki/issues/242"
           ]
         }
       }
@@ -371,6 +372,6 @@ PR #193 のDB変更5本が未適用。旧RPC撤去と登録確認時の期限切
 | 工程 | 状態 | 必要な証拠 |
 | --- | --- | --- |
 | 既存成果の再利用 | 旧資料・研究・検証原本を確認 | Issueの照合判断と、総覧の固定リンク |
-| 相談からの自発保存 | 未実施 | 保存指示のない実際の相談、決定根拠、保存コミットとGitHubからの再取得 |
-| 独立した通常チャットでの復元 | 未実施 | 別の通常チャットからの回答と固定SHA。決定と提案、次の一手、許可範囲の一致 |
+| 相談からの自発保存 | 未実施（利用できた通常チャットは未ログイン） | 保存指示のない実際の相談、決定根拠、保存コミットとGitHubからの再取得 |
+| 独立した通常チャットでの復元 | 未実施（GitHub連携済みの別セッションが必要） | 別の通常チャットからの回答と固定SHA。決定と提案、次の一手、許可範囲の一致 |
 | 文書変更の検証 | 最新HEADのCI確認前 | Draft PRのチェックと対象SHA |
