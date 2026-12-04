@@ -167,7 +167,8 @@
   ],
   "app/chat/initial-chat-scroll.tsx": [
     "branch-d4bd494d2ca8e9db",
-    "pr-151"
+    "pr-151",
+    "pr-249"
   ],
   "app/chat/layout.tsx": [
     "branch-18391c76be121a3f",

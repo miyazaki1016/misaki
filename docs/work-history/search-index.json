@@ -1,14 +1,31 @@
 {
   "repository": "miyazaki1016/misaki",
-  "generated_at": "2026-12-04T01:59:16.276333+00:00",
+  "generated_at": "2026-12-04T03:37:48.158538+00:00",
   "coverage": {
-    "prs": 208,
-    "pr_cases": 208,
-    "branches": 51,
+    "prs": 209,
+    "pr_cases": 209,
+    "branches": 52,
     "errors": [],
     "api_calls": 6
   },
   "cases": [
+    {
+      "id": "pr-249",
+      "title": "iPhoneで返信表示時にチャット末尾への追従が切れる問題を修正",
+      "summary": "会話や記憶・関係性を扱う処理の変更／開発資産の把握・引継ぎ・レビューを支援する変更／画面表示や操作に関する変更",
+      "state": "merged",
+      "main_status": "mainに祖先コミットとして存在（機能受入・本番は別）",
+      "topics": [
+        "記憶・会話",
+        "開発管理",
+        "画面・表示"
+      ],
+      "conclusion": "未確認",
+      "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
+      "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
+      "production": "未確認（main統合／Vercelプレビューから推定しない）",
+      "search_text": "iPhoneで返信表示時にチャット末尾への追従が切れる問題を修正 会話や記憶・関係性を扱う処理の変更／開発資産の把握・引継ぎ・レビューを支援する変更／画面表示や操作に関する変更  {} Refs #248\n\n過去履歴を読んだ後で末尾へ戻ったとき、手動スクロール状態を解除する。次に返信が描画されても、画面のレイアウト変化で自動追従が解除されないようにする。\n\n既存のスクロールテストに返信描画時の再現を追加。旧版は失敗、修正版は9件成功。iPhone実機は本番反映後に確認する。\n\n<!-- history-preflight\n{\"decisions\":[{\"id\":\"pr-151\",\"decision\":\"extend\",\"reason\":\"main統合済みの初期スクロール制御と回帰テストを再利用し、今回観測した返信到着直後の過去履歴へのジャンプを追加検証する。\",\"evidence\":\"https://github.com/miyazaki1016/misaki/pull/151\"},{\"id\":\"pr-247\",\"decision\":\"distinct\",\"reason\":\"実機で返信保存が復旧した修正はDB関数と回帰テストのみで、返信到着時の画面位置制御には関与しない。\",\"evidence\":\"https://github.com/miyazaki1016/misaki/pull/247\"},{\"id\":\"pr-140\",\"decision\":\"distinct\",\"reason\":\"iPhone向けラウンジ画面と返信生成文脈の変更であり、通常チャットの返信描画・末尾追従処理は対象外。\",\"evidence\":\"https://github.com/miyazaki1016/misaki/pull/140\"},{\"id\":\"pr-183\",\"decision\":\"distinct\",\"reason\":\"台帳と中断復帰の棚卸し実装で台帳パスのみが重なり、チャットのスクロール制御を変更していない。\",\"evidence\":\"https://github.com/miyazaki1016/misaki/pull/183\"}]}\n--> BOTTOM_THRESHOLD InitialChatScroll MutationObserver ResizeObserver assert batch chat cleanup currentY disposed distanceFromBottom document element expired following frame frames fs h handler hasBubble hasConversation height i id initialized listeners module mutation nextFrame onKeyDown onMutation onScroll onTouchMove onTouchStart onViewportResize path pending previousHeight resize schedule scrollingElement setup source toBottom touchStartY transpiled ts userIntent userScrolling viewport vm window [{\"file\": \"app/chat/initial-chat-scroll.tsx\", \"kind\": \"条件分岐・閾値\", \"expression\": \"if (following) userScrolling = false;\", \"url\": \"https://github.com/miyazaki1016/misaki/blob/7a18a8ded97a58f6e56a92c4dfe87ee629cd3d0c/app/chat/initial-chat-scroll.tsx\"}, {\"file\": \"tests/initial-chat-scroll.test.cjs\", \"kind\": \"テストの期待値・条件\", \"expression\": \"test(\\\"reply layout changes keep following after a reader returns to latest\\\", () => {\", \"url\": \"https://github.com/miyazaki1016/misaki/blob/7a18a8ded97a58f6e56a92c4dfe87ee629cd3d0c/tests/initial-chat-scroll.test.cjs\"}, {\"file\": \"tests/initial-chat-scroll.test.cjs\", \"kind\": \"テストの期待値・条件\", \"expression\": \"assert.equal(h.scrollingElement.scrollTop, 1500);\", \"url\": \"https://github.com/miyazaki1016/misaki/blob/7a18a8ded97a58f6e56a92c4dfe87ee629cd3d0c/tests/initial-chat-scroll.test.cjs\"}] app/chat/initial-chat-scroll.tsx docs/DEVELOPMENT_LEDGER.md tests/initial-chat-scroll.test.cjs # 美咲 自動棚卸し用の運用索引\n\n> **人が更新する案件の状態・担当・次の一手は [開発台帳](DEVELOPMENT_LEDGER.md) に集約。** この索引は既存の自動棚卸しが参照する案件ID・照合名・パスと、GitHubから取得した事実を保持する。\n\n| ID | 照合名 | 照合用の所在 |\n| --- | --- | --- |\n| M-01 | ラウンジ→オープニング→チャット | `docs/DEVELOPMENT_LEDGER.md` / `experiment/transparent-lounge-20261027` |\n| M-02 | 旧会話入力・性能計測 | `docs/audits/CHAT_METRICS_PATH_20261101.md` |\n| M-03 | 会話コンテキスト圧縮・旧migration | `docs/audits/LEGACY_CODE_DIFF_20261101.md` |\n| M-04 | 外部AIレビュー用Preview | `docs/audits/FEATURE_RECONCILIATION_20261101.md` |\n| M-05 | 旧監査証拠 | `docs/audits/LEGACY_AUDIT_FOLLOWUP_20261101.md` |\n| M-06 | 旧Safari・関係性診断ブランチ2件 | `docs/audits/BRANCH_TRIAGE_20261101.md` |\n\n自動取得は確認候補。案件の進捗・本番状態を自動確定しない。旧運用手順と状態は[整理前の運用索引](https://github.com/miyazaki1016/misaki/blob/fc1424ec1649fd73b1c6e89d2122cd7df5c13038/docs/DEVELOPMENT_OPERATIONS_INDEX.md)で確認できる。\n\n<!-- OPERATIONS_INVENTORY_START -->\n## GitHub Open PR一覧（2026-11-05取得スナップショット）\n\n> PRの状態のみ。開発完了・本番反映の認定ではありません。最新の状態は [GitHub Open PR](https://github.com/miyazaki1016/misaki/pulls) と Actions で再確認してください。自動棚卸しが次回更新する場合があります。\n\n| Open PR | タイトル | Head branch |\n|---|---|---|\n| #30 | 旧schema互換の先行maintenance/drain設備を独立追加 | `codex/legacy-maintenance-drain` |\n| #31 | 関係時間v2: 内容理解から感情・行動・自発性まで統合 | `sora/relationship-time-v2-design` |\n| #60 | Document Relationship Engine v1.2 Stage and growth principles | `docs/relationship-v1-2-stage-growth-principles` |\n| #66 | Forget Control v1: canonical忘却と確認付き再学習 | `work/forget-control-v1` |\n| #67 | Relationship Identity v1: canonical persistence, continuity and migration audit | `work/relationship-identity-v1` |\n| #78 | Test isolated conversation replay adapter | `work/context-no-duplicate-replies-ab` |\n| #79 | docs: multi-character data scope inventory | `docs/multi-character-data-scope-inventory` |\n| #80 | docs: audit multi-character RPC callers | `docs/multi-character-rpc-caller-audit` |\n| #81 | docs: reconcile production source-of-truth and management drift | `docs/production-source-of-truth-reconciliation` |\n| #83 | test: compare canonical relationship acting instructions | `test/relationship-acting-state-comparison` |\n| #84 | docs: 5軸成長速度とRelationship Engine思想の照合を総覧へ追記 | `docs/relationship-five-axis-design-review-20261015` |\n| #85 | experiment: 5軸の中間成長を表現するInterpreter比較案（本番未接続） | `experiment/interpreter-gradual-acting-20261015` |\n| #86 | experiment: offline multi-turn conversation lab foundation (no Gemini/DB) | `experiment/conversation-lab-offline-v1-20261015` |\n| #87 | design: shared Misaki conversation engine for production and tuning lab | `design/shared-conversation-engine-contract-20261015` |\n| #88 | refactor: pure conversation history adapter (first shared engine seam) | `experiment/shared-conversation-history-v1-20261015` |\n| #100 | 設計: 匿名の情報別24時間記憶とGemini軽量化の安全な実装順序 | `design/anonymous-per-item-24h-memory-20261030` |\n| #146 | docs: review GitHub facts in development ledger and operations index | `automation/ledger-facts-41483251398-1` |\n| #151 | WIP: チャット初期スクロールの追従制御（読み込み遅延調査・検証は未完了） | `fix/chat-scroll-and-load-diagnostics-20261104` |\n\n全ブランチのmain差分と滞留候補はGitHub Actionsのdevelopment-inventory成果物を参照。\n既存案件ID・判断欄は変更しません。\n\n<!-- OPERATIONS_INVENTORY_END -->\n "
+    },
     {
       "id": "pr-247",
       "title": "返信保存の403を修正｜登録済みアカウントの行ロックを限定",
@@ -3887,6 +3904,21 @@
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
       "production": "未確認",
       "search_text": "fix/246-chat-save-auth-lock ブランチ差分を収録  {}   []  "
+    },
+    {
+      "id": "branch-4fa5500964cede95",
+      "title": "fix/248-chat-reply-scroll",
+      "summary": "ブランチ差分を収録",
+      "state": "ブランチ差分（PR関連あり）",
+      "main_status": "未確認",
+      "topics": [
+        "記憶・会話"
+      ],
+      "conclusion": "未確認",
+      "remaining": "原本の受入条件・未解決事項を照合",
+      "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
+      "production": "未確認",
+      "search_text": "fix/248-chat-reply-scroll ブランチ差分を収録  {}   []  "
     },
     {
       "id": "branch-d62bb5c53690d8c6",
