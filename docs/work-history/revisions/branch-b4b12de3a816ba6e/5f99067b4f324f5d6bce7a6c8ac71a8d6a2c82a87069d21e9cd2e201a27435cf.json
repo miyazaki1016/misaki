@@ -1,0 +1,49 @@
+{
+  "id": "branch-b4b12de3a816ba6e",
+  "title": "feat/237-three-block-real-path-adapter",
+  "head": "d82aef77f2fe261ca7e3d7140b1847a20e2c8aca",
+  "head_ref": "feat/237-three-block-real-path-adapter",
+  "linked_prs": [
+    238
+  ],
+  "files": [
+    {
+      "path": "docs/DEVELOPMENT_LEDGER.md",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/d82aef77f2fe261ca7e3d7140b1847a20e2c8aca/docs/DEVELOPMENT_LEDGER.md"
+    },
+    {
+      "path": "docs/tool-execution-probe.md",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/d82aef77f2fe261ca7e3d7140b1847a20e2c8aca/docs/tool-execution-probe.md"
+    },
+    {
+      "path": "lib/three-block/real-path-adapter.ts",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/d82aef77f2fe261ca7e3d7140b1847a20e2c8aca/lib/three-block/real-path-adapter.ts"
+    },
+    {
+      "path": "tests/three-block-real-path-adapter.test.ts",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/d82aef77f2fe261ca7e3d7140b1847a20e2c8aca/tests/three-block-real-path-adapter.test.ts"
+    }
+  ],
+  "commits": "d82aef77f2fe261ca7e3d7140b1847a20e2c8aca Create temporary tool execution probe\nc823510b624c2ae723fc3a6603dbefc93abb033f Record stage 4-1 draft PR and CI observation\n72660cd4140f148a40a8c50df93aabd62bfd5b28 Remove temporary tool execution probe\n3ce1c2e5191127eb02f666274ec90e20568da690 Remove temporary tool execution probe\nab78ba0f4d789f778fcad191ecc4f60be52aaa31 Test stage 4-1 authorization and server clock\nc9e5486dc3bebde959928102cf1a337a2c4e92f1 Add stage 4-1 server authorization adapter\nc20d6a3c4bbb16b1f135051aab8478db6b1991fd Update tool execution probe value\n529c83fec6c9dc1471edc9ab7aa317f743445665 Create isolated tool execution probe\n3b72cbaf224df9ea47615b61c1a8787a1fb8b576 Update tool execution probe\n83cdb65f78717c97146be109f7811facb14540fb docs: verify English text write\n6f49f7df9c069562019a09dcb8d82637b9341421 docs: complete write probe\nb4cd1bff56c016838cbbce071a7a24ff65b12e95 docs: verify longer Japanese text round trip\na98fca56f5d76c32eb1726a41f04ca8ab5dcdc76 docs: verify GitHub file write on isolated branch",
+  "topics": [
+    "開発管理"
+  ],
+  "state": "ブランチ差分（PR関連あり）",
+  "production": "未確認",
+  "implementation": "mainとの差分を収録。差分ゼロも記録",
+  "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
+  "fingerprint": "5d652d6a18d7cb0ac979c409d233e3dca1981ea83c66c84fe1910e67ffbcac59",
+  "collected_at": "2026-12-04T09:42:34.850064+00:00"
+}
