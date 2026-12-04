@@ -79,6 +79,7 @@ export default function InitialChatScroll() {
     const onScroll = () => {
       if (!initialized || !userScrolling) return;
       following = distanceFromBottom() <= BOTTOM_THRESHOLD;
+      if (following) userScrolling = false;
     };
 
     const onMutation = () => {
