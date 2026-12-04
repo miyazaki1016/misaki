@@ -10,6 +10,13 @@
 - [着手前照合](https://github.com/miyazaki1016/misaki/actions/runs/47158844257) は REVIEW_RECORDED・confirmed・success。ローカルの既存テスト448件成功。
 - 次はDraft PRの最新HEADのCIを確認し、[Issue #239](https://github.com/miyazaki1016/misaki/issues/239)からMuseの独立レビューへ渡す。main統合・本番反映は別工程。
 
+## 本番チャット返信保存403（2026-12-04）
+
+- [Issue #246](https://github.com/miyazaki1016/misaki/issues/246) ／ `fix/246-chat-save-auth-lock`。[着手前照合](https://github.com/miyazaki1016/misaki/actions/runs/47241855725) は REVIEW_RECORDED・公開確定。Issue本文のSHA-256も一致。
+- 9:54 JSTの2件はGemini HTTP 200の後、Supabaseの会話保存RPCが403（`permission denied for table users`）。保存RPC2本と感情適用RPCが共有する登録済みアカウント確認と行ロックを限定関数へ移した。
+- 既存のPGliteフィクスチャで、Authテーブルに直接アクセスできない `service_role` での返信永続化・再試行・感情適用、および匿名・存在しないアカウントの拒否が成功。対象SQLは `supabase/migrations/20261204013000_lock_permanent_chat_account.sql`。
+- 次はDraft PRの最新HEADのCIを確認する。本番DB適用は別途承認。適用後はスマホで返信と再読み込み後の履歴を確認する。
+
 ## 中断と再開のチェックポイント（正本）
 
 親目的は [Issue #102](https://github.com/miyazaki1016/misaki/issues/102)。既存の忘れ物棚卸しを再利用し、「エンジン総点検」自体を未完了のまま追跡する。[中断・復帰の手順](WORK_RESUME.md)に従う。自動生成物は候補表示であり、この正本の状態を書き換えない。
@@ -364,6 +371,7 @@ PR #193 のDB変更5本が未適用。旧RPC撤去と登録確認時の期限切
 | #241 | 美咲LPの承認済み写真6場面を差し替え | merged | `c4f5e43838ebd0585fd3f77d50a4bbb8f01c1cdf` | 2026-12-03T19:33:44Z |
 | #243 | 美咲の構想・思想継承を既存の総覧と開発台帳につなぐ | open | `d04d517160755172950bb6f50f5eecee73d082f4` | 2026-12-03T17:40:49Z |
 | #245 | 着手前照合と構想・思想継承を統合 | open | `f0ea49c76ba74873046ef4d15671740b465856df` | 2026-12-03T18:58:00Z |
+| #247 | 返信保存の403を修正｜登録済みアカウントの行ロックを限定 | merged | `5672d5ddb92bbe5fac693b9924288e7799631773` | 2026-12-04T01:29:23Z |
 <!-- INVENTORY_FACTS_END -->
 
 
