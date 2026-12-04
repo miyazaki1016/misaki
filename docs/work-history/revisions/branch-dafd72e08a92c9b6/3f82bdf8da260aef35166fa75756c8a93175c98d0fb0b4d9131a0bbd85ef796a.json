@@ -1,0 +1,49 @@
+{
+  "id": "branch-dafd72e08a92c9b6",
+  "title": "feat/preflight-fingerprint-234",
+  "head": "2426ae16fc5490a846ea7060a39e055603be5c1f",
+  "head_ref": "feat/preflight-fingerprint-234",
+  "linked_prs": [
+    235
+  ],
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/2426ae16fc5490a846ea7060a39e055603be5c1f/AGENTS.md"
+    },
+    {
+      "path": "docs/WORK_HISTORY_PREFLIGHT.md",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/2426ae16fc5490a846ea7060a39e055603be5c1f/docs/WORK_HISTORY_PREFLIGHT.md"
+    },
+    {
+      "path": "scripts/preflight-fingerprint.fixture.json",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/2426ae16fc5490a846ea7060a39e055603be5c1f/scripts/preflight-fingerprint.fixture.json"
+    },
+    {
+      "path": "scripts/preflight-fingerprint.mjs",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/2426ae16fc5490a846ea7060a39e055603be5c1f/scripts/preflight-fingerprint.mjs"
+    }
+  ],
+  "commits": "2426ae16fc5490a846ea7060a39e055603be5c1f fix: preflight-fingerprint --issue は bot 著者の結果コメントだけを採用する (#234)\na0ea4130866dcab66ed405238f2db0d36ea8b853 feat: 通常チャット自身による着手前指紋の一致確認を標準化 (#234)",
+  "topics": [
+    "開発管理"
+  ],
+  "state": "ブランチ差分（PR関連あり）",
+  "production": "未確認",
+  "implementation": "mainとの差分を収録。差分ゼロも記録",
+  "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
+  "fingerprint": "5532ecb5b8dd4a1e78d943e50fb40c52340adca6093940f2035c3b55dac7fd85",
+  "collected_at": "2026-12-04T10:48:08.804589+00:00"
+}
