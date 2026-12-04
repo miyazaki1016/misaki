@@ -17,7 +17,7 @@
 
 - 起動：外部 cron が秘密ヘッダ付きで Supabase Edge Function（`supabase/functions/body-clock/*`）を呼ぶ → RPC `verify_misaki_body_clock_secret` で検証 → RPC `claim_misaki_body_clock_due_users` で対象ユーザーを確保 → 4並列で処理する。
 - 判定：ユーザーの関係状態（感情・行動・親密度・最終対話からの時間帯区分 6時間／24時間／72時間／168時間）を読み、`proactive-decision.ts` の決定的ルールで方向（MISAKI / USER / US など5種）・行動（NORMAL, WAIT, TEASE, SULK, CHASE, PULL, RECONNECT）・表現タグを決める。送るかどうか自体は claim 段階の関係行動ゲートで決まっている。
-- 生成と配送：生活文脈は `proactive-life-context.ts` が組み立て、文面だけ Gemini が書く。配送は Vercel 側リレー `app/api/push/body-clock/route.ts` が RPC で署名を得て WebPush を送り、結果を `misaki_proactive_deliveries` と試行記録 `misaki_body_clock_push_attempts`、RPC `finish_misaki_body_clock_delivery` に残す。
+- 生成と配送：ユーザー生活事実や直近の本人発言から使える状況・予定の手がかりを `proactive-life-context.ts` が選び、文面だけ Gemini が書く。配送は Vercel 側リレー `app/api/push/body-clock/route.ts` が RPC で署名を得て WebPush を送り、結果を `misaki_proactive_deliveries` と試行記録 `misaki_body_clock_push_attempts`、RPC `finish_misaki_body_clock_delivery` に残す。
 - 現状と問題点（指摘#10 の対象）：2026年9月までは claim → 試行 → 配信のパイプライン全体が本番で回っていた（試行記録の最新は 2026-09-26T23:05:09Z で送信成功）。しかし配信記録・試行記録とも同日を最後に止まっており、2026-11-01 以降はどちらも0件である。一方で開発台帳には「Body Clock v11と5分cronは稼働」と書かれている。記録が無い理由が「cron や claim が止まっている」のか「対象になるユーザーがいない」のかは、記録だけでは切り分けられない。現在の稼働状態は未確認であり、どう扱うかは未決である（第3節）。
 
 ## 3. 未決・要判断

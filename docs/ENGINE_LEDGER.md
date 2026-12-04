@@ -2,7 +2,7 @@
 
 美咲のエンジン（人格・記憶・想い出・感情・関係性・体内時計・自律行動・生活情報・検証）について、「何を司るか／具体的な仕様／どこまで実装できているか」の正本台帳。状態が変わったら（エンジン関連 PR のマージ、本番での新しい実証、仕様の決定・変更があったとき）、該当する節だけを更新し、下の更新履歴に1行足す。
 
-- 最終更新：2026-12-04、Muse（読み取り専用調査による棚卸し）
+- 最終更新：2026-12-04、Muse（読み取り専用調査による棚卸し）、Work（用語と版対応の追記）
 - 対象：miyazaki1016/misaki、main HEAD `0fb85b6f2e38b5cbe132375311abae05540abf8f`（2026-12-04、PR #249 マージ時点）
 - 土台：2026-11-21 の棚卸し（`misaki-engine-map-2026-11-21.md` / `misaki-engine-behavior-2026-11-21.md`、対象 HEAD `3ab124c0`）を、仕様文書・現行コード・本番DB（読み取り）・所有者の本番観測で更新したもの。
 - 状態の言い方は5段階に統一：**本番で確認済み**／**実装済みだが未接続・未有効化**／**隔離環境のみ**／**仕様のみ未実装**／**要確認**（証拠が取れなかった）。
@@ -14,6 +14,26 @@
 |---|---|---|
 | 2026-12-04 | 初版。2026-11-21 の棚卸しを、現行 main・本番DB（読み取り）・所有者の本番観測で全面更新し、台帳化 | 各節に記載の証拠 |
 | 2026-12-04 | 欠落の復元：初版の §5 途中〜§9・全体の要約・付録が欠けていたため再生成して補完し、全文検品済み | 再測した本番DB・コードの証拠を各節に記載 |
+| 2026-12-04 | 仕様精査 A分類の指摘 #16・#20 を反映し、用語と版対応を明記 | [Issue #250](https://github.com/miyazaki1016/misaki/issues/250) |
+
+## 用語
+
+| 用語 | 定義 | 担当 |
+|---|---|---|
+| ユーザー生活事実 | ユーザーの仕事・予定・好みなど、長期記憶に `[life:v1]` 形式で保存する事実 | [記憶エンジン](specs/memory.md) |
+| 美咲の生活文脈 | 東京の天気・生活イベントなど、美咲の一日や会話の材料 | [生活情報エンジン](specs/life-information.md) |
+
+## 版対応表
+
+| 対象 | 現行版 | 旧版 | 所在 |
+|---|---|---|---|
+| 関係性エンジン | 5軸 v1.1（`relationship-v1.1`） | v1（設計） | [現行仕様](specs/relationship.md)・[v1設計](RELATIONSHIP_ENGINE_V1.md)・[v1.2未統合資料](https://github.com/miyazaki1016/misaki/blob/ed8359319181f20cf73aec87ab75c7a1405264f2/docs/RELATIONSHIP_ENGINE_V1_2_WORK_HANDOFF.md) |
+| 感情・行動 | v2（表現層） | — | [感情の現行仕様](specs/emotion.md)・[関係性の正本決定](CONVERSATION_MATURITY_REVIEW_218.md#2026-11-24-追補関係性の正本決定構造改善の方向進行順) |
+| Body Clock（自律行動の実装） | v11（2026-11-19の記録。現在の配送稼働は要確認） | — | [自律行動の仕様](specs/autonomous-action.md)・[開発台帳](DEVELOPMENT_LEDGER.md#全エンジン統合本番受入2026-11-19) |
+| 忘却制御 | Forget Control v1 | — | [記憶の現行仕様](specs/memory.md)・[実装記録](IMPLEMENTATION_OVERVIEW.md#forget-control-v1-第1工事--レビュー用実装2026-10-06-utc) |
+| 人格 | 1.0.0（本番 active、2026-09-13 有効化） | — | [人格の現行仕様](specs/persona.md)・[人格設定の記録](CHARACTER_SETTINGS_STATUS_20261030.md) |
+
+版が変わったら、この表を更新する。旧版欄の「—」は本表の記録対象に旧版の記載がないもの。v1.2 の資料は `docs/relationship-v1-2-stage-growth-principles` ブランチの固定コミットに保管されている。
 
 ## 11月21日時点から古くなったところ（先に要点）
 
@@ -52,7 +72,7 @@
 ### 具体的な仕様
 - 正本はサーバー側：`docs/SERVER_CANONICAL_STATE.md`（根本状態のサーバー正本化）。登録ユーザーは `misaki_user_conversation_state`（履歴・長期記憶・今日の記憶を保持）。
 - 上限は長期30件・今日12件・履歴60件（11月21日マップ §6）。書くときは根拠チェック（本当にあったことか）を通し、忘却マスクを通す。
-- ライフ事実（仕事・予定・好み等の事実）は長期記憶内に `[life:v1]` 形式で埋め込み、`lib/relationship-life-context.ts` が関連分だけを選んで渡す。
+- ユーザー生活事実（仕事・予定・好み等の事実）は長期記憶内に `[life:v1]` 形式で埋め込み、`lib/relationship-life-context.ts` が関連分だけを選んで渡す。
 - 匿名利用は封印トークン保持で24時間失効（`misaki_temporary_roots`）。
 - `docs/MEMORY_AUTONOMY_PHASE0_20261030.md` の整理では「記憶は事実、想い出は経験の意味、感情は現在の反応、関係性は長期の蓄積」。
 
@@ -144,7 +164,7 @@
 ### 具体的な仕様
 - 起動：外部 cron が秘密ヘッダ付きで Supabase Edge Function（`supabase/functions/body-clock/*`）を呼ぶ → RPC `verify_misaki_body_clock_secret` で検証 → RPC `claim_misaki_body_clock_due_users` で対象ユーザーを確保 → 4並列で処理（11月21日マップ §4）。
 - 判定：ユーザーの関係状態（感情・行動・親密度・最終対話からの時間帯区分 6時間／24時間／72時間／168時間）を読み、`proactive-decision.ts` の決定的ルールで方向（MISAKI / USER / US など5種）・行動（NORMAL, WAIT, TEASE, SULK, CHASE, PULL, RECONNECT）・表現タグを決める。送るかどうか自体は claim 段階の関係行動ゲートで決まっている。
-- 生成と配送：生活文脈は `proactive-life-context.ts` が組み立て、文面だけ Gemini が書く。配送は Vercel 側リレー `app/api/push/body-clock/route.ts` が RPC で署名を得て WebPush を送り、結果を `misaki_proactive_deliveries` と試行記録 `misaki_body_clock_push_attempts`、RPC `finish_misaki_body_clock_delivery` に残す。
+- 生成と配送：ユーザー生活事実や直近の本人発言から使える状況・予定の手がかりを `proactive-life-context.ts` が選び、文面だけ Gemini が書く。配送は Vercel 側リレー `app/api/push/body-clock/route.ts` が RPC で署名を得て WebPush を送り、結果を `misaki_proactive_deliveries` と試行記録 `misaki_body_clock_push_attempts`、RPC `finish_misaki_body_clock_delivery` に残す。
 
 ### どこまで実装できているか
 - **実装済み＋本番稼働の実績あり**：2026年9月までは実際に配信されていた。本番DBの試行記録の最新は 2026-09-26T23:05:09Z で結果は sent: 1（送信成功）。同日には購読が無くて skip された試行もあり、当時は claim → 試行 → 配信のパイプライン全体が回っていた。
@@ -155,7 +175,7 @@
 ## 8. 生活情報
 
 ### 何を司っているか
-美咲の「外の世界の実況」。東京の天気と、地震・鉄道・飛行機といった生活イベントを実情報源から取りに行き、会話の材料として渡す層。体内時計（彼女自身のリズム）とは別で、こちらは彼女の外側にある世界の事実を司る。境界：事実の取得とガイド文への整形までがこの層の仕事で、それをどう話すかは人格・感情の側。天気の作り話を止めるのは検証（§9）の側。
+美咲の生活文脈として、東京の天気と、地震・鉄道・飛行機といった生活イベントを実情報源から取りに行き、会話の材料として渡す層。体内時計（彼女自身のリズム）とは別で、こちらは彼女の外側にある世界の事実を司る。境界：事実の取得とガイド文への整形までがこの層の仕事で、それをどう話すかは人格・感情の側。天気の作り話を止めるのは検証（§9）の側。
 
 ### 具体的な仕様
 - `lib/tokyo-life-events.ts` の `getTokyoLifeEvents()` が、気象庁XML（地震）・JR東日本の運行情報ページ・羽田のフライトページを取得し、地震・鉄道・飛行機のガイド文を組み立てる。東京の天気は別経路で Open-Meteo から取る（11月21日マップ §1・§2）。
