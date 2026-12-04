@@ -4,6 +4,11 @@
 
 **案件の状態・担当・次の一手を更新する場所はここ。** 状態を変える際は、確認日・PRやブランチ・該当ファイル・検証証拠を残す。main、本番、実機は別々に判定する。
 
+## エンジン仕様精査 A分類の文書修正（2026-12-04）
+
+- [Issue #250](https://github.com/miyazaki1016/misaki/issues/250) ／ `docs/250-engine-review-a`。着手前照合は [REVIEW_RECORDED・confirmed・success](https://github.com/miyazaki1016/misaki/actions/runs/47312917183)。
+- 文書修正の対象は指摘 #2・#16・#20・#21・#22。指摘 #1 は Muse による復元済み（`4f074285`）。差分とCIを確認して main へ反映し、[Issue #239](https://github.com/miyazaki1016/misaki/issues/239) で Muse に main の独立検証を依頼する。
+
 ## LP写真の差し替え（2026-12-04）
 
 - [Issue #240](https://github.com/miyazaki1016/misaki/issues/240) ／ `feat/240-lp-photos`。承認済み6場面の素材を再利用。プロフィールとCTAのスマホ版は文面入りカードを再合成し、朝・仕事終わり・夜・一日の紹介はHTMLで文面を表示。
@@ -129,6 +134,8 @@
 確認時点のmainとVercel本番は `0ee6f9f049a31f91156b0de34545470557244117`。[本番 READY](https://vercel.com/kishibojim/misaki/5Zpay79JVidarHBgn8wkXoxWfDC4)。ローカル回帰420/420、型検査、ビルド成功。同SHAのGitHub回帰CIは未確認。着手前照合は[成功](https://github.com/miyazaki1016/misaki/actions/runs/44467555727)。
 
 PR #193 のDB変更5本が未適用。旧RPC撤去と登録確認時の期限切れデータ処理があるため、同等スキーマでの移行試験、Next・Edgeの協調切替、既存データと忘却状態の保全方法の確認から再開する。Body Clock v11と5分cronは稼働、感情回収は専用シークレットと定期起動が未設定。実Gemini、実Auth、Body Clock同時実行、感情回収、Safariの受入は未完了。親の完成条件は継続。
+
+> 2026-12-04 追記：上記の「Body Clock v11と5分cronは稼働」は当時の記録。[エンジン台帳 §7 の後日の実測](ENGINE_LEDGER.md#7-自律行動body-clock)では、配送・試行記録は2026-09-26が最後で、2026-11-01以降は0件。現在のcron稼働や配送対象の有無は、この記録だけでは判別できない。
 
 ## 再開時に見る案件
 
@@ -379,6 +386,7 @@ PR #193 のDB変更5本が未適用。旧RPC撤去と登録確認時の期限切
 | #245 | 着手前照合と構想・思想継承を統合 | open | `f0ea49c76ba74873046ef4d15671740b465856df` | 2026-12-03T18:58:00Z |
 | #247 | 返信保存の403を修正｜登録済みアカウントの行ロックを限定 | merged | `5672d5ddb92bbe5fac693b9924288e7799631773` | 2026-12-04T01:29:23Z |
 | #249 | iPhoneで返信表示時にチャット末尾への追従が切れる問題を修正 | merged | `7a18a8ded97a58f6e56a92c4dfe87ee629cd3d0c` | 2026-12-04T03:37:33Z |
+| #251 | 美咲エンジン仕様精査 A分類の文書修正（全6件） | merged | `0e8863aa493b29ea0f21fc03ab50cacee1fe0584` | 2026-12-04T10:12:21Z |
 <!-- INVENTORY_FACTS_END -->
 
 
