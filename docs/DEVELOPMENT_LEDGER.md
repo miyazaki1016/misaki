@@ -17,6 +17,12 @@
 - 既存のPGliteフィクスチャで、Authテーブルに直接アクセスできない `service_role` での返信永続化・再試行・感情適用、および匿名・存在しないアカウントの拒否が成功。対象SQLは `supabase/migrations/20261204013000_lock_permanent_chat_account.sql`。
 - 次はDraft PRの最新HEADのCIを確認する。本番DB適用は別途承認。適用後はスマホで返信と再読み込み後の履歴を確認する。
 
+## iPhoneで返信時に過去履歴へ飛ぶ（2026-12-04）
+
+- [Issue #248](https://github.com/miyazaki1016/misaki/issues/248) ／ `fix/248-chat-reply-scroll`。[着手前照合](https://github.com/miyazaki1016/misaki/actions/runs/47259990404) は合格・公開確定・Issue本文のSHA-256一致。
+- 過去履歴から末尾に戻った後も手動スクロール扱いが残り、返信描画に伴うスクロールイベントで末尾への追従が解除される経路を隔離テストで再現。末尾に戻った時点で手動スクロール扱いを解除した。
+- ローカルのスクロール回帰テスト9件成功。Draft PRの最新CI確認後、本番反映の承認を待つ。iPhoneでは返信到着後に最新位置を保つことと、過去履歴の閲覧位置保持を確認する。
+
 ## 中断と再開のチェックポイント（正本）
 
 親目的は [Issue #102](https://github.com/miyazaki1016/misaki/issues/102)。既存の忘れ物棚卸しを再利用し、「エンジン総点検」自体を未完了のまま追跡する。[中断・復帰の手順](WORK_RESUME.md)に従う。自動生成物は候補表示であり、この正本の状態を書き換えない。
