@@ -1,8 +1,376 @@
 {
   "schema_version": 3,
   "repository": "miyazaki1016/misaki",
-  "generated_at": "2026-12-03T19:57:40.364260+00:00",
+  "generated_at": "2026-12-04T01:29:43.705331+00:00",
   "cases": {
+    "pr-247": {
+      "id": "pr-247",
+      "number": 247,
+      "title": "返信保存の403を修正｜登録済みアカウントの行ロックを限定",
+      "topics": [
+        "記憶・会話",
+        "開発管理"
+      ],
+      "purpose": "会話や記憶・関係性を扱う処理の変更／開発資産の把握・引継ぎ・レビューを支援する変更",
+      "purpose_basis": "変更パスと表題による分類（意味の確定には原文を確認）",
+      "body": "Refs #246\n\n登録済み会話の保存と感情反映で使用する認証テーブルのチェック・行ロックだけを service_role 専用ヘルパーに移す。既存RPCは呼び出し元権限のまま。認証テーブルへの直接権限は付与しない。\n\n隔離PGliteで既存フィクスチャを使用し、本番相当ロールでの会話書き込みと再試行、感情適用および対象外アカウントの拒否を確認。本番適用は別途承認。\n\n<!-- history-preflight\n{\"decisions\":[{\"id\":\"pr-171\",\"decision\":\"distinct\",\"reason\":\"PRの変更ファイルは履歴照合ワークフローとCLI・運用資料であり、会話保存RPCやauth.usersの権限を扱っていない。照合の仕組みは今回も利用するが、返信保存の修正対象は別。\",\"evidence\":\"https://github.com/miyazaki1016/misaki/pull/171\"},{\"id\":\"pr-241\",\"decision\":\"distinct\",\"reason\":\"LP写真と表示・台帳の更新であり、台帳パスは一致するが会話の保存関数とDB権限は変更していない。\",\"evidence\":\"https://github.com/miyazaki1016/misaki/pull/241\"},{\"id\":\"pr-66\",\"decision\":\"extend\",\"reason\":\"既存の忘却コントロール付き会話保存SQLとPGliteの統合フィクスチャを再利用し、認証テーブル権限を持たない本番相当ロールでの回帰検証を追加する。\",\"evidence\":\"https://github.com/miyazaki1016/misaki/pull/66\"},{\"id\":\"pr-243\",\"decision\":\"distinct\",\"reason\":\"構想・思想継承の総覧と台帳を扱うDraftであり、会話の保存RPCや認証テーブルの行ロックは対象外。\",\"evidence\":\"https://github.com/miyazaki1016/misaki/pull/243\"}]}\n-->",
+      "snapshot_head": "5672d5ddb92bbe5fac693b9924288e7799631773",
+      "snapshot_consistent": true,
+      "head": "5672d5ddb92bbe5fac693b9924288e7799631773",
+      "base": "004975bc8dcaa80bdcd1f6656264b0f6e8177786",
+      "base_ref": "main",
+      "head_ref": "fix/246-chat-save-auth-lock",
+      "state": "merged",
+      "main_status": "mainに祖先コミットとして存在（機能受入・本番は別）",
+      "draft": false,
+      "merged_at": "2026-12-04T01:29:23Z",
+      "merge_commit_sha": "40861c40ccf170648b9b15e73086aae6bf3a9b48",
+      "updated_at": "2026-12-04T01:29:23Z",
+      "code_facts": [
+        {
+          "file": "supabase/migrations/20261204013000_lock_permanent_chat_account.sql",
+          "kind": "SQL定義・権限",
+          "expression": "create function misaki_operations.lock_permanent_chat_account(p_user_id uuid)",
+          "url": "https://github.com/miyazaki1016/misaki/blob/5672d5ddb92bbe5fac693b9924288e7799631773/supabase/migrations/20261204013000_lock_permanent_chat_account.sql"
+        },
+        {
+          "file": "supabase/migrations/20261204013000_lock_permanent_chat_account.sql",
+          "kind": "関数・クラス定義",
+          "expression": "revoke all on function misaki_operations.lock_permanent_chat_account(uuid)",
+          "url": "https://github.com/miyazaki1016/misaki/blob/5672d5ddb92bbe5fac693b9924288e7799631773/supabase/migrations/20261204013000_lock_permanent_chat_account.sql"
+        },
+        {
+          "file": "supabase/migrations/20261204013000_lock_permanent_chat_account.sql",
+          "kind": "SQL定義・権限",
+          "expression": "grant execute on function misaki_operations.lock_permanent_chat_account(uuid)",
+          "url": "https://github.com/miyazaki1016/misaki/blob/5672d5ddb92bbe5fac693b9924288e7799631773/supabase/migrations/20261204013000_lock_permanent_chat_account.sql"
+        },
+        {
+          "file": "supabase/migrations/20261204013000_lock_permanent_chat_account.sql",
+          "kind": "関数・クラス定義",
+          "expression": "create or replace function public.complete_misaki_chat_turn(p_user_id uuid,p_request_id uuid,p_message text,",
+          "url": "https://github.com/miyazaki1016/misaki/blob/5672d5ddb92bbe5fac693b9924288e7799631773/supabase/migrations/20261204013000_lock_permanent_chat_account.sql"
+        },
+        {
+          "file": "supabase/migrations/20261204013000_lock_permanent_chat_account.sql",
+          "kind": "条件分岐・閾値",
+          "expression": "if v_revision is distinct from (p_result->>'rootUpdatedAt')::timestamptz then",
+          "url": "https://github.com/miyazaki1016/misaki/blob/5672d5ddb92bbe5fac693b9924288e7799631773/supabase/migrations/20261204013000_lock_permanent_chat_account.sql"
+        },
+        {
+          "file": "supabase/migrations/20261204013000_lock_permanent_chat_account.sql",
+          "kind": "関数・クラス定義",
+          "expression": "create or replace function public.complete_misaki_chat_turn_with_emotion(",
+          "url": "https://github.com/miyazaki1016/misaki/blob/5672d5ddb92bbe5fac693b9924288e7799631773/supabase/migrations/20261204013000_lock_permanent_chat_account.sql"
+        },
+        {
+          "file": "supabase/migrations/20261204013000_lock_permanent_chat_account.sql",
+          "kind": "関数・クラス定義",
+          "expression": "create or replace function public.apply_misaki_queued_emotion(",
+          "url": "https://github.com/miyazaki1016/misaki/blob/5672d5ddb92bbe5fac693b9924288e7799631773/supabase/migrations/20261204013000_lock_permanent_chat_account.sql"
+        },
+        {
+          "file": "tests/forget-database.test.cjs",
+          "kind": "テストの期待値・条件",
+          "expression": "test('registered chat saves and applies emotion without direct Auth table access', () => isolated(async () => {",
+          "url": "https://github.com/miyazaki1016/misaki/blob/5672d5ddb92bbe5fac693b9924288e7799631773/tests/forget-database.test.cjs"
+        },
+        {
+          "file": "tests/forget-database.test.cjs",
+          "kind": "SQL定義・権限",
+          "expression": "await db.exec('revoke select on auth.users from service_role; set local role service_role');",
+          "url": "https://github.com/miyazaki1016/misaki/blob/5672d5ddb92bbe5fac693b9924288e7799631773/tests/forget-database.test.cjs"
+        },
+        {
+          "file": "tests/forget-database.test.cjs",
+          "kind": "テストの期待値・条件",
+          "expression": "assert.deepEqual(permissions, { auth_read: false, auth_update: false, anon_execute: false, authenticated_execute: false });",
+          "url": "https://github.com/miyazaki1016/misaki/blob/5672d5ddb92bbe5fac693b9924288e7799631773/tests/forget-database.test.cjs"
+        },
+        {
+          "file": "tests/forget-database.test.cjs",
+          "kind": "テストの期待値・条件",
+          "expression": "assert.equal((await save(userId)).rows[0].result.reply, 'saved reply');",
+          "url": "https://github.com/miyazaki1016/misaki/blob/5672d5ddb92bbe5fac693b9924288e7799631773/tests/forget-database.test.cjs"
+        },
+        {
+          "file": "tests/forget-database.test.cjs",
+          "kind": "テストの期待値・条件",
+          "expression": "assert.equal((await save(userId)).rows[0].result.reply, 'saved reply');",
+          "url": "https://github.com/miyazaki1016/misaki/blob/5672d5ddb92bbe5fac693b9924288e7799631773/tests/forget-database.test.cjs"
+        },
+        {
+          "file": "tests/forget-database.test.cjs",
+          "kind": "テストの期待値・条件",
+          "expression": "assert.equal(history.length, 2);",
+          "url": "https://github.com/miyazaki1016/misaki/blob/5672d5ddb92bbe5fac693b9924288e7799631773/tests/forget-database.test.cjs"
+        },
+        {
+          "file": "tests/forget-database.test.cjs",
+          "kind": "テストの期待値・条件",
+          "expression": "assert.equal(history[1].text, 'saved reply');",
+          "url": "https://github.com/miyazaki1016/misaki/blob/5672d5ddb92bbe5fac693b9924288e7799631773/tests/forget-database.test.cjs"
+        },
+        {
+          "file": "tests/forget-database.test.cjs",
+          "kind": "テストの期待値・条件",
+          "expression": "assert.equal(emotion.rows[0].result.ok, true);",
+          "url": "https://github.com/miyazaki1016/misaki/blob/5672d5ddb92bbe5fac693b9924288e7799631773/tests/forget-database.test.cjs"
+        },
+        {
+          "file": "tests/forget-database.test.cjs",
+          "kind": "テストの期待値・条件",
+          "expression": "await assert.rejects(save(invalidId), /permanent account required/);",
+          "url": "https://github.com/miyazaki1016/misaki/blob/5672d5ddb92bbe5fac693b9924288e7799631773/tests/forget-database.test.cjs"
+        }
+      ],
+      "files": [
+        {
+          "path": "docs/DEVELOPMENT_LEDGER.md",
+          "status": "modified",
+          "additions": 7,
+          "deletions": 0,
+          "patch": "diff --git a/docs/DEVELOPMENT_LEDGER.md b/docs/DEVELOPMENT_LEDGER.md\nindex e6b233a7..b89369f0 100644\n--- a/docs/DEVELOPMENT_LEDGER.md\n+++ b/docs/DEVELOPMENT_LEDGER.md\n@@ -10,6 +10,13 @@\n - [着手前照合](https://github.com/miyazaki1016/misaki/actions/runs/47158844257) は REVIEW_RECORDED・confirmed・success。ローカルの既存テスト448件成功。\n - 次はDraft PRの最新HEADのCIを確認し、[Issue #239](https://github.com/miyazaki1016/misaki/issues/239)からMuseの独立レビューへ渡す。main統合・本番反映は別工程。\n \n+## 本番チャット返信保存403（2026-12-04）\n+\n+- [Issue #246](https://github.com/miyazaki1016/misaki/issues/246) ／ `fix/246-chat-save-auth-lock`。[着手前照合](https://github.com/miyazaki1016/misaki/actions/runs/47241855725) は REVIEW_RECORDED・公開確定。Issue本文のSHA-256も一致。\n+- 9:54 JSTの2件はGemini HTTP 200の後、Supabaseの会話保存RPCが403（`permission denied for table users`）。保存RPC2本と感情適用RPCが共有する登録済みアカウント確認と行ロックを限定関数へ移した。\n+- 既存のPGliteフィクスチャで、Authテーブルに直接アクセスできない `service_role` での返信永続化・再試行・感情適用、および匿名・存在しないアカウントの拒否が成功。対象SQLは `supabase/migrations/20261204013000_lock_permanent_chat_account.sql`。\n+- 次はDraft PRの最新HEADのCIを確認する。本番DB適用は別途承認。適用後はスマホで返信と再読み込み後の履歴を確認する。\n+\n ## 中断と再開のチェックポイント（正本）\n \n 親目的は [Issue #102](https://github.com/miyazaki1016/misaki/issues/102)。既存の忘れ物棚卸しを再利用し、「エンジン総点検」自体を未完了のまま追跡する。[中断・復帰の手順](WORK_RESUME.md)に従う。自動生成物は候補表示であり、この正本の状態を書き換えない。\n",
+          "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+          "url": "https://github.com/miyazaki1016/misaki/blob/5672d5ddb92bbe5fac693b9924288e7799631773/docs/DEVELOPMENT_LEDGER.md",
+          "source": {
+            "path": "docs/DEVELOPMENT_LEDGER.md",
+            "coverage": "全文",
+            "text": "# 美咲 開発台帳\n\n[総覧に戻る](IMPLEMENTATION_OVERVIEW.md) · [旧台帳・全文保存版](https://github.com/miyazaki1016/misaki/blob/fc1424ec1649fd73b1c6e89d2122cd7df5c13038/docs/DEVELOPMENT_LEDGER.md) · [旧運用索引・全文保存版](https://github.com/miyazaki1016/misaki/blob/fc1424ec1649fd73b1c6e89d2122cd7df5c13038/docs/DEVELOPMENT_OPERATIONS_INDEX.md)\n\n**案件の状態・担当・次の一手を更新する場所はここ。** 状態を変える際は、確認日・PRやブランチ・該当ファイル・検証証拠を残す。main、本番、実機は別々に判定する。\n\n## LP写真の差し替え（2026-12-04）\n\n- [Issue #240](https://github.com/miyazaki1016/misaki/issues/240) ／ `feat/240-lp-photos`。承認済み6場面の素材を再利用。プロフィールとCTAのスマホ版は文面入りカードを再合成し、朝・仕事終わり・夜・一日の紹介はHTMLで文面を表示。\n- [着手前照合](https://github.com/miyazaki1016/misaki/actions/runs/47158844257) は REVIEW_RECORDED・confirmed・success。ローカルの既存テスト448件成功。\n- 次はDraft PRの最新HEADのCIを確認し、[Issue #239](https://github.com/miyazaki1016/misaki/issues/239)からMuseの独立レビューへ渡す。main統合・本番反映は別工程。\n\n## 本番チャット返信保存403（2026-12-04）\n\n- [Issue #246](https://github.com/miyazaki1016/misaki/issues/246) ／ `fix/246-chat-save-auth-lock`。[着手前照合](https://github.com/miyazaki1016/misaki/actions/runs/47241855725) は REVIEW_RECORDED・公開確定。Issue本文のSHA-256も一致。\n- 9:54 JSTの2件はGemini HTTP 200の後、Supabaseの会話保存RPCが403（`permission denied for table users`）。保存RPC2本と感情適用RPCが共有する登録済みアカウント確認と行ロックを限定関数へ移した。\n- 既存のPGliteフィクスチャで、Authテーブルに直接アクセスできない `service_role` での返信永続化・再試行・感情適用、および匿名・存在しないアカウントの拒否が成功。対象SQLは `supabase/migrations/20261204013000_lock_permanent_chat_account.sql`。\n- 次はDraft PRの最新HEADのCIを確認する。本番DB適用は別途承認。適用後はスマホで返信と再読み込み後の履歴を確認する。\n\n## 中断と再開のチェックポイント（正本）\n\n親目的は [Issue #102](https://github.com/miyazaki1016/misaki/issues/102)。既存の忘れ物棚卸しを再利用し、「エンジン総点検」自体を未完了のまま追跡する。[中断・復帰の手順](WORK_RESUME.md)に従う。自動生成物は候補表示であり、この正本の状態を書き換えない。\n\n初回確認：PR #66は忘却と再学習の実装・テストがある一方、原本では実モデル・本番受入が未完了。PR #100は匿名24時間記憶の設計資料。PR #101は記憶・自律性の監査・計画資料であり、すべて実装済みという証拠ではない。これらは今回再実験せず総点検の入口として再利用する。現在本番の動作は未確認。\n\n<!-- work-resume:v1\n{\n  \"checkpoints\": [\n    {\n      \"issue\": 102,\n      \"goal\": \"エンジン総点検：埋もれた成果の所在・実装・本番利用と再開先を確認\",\n      \"status\": \"active\",\n      \"updated\": \"2026-11-12\",\n      \"pause_reason\": \"\",\n      \"blocked_by\": [],\n      \"next\": \"既存migration・cron・Auth FKを追跡して匿名rootの物理保持／削除契約を確認し、PR #66とmainの差分から忘却情報の再浮上を防ぐ隔離テストを整理する。続いて感情v2のCAS競合と冪等性を確認する。\",\n      \"completion\": \"重要エンジンの所在・実装・検証・main・本番利用・実機状態を根拠付きで分類し、未完了の全候補に再開先を残す。全件確認前に親Issueを閉じない。\",\n      \"evidence\": [\n        \"https://github.com/miyazaki1016/misaki/issues/102\",\n        \"https://github.com/miyazaki1016/misaki/pull/66\",\n        \"https://github.com/miyazaki1016/misaki/pull/100\",\n        \"https://github.com/miyazaki1016/misaki/pull/101\",\n        \"https://github.com/miyazaki1016/misaki/issues/102#issuecomment-6806161708\"\n      ],\n      \"stages\": {\n        \"implementation\": {\n          \"status\": \"unconfirmed\",\n          \"evidence\": []\n        },\n        \"verification\": {\n          \"status\": \"unconfirmed\",\n          \"evidence\": []\n        },\n        \"main\": {\n          \"status\": \"unconfirmed\",\n          \"evidence\": []\n        },\n        \"production\": {\n          \"status\": \"unconfirmed\",\n          \"evidence\": []\n        },\n        \"device\": {\n          \"status\": \"unconfirmed\",\n          \"evidence\": []\n        }\n      },\n      \"resumed\": {\n        \"by\": \"美咲の総点検担当ソラ\",\n        \"at\": \"2026-11-12T14:00:21+09:00\",\n        \"from\": \"既存のエンジン総点検から匿名期限と忘却のコード境界確認を再開\",\n        \"evidence\": \"https://github.com/miyazaki1016/misaki/issues/102#issuecomment-6815091619\"\n      }\n    },\n    {\n      \"issue\": 232,\n      \"goal\": \"開発運用ルール残差分の統一と通常チャット連続実行検証\",\n      \"status\": \"active\",\n      \"updated\": \"2026-12-02\",\n      \"pause_reason\": \"\",\n      \"blocked_by\": [],\n      \"next\": \"docs/232-continuous-work-residuals のDraft PRを確認し最新HEADのCI・受入を検証する。main・本番・DB・権限変更禁止。\",\n      \"completion\": \"6項目の文書差分、最新HEAD CI、保存後原本再取得、連続実行証拠を確認する。\",\n      \"evidence\": [\n        \"https://github.com/miyazaki1016/misaki/issues/232\",\n        \"https://github.com/miyazaki1016/misaki/actions/runs/46808343516\",\n        \"https://github.com/miyazaki1016/misaki/issues/232#issuecomment-7334663751\"\n      ],\n      \"stages\": {\n        \"implementation\": {\n          \"status\": \"unconfirmed\",\n          \"evidence\": []\n        },\n        \"verification\": {\n          \"status\": \"unconfirmed\",\n          \"evidence\": []\n        },\n        \"main\": {\n          \"status\": \"unconfirmed\",\n          \"evidence\": []\n        },\n        \"production\": {\n          \"status\": \"not_applicable\",\n          \"evidence\": [\n            \"https://github.com/miyazaki1016/misaki/issues/232\"\n          ]\n        },\n        \"device\": {\n          \"status\": \"not_applicable\",\n          \"evidence\": [\n            \"https://github.com/miyazaki1016/misaki/issues/232\"\n          ]\n        }\n      }\n    }\n  ]\n}\n-->\n\n## 全エンジン統合・本番受入（2026-11-19）\n\n[Issue #201 の確認記録](https://github.com/miyazaki1016/misaki/issues/201#issuecomment-7001008277)から再開する。親 [#102](https://github.com/miyazaki1016/misaki/issues/102)、P0 [#200](https://github.com/miyazaki1016/misaki/issues/200)。\n\n確認時点のmainとVercel本番は `0ee6f9f049a31f91156b0de34545470557244117`。[本番 READY](https://vercel.com/kishibojim/misaki/5Zpay79JVidarHBgn8wkXoxWfDC4)。ローカル回帰420/420、型検査、ビルド成功。同SHAのGitHub回帰CIは未確認。着手前照合は[成功](https://github.com/miyazaki1016/misaki/actions/runs/44467555727)。\n\nPR #193 のDB変更5本が未適用。旧RPC撤去と登録確認時の期限切れデータ処理があるため、同等スキーマでの移行試験、Next・Edgeの協調切替、既存データと忘却状態の保全方法の確認から再開する。Body Clock v11と5分cronは稼働、感情回収は専用シークレットと定期起動が未設定。実Gemini、実Auth、Body Clock同時実行、感情回収、Safariの受入は未完了。親の完成条件は継続。\n\n## 再開時に見る案件\n\n| 案件 | 確認すること | 根拠・入口 |\n| --- | --- | --- |\n| ラウンジ・会話の再開地点 | 旧台帳の11/03記録と現在のmain／本番を照合 | [旧台帳の引き継ぎ](https://github.com/miyazaki1016/misaki/blob/fc1424ec1649fd73b1c6e89d2122cd7df5c13038/docs/DEVELOPMENT_LEDGER.md) · M-01 |\n| 記憶・関係性の開発 | 詳細台帳と関連PRを起点に、実装済みと設計を分ける | [記憶・自律性の総覧](MEMORY_AUTONOMY_PUBLIC_OVERVIEW_20261030.md) |\n| 旧監査・未統合資産 | 専用ブランチの詳細台帳を参照。ブランチ全体は統合しない | [詳細台帳](https://github.com/miyazaki1016/misaki/blob/docs/development-registry-audit-20261020/docs/DEVELOPMENT_REGISTRY.md) |\n\n## 案件一覧\n\n運用索引から引き継いだ下表は **2026-11-01時点の記録**。移管時に完了・本番・担当の受諾を再認定していない。更新時は個別の確認日を状態欄に添える。\n\n| ID | 作業 | 記録上の状態 | 引き継ぎ先 | 証拠・所在 | 次の一手 |\n| --- | --- | --- | --- | --- | --- |\n| M-01 | ラウンジ→オープニング→チャット | 進行中・統合未判定 | 美咲担当ソラ | [旧台帳](https://github.com/miyazaki1016/misaki/blob/fc1424ec1649fd73b1c6e89d2122cd7df5c13038/docs/DEVELOPMENT_LEDGER.md) / `experiment/transparent-lounge-20261027` | 独立HTTPS実機検証の結果を受領し状態更新 |\n| M-02 | 旧会話入力・性能計測 | 照合・採否未決 | 美咲担当ソラ | [CHAT_METRICS_PATH_20261101.md](audits/CHAT_METRICS_PATH_20261101.md) | 既存telemetryと旧計測の重複有無を担当へ引継ぎ |\n| M-03 | 会話コンテキスト圧縮・旧migration | 高リスク・保全 | 美咲担当ソラ | [LEGACY_CODE_DIFF_20261101.md](audits/LEGACY_CODE_DIFF_20261101.md) | 旧migrationを取り込まず互換性判断待ち |\n| M-04 | 外部AIレビュー用Preview | 保全・公開不可判断待ち | 美咲担当ソラ | [FEATURE_RECONCILIATION_20261101.md](audits/FEATURE_RECONCILIATION_20261101.md) | 公開範囲の確認待ち |\n| M-05 | 旧監査証拠 | 保全 | 棚卸し担当ソラ | [LEGACY_AUDIT_FOLLOWUP_20261101.md](audits/LEGACY_AUDIT_FOLLOWUP_20261101.md) | 必要な証拠のみ索引化 |\n| M-06 | 旧Safari・関係性診断ブランチ2件 | 整理候補・未削除 | 棚卸し担当ソラ | [BRANCH_TRIAGE_20261101.md](audits/BRANCH_TRIAGE_20261101.md) | 参照先確認後に削除可否を相談 |\n\n## 直近の追加案件（2026-11-05確認）\n\n| 案件 | 状態 | 次の一手・正本 |\n| --- | --- | --- |\n| チャット初期スクロール・履歴読み込み計測 | [Draft PR #151](https://github.com/miyazaki1016/misaki/pull/151)／未マージ・実機検証未了 | 最新CI・実機測定と所有者確認の安全性を照合。5秒遅延の改善効果は未測定 |\n| 美咲のバックアップ・安全な復元 | [Issue #159](https://github.com/miyazaki1016/misaki/issues/159)／調査中・実装完了ではない | 既存手動チェックポイントの対象不足、Supabase設定、復元試験を調査。DB変更は未実施 |\n\n## 更新手順\n\n1. [最新の棚卸し結果](https://github.com/miyazaki1016/misaki/actions)から変化を拾う。結果が取得できないときは変化なしと扱わない。\n2. 既存案件ID、PR・コミット、ブランチの詳細資料と照合する。新規案件には一意のIDと再開リンクを付ける。\n3. 確認できた変化だけをこの台帳に反映する。設計・テスト・調査の長文は個別資料へ。完了の判定には実際の証拠を添える。\n\n[運用索引](DEVELOPMENT_OPERATIONS_INDEX.md)は棚卸しが参照する案件IDと自動取得情報の互換入口。そこに状態・担当・次の一手を書き直さない。\n\n<!-- INVENTORY_FACTS_START -->\n## GitHub自動取得の事実（確認用）\n\n> この欄はPRメタデータの記録であり、開発完了・本番反映の認定ではありません。\n\n| PR | タイトル | 状態 | head SHA | 更新日時 |\n| --- | --- | --- | --- | --- |\n| #1 | 匿名会話と記憶をメール確認前に同じユーザーへ保存する | merged | `27e83d2366de22053a7f41d62b77cfe6d7a748a8` | 2026-09-17T05:26:43Z |\n| #2 | 旧Safariに残った所有者不明の会話キャッシュを破棄する | merged | `0546426c9802665413ff47a16ad56f5cd7bb91b5` | 2026-09-17T05:46:28Z |\n| #3 | GeminiのJSON解析失敗時に会話生成を自動再試行する | merged | `f93a9444565ce1029cd46c0d466456f651ee7c9e` | 2026-09-17T07:12:55Z |\n| #4 | Safariで正常な匿名会話が消える可能性を防ぐ | merged | `6a4eb039d356fe81262e1c55f870f563eaf51404` | 2026-09-17T07:47:04Z |\n| #5 | 記憶確認の質問でも直近の会話履歴を保持する | merged | `1fdd4d44a4ee53bcbda48e27d4065dc5f39cf7bc` | 2026-09-17T08:03:40Z |\n| #6 | 記憶確認では直近の会話履歴を明示的に参照する | merged | `29d74e3483d4f06f5127364d7c5bdf528826301b` | 2026-09-17T08:18:27Z |\n| #7 | 実機から会話履歴の受信状況を診断できるようにする | merged | `47f39994a79e68fa47cbe5234ba75ce2a19d5965` | 2026-09-17T08:33:19Z |\n| #8 | 記憶確認時に直近会話を回答根拠として再提示する | merged | `475410541b700562e0f535484cb3fd02d9f76b1a` | 2026-09-17T08:47:13Z |\n| #9 | 記憶回答の矛盾防止と診断コードを整理する | merged | `a06baac8110ded425c07e2122117e89460868405` | 2026-09-17T09:12:18Z |\n| #10 | proxy再試行による利用回数の二重消費を防ぐ | merged | `7ba84c4d18e3f5b3ae012bd8b31eacebb0162f3a` | 2026-09-17T09:19:45Z |\n| #11 | Safariで通信例外を美咲の発言として表示しない | merged | `08ee64b09567900a5abd8e557c74d3a8cd16961e` | 2026-09-17T12:32:42Z |\n| #12 | 自発メッセージの表現タグを感情・行動判断から派生させる | merged | `9d2d6257e845b61f8e3b8b68db63eabf56bafc86` | 2026-09-17T13:49:47Z |\n| #13 | 旧自発APIの独立タグ推論を廃止する | merged | `275529187bc54a7151de3aa06ed4c6b07362d1fd` | 2026-09-17T14:00:30Z |\n| #14 | 自発メッセージの行動状態と表現タグの優先関係を調整する | merged | `693bb5822e1f0de7c409e844ae3f1285458af0ab` | 2026-09-17T14:06:52Z |\n| #15 | sleepyを深夜の身体状態タグとして正式化する | merged | `d6bdfd46f09d52c2cc432a01e36af324ec63f5f5` | 2026-09-17T14:17:20Z |\n| #16 | Body Clock claim RPCの実行エラーを修正する | merged | `df2daf89f604bf80fab4e720060861862bdd2f6f` | 2026-09-17T14:37:00Z |\n| #17 | iPhoneで直前のチャットが消える同期競合を修正する | merged | `9bfa64985c390c0f2e0276d4e5b45c9071e4fb08` | 2026-09-17T15:58:10Z |\n| #18 | 会話同期で同じチャットターンが二重保存されるのを防ぐ | merged | `017b94c1cf2c3f7d8340a3a59f572d1a012de5e5` | 2026-09-17T16:48:38Z |\n| #19 | チャット返答失敗時に回数を戻してエラーを表示する | merged | `2cee1b7722cfe2e20d2b063226ba3d0b03522784` | 2026-09-17T23:10:25Z |\n| #20 | ユーザーの仕事推測と美咲の仕事時間帯の矛盾を抑える | merged | `6f25eba602fca1183383588ad0183d4c4a16d37c` | 2026-09-17T23:23:28Z |\n| #21 | 直近の実装・修正総覧を更新する | merged | `621dea871afc4dca517071cc79666d81cb69e29c` | 2026-09-17T23:30:48Z |\n| #22 | 総覧を最新mainソースと再照合する | merged | `f6d8baf94d037057ec94deb87b156a713445d37f` | 2026-09-17T23:36:47Z |\n| #23 | 旧ブラウザ自発メッセージ経路を削除する | merged | `242e1e8d1fac7dac1ff90e4d02a05c5f2afd6369` | 2026-09-18T00:15:47Z |\n| #24 | 匿名セッションの一時切断で会話を消さない | merged | `5b6c276c1da9ea85615fda11a881e2b3802f08f7` | 2026-09-18T00:51:10Z |\n| #25 | Gemini返答待ちにタイムアウトと診断ログを追加する | merged | `469578ea12663c594a32c62a05263b23e7190891` | 2026-09-18T01:25:26Z |\n| #26 | チャット応答の工程別タイミングを計測する | merged | `ead9d6283b68579f6014e07bef46add2a41fb791` | 2026-09-18T02:32:49Z |\n| #27 | 初対面から関係を育てる設定に切り替える | merged | `98675cd45ea3723150031ba6d89e90ceadae5a8c` | 2026-09-18T03:02:52Z |\n| #28 | 総覧を関係成長・応答診断の最新状態へ更新する | merged | `1d9db32ea15fbea950ac46090cb6e1a8bc750001` | 2026-09-18T03:16:04Z |\n| #29 | 美咲の根本状態をサーバー正本化する基礎工事 | merged | `685fbb7baee4a542555f939fabaecd674658c148` | 2026-10-02T08:23:32Z |\n| #30 | 旧schema互換の先行maintenance/drain設備を独立追加 | open | `17449c7ec4e8ff50605ef931b04ae76584c6304f` | 2026-09-19T21:31:28Z |\n| #31 | 関係時間v2: 内容理解から感情・行動・自発性まで統合 | open | `e2eb89df45e0cc315cbc7491b597b0bdc1cb5f64` | 2026-09-25T10:03:16Z |\n| #32 | 統合検証: canonical memory × relationship life context | merged | `db5b6e17c77f94f54bb4764da3fcf01b764d313e` | 2026-10-02T08:11:21Z |\n| #33 | 匿名history GETのauth raceを安全なno-opにする | merged | `368afb0dfbf9ea66837c83834d8fc24837813554` | 2026-10-02T08:35:46Z |\n| #34 | 生活イベントを確認済みユーザープロフィール連動にする | merged | `610e50b6cd4d63ccdfcfd5aaf57516bb016468bb` | 2026-10-02T09:00:56Z |\n| #35 | 移行仕上げ: 匿名history同期とJR 403ノイズを止める | merged | `f5424c06c92b3f51535dd44ec54ef0a25f790370` | 2026-10-02T09:10:48Z |\n| #36 | 匿名history 5秒GETの発信元を実証して停止する | merged | `850e2acccef3722fc487dd17df687056b3b58911` | 2026-10-02T09:20:56Z |\n| #37 | 5秒history GETの発信元をProductionで確定する | merged | `524596dedf44806da95c8d84e2096f2a5411440d` | 2026-10-02T09:25:51Z |\n| #38 | 5秒history GETをEdge境界で捕捉する | merged | `e3a08db0c3dc97b297130a224919e73a69974c60` | 2026-10-02T09:31:01Z |\n| #39 | 時刻表示の5秒history pollingを撤去する | merged | `829ee4671443140386043396ffb70c0a8a8daaae` | 2026-10-02T10:01:33Z |\n| #40 | Gemini一時混雑を美咲の待機体験で吸収する | merged | `0c77bad036d4bef73c82983c3ae3f800943a1ee5` | 2026-10-02T11:45:36Z |\n| #41 | 待機メッセージの縦崩れを直す | merged | `f3a613291569a60e471065372135cbee07373702` | 2026-10-02T11:55:10Z |\n| #42 | 通常応答で忙しそう表示を出さない | merged | `1b77372a7e385a58f127d259a99e05e60cb8deb6` | 2026-10-02T12:05:38Z |\n| #43 | Geminiタイムアウトを一度だけ自動再試行 | merged | `862cfa6c2ce6e45b7ccbc294270f3ba02548ed2a` | 2026-10-02T13:01:42Z |\n| #44 | Sync free quota state with canonical history refresh | merged | `f67b388e965bb9bfb3f8d6820fd62e9d273123b6` | 2026-10-02T23:46:49Z |\n| #45 | 美咲の演技研究室：Relationship Interpreter 基礎 | merged | `be15cfea6039ff9e44be1a34ceff48a882f09c18` | 2026-10-03T06:24:13Z |\n| #46 | Add Relationship Engine v1 fully lease-fenced DB contract | merged | `e6bf2bc75aa5dd87e520724e5dbf3f4a5f0f6578` | 2026-10-03T10:31:14Z |\n| #47 | Draft: connect canonical Relationship Engine v1 after chat save | merged | `42c8eba3c92e0cbaeb0825717f122e2fb3f7364a` | 2026-10-03T10:31:27Z |\n| #48 | Hotfix Relationship Analyzer structured output | merged | `319865a5f9351899ef260754aaad2604623552d5` | 2026-10-03T10:57:16Z |\n| #49 | Log Relationship processing exception name and message | merged | `7b68b97c3feae99d21f9f1dd937b29218b40997b` | 2026-10-03T11:19:37Z |\n| #50 | Add temporary allowlisted Gemini failure diagnostics for Relationship Analyzer | merged | `42177230a0a3c8926689499ffb19de4f1044d8d7` | 2026-10-03T12:15:17Z |\n| #51 | fix: Relationship Analyzer の polarity 整数 enum を削除 | merged | `68a2aebb98e5f800f7a6d334c815c2a7841b2873` | 2026-10-03T12:32:33Z |\n| #52 | Remove temporary Relationship diagnostics | merged | `e4f870f0ab76271daee76882fbd1b3fefae3a9bb` | 2026-10-03T12:38:58Z |\n| #53 | Fix Relationship Analyzer polarity transport | merged | `66bec2792d571c697aa891ff0142e78f4941456e` | 2026-10-03T13:11:32Z |\n| #54 | Add temporary Relationship Analyzer stage diagnostics | merged | `0907d2ff24f6a584c032ece54f9289954ccbeb63` | 2026-10-03T13:26:58Z |\n| #55 | Add Relationship evidence validation reason diagnostics | merged | `b8607f3e92fde63fbc37dab85a30d9945c8ad649` | 2026-10-03T14:00:03Z |\n| #56 | Ignore ungrounded Relationship evidence candidates | merged | `ae0df66929f62bb804b37c35eebabb7e8c66b696` | 2026-10-03T14:21:55Z |\n| #57 | Remove temporary Relationship Analyzer diagnostics | merged | `d41e673420637cd644587c5db42c38d432fd2e74` | 2026-10-03T15:26:42Z |\n| #58 | Update Misaki overview for Relationship Engine v1.1 production | merged | `64253627bc5ee152c4b17389a6709e7481e9911b` | 2026-10-03T15:34:13Z |\n| #59 | Update overview with Relationship Engine v1.1 production spec | merged | `4a59cbc7b163b199ffcf9f975a969cbc254cbfe2` | 2026-10-03T15:37:45Z |\n| #60 | Document Relationship Engine v1.2 Stage and growth principles | open | `ed8359319181f20cf73aec87ab75c7a1405264f2` | 2026-10-04T04:42:23Z |\n| #61 | Observe Gemini physical-call usage with server-only cost telemetry | merged | `e329b6c81bce3f5f54a5a6d5af14c3ebc40d2035` | 2026-10-04T05:22:52Z |\n| #62 | Refresh Misaki landing page around relationship growth | merged | `9bfa0760f56b3d1c3bf6d07af056410afde975ec` | 2026-10-04T06:45:22Z |\n| #63 | Fix mobile PWA section horizontal clipping | merged | `f65c3b2e56478634861e27193fbb5913ebfb84cb` | 2026-10-04T07:03:50Z |\n| #64 | Do not let expired anonymous roots block relationship processing | merged | `63cf82a53600b0518c1d88e61df4b09665026e2d` | 2026-10-05T23:38:17Z |\n| #65 | Retry transient Relationship Analyzer failures | merged | `90ac90bba86f716ccf46e50542097d1b81e23702` | 2026-10-05T23:52:24Z |\n| #66 | Forget Control v1: canonical忘却と確認付き再学習 | open | `84d147ba5b46698d3b46fb727a9859f87f79f3d2` | 2026-10-06T21:21:23Z |\n| #67 | Relationship Identity v1: canonical persistence, continuity and migration audit | open | `9cbe2146d4a9ad09edd16100c27d950e95a8bcc4` | 2026-10-11T16:44:42Z |\n| #68 | ci: manual-only isolated Gemini A/B dispatcher (no app changes) | merged | `7b8edbc79c9f1f798e3936504eb3f09b2d7bd9bd` | 2026-10-08T02:42:12Z |\n| #69 | ci: add optional 20-pair isolated Gemini A/B run | merged | `f3b98d03475fdcc012a07de669cc628911e32239` | 2026-10-08T02:50:26Z |\n| #70 | ci: select synthetic long-context Gemini A/B fixture | merged | `188502ff4b70f5c4fdfbec44cb47d86d99c055ab` | 2026-10-08T03:36:21Z |\n| #71 | ci: pin HTTP and JSON diagnostics for manual Gemini A/B | merged | `76f066c05653374826f42c9ee1578719da975e2e` | 2026-10-08T03:41:34Z |\n| #72 | ci: optional pacing for isolated Gemini A/B calls | merged | `266c6a1ce74bc6ba0889e41590004854386fab31` | 2026-10-08T03:45:30Z |\n| #73 | ci: add manual synthetic conversation-quality A/B | merged | `5a8f52da62da8ffbeb16705d1d7e2d23f85d5743` | 2026-10-08T04:53:25Z |\n| #74 | ci: add numeric-only quality failure diagnostics | merged | `ab805d88148c6880238918e858ca5261564c1bdc` | 2026-10-08T05:30:43Z |\n| #75 | ci: pin quality A/B runner with explicit reply JSON schema | merged | `82848c976ef0f1602d4dc3f7c9556a91145f93a5` | 2026-10-08T07:06:29Z |\n| #76 | ci: enable short-lived blinded synthetic reply artifacts | merged | `648e07cef9831c2d276b3cb2754ce49d53d2e27e` | 2026-10-08T07:48:12Z |\n| #77 | ci: add manual long-history synthetic quality A/B option | merged | `efcf00c4beb7f8cc4a077a5ff0e4d455cd6f1409` | 2026-10-08T10:49:35Z |\n| #78 | Test isolated conversation replay adapter | open | `a849bec92059d326940ffc358635164ea7d391c9` | 2026-10-13T05:11:00Z |\n| #79 | docs: multi-character data scope inventory | open | `ad51dfe248fdf9a6903f4ff193f437bf04b2d80c` | 2026-10-13T07:41:29Z |\n| #80 | docs: audit multi-character RPC callers | open | `83476dd2d347687c253a471557d9c27b82e1caf7` | 2026-10-13T08:54:39Z |\n| #81 | docs: reconcile production source-of-truth and management drift | open | `ce8e41f47af98f766c75e1f27787d0b585c452a7` | 2026-10-14T00:31:07Z |\n| #82 | chore: restore applied relationship RPC migration | merged | `4dd716a2c04c6864445cb8720a1921813bb50933` | 2026-10-14T11:57:22Z |\n| #83 | test: compare canonical relationship acting instructions | open | `fd714bd8a82a4a48c9f33b368c35498aec6e65b5` | 2026-10-14T12:59:39Z |\n| #84 | docs: 5軸成長速度とRelationship Engine思想の照合を総覧へ追記 | open | `8a7f467761f9c5b42be4bb375d616eec67d47c7c` | 2026-10-14T20:22:38Z |\n| #85 | experiment: 5軸の中間成長を表現するInterpreter比較案（本番未接続） | open | `ef5bd23246a75b02a0df60302263f971de061843` | 2026-10-19T01:46:50Z |\n| #86 | experiment: offline multi-turn conversation lab foundation (no Gemini/DB) | open | `f92250fc1ac79efa44c72468e00449d3fdc7ce6e` | 2026-10-20T11:36:42Z |\n| #87 | design: shared Misaki conversation engine for production and tuning lab | open | `daded504b1d2834ed4d7b4a6d0758e89841aed74` | 2026-10-15T08:14:27Z |\n| #88 | refactor: pure conversation history adapter (first shared engine seam) | open | `2ae90d70ff143c8de935f25ec12f291e9b82613a` | 2026-10-16T21:02:55Z |\n| #89 | 美咲ラウンジ：24fps透過WebP自動表示＋縦型21秒OP接続 | merged | `fda55141d873e29190c14910725c397d7931dfae` | 2026-10-29T14:40:06Z |\n| #90 | 美咲オープニングをiPhone画面いっぱいに固定表示 | merged | `47e97ab221c0a5325484f8af0a49d7f2da1b7843` | 2026-10-29T14:45:40Z |\n| #91 | 美咲ラウンジ：縦画面いっぱいの比較用プレビューを追加 | merged | `002484b73898dfc1b312c3769801f178e6f50f64` | 2026-10-29T16:39:43Z |\n| #92 | 美咲：縦画面ラウンジに「いつもの女の子」ショートカット比較版を追加 | merged | `dbbc1311cd867cd23ea6b09f0a0d753e3786649d` | 2026-10-29T16:53:44Z |\n| #93 | ラウンジ：大きな下部ボタンを小さな左右矢印と初回スワイプ案内に置換 | merged | `48e20e0d232a489310290794396a06e83347f445` | 2026-10-29T17:01:26Z |\n| #94 | WIP: Muse v3 約14秒透過アニメのラウンジ比較版 | merged | `eb12d7b9d70853519784f1fe8fc4104dccb36a61` | 2026-10-29T22:26:39Z |\n| #95 | 美咲ラウンジ：iPhone確認済みのMuse 14秒透過アニメを正式採用 | merged | `1206082bafe848ff7b2261857c66de6708ef344e` | 2026-10-29T22:32:09Z |\n| #96 | 美咲ラウンジ：オープニング終了・スキップから既存チャットへ接続 | merged | `c454ee11d3adc40548d87de4a0516f0491394749` | 2026-10-29T22:36:59Z |\n| #97 | 美咲ラウンジ：チャット切替時に背景が一瞬映る問題を修正 | merged | `d804b0233133359a7894e608848c72fdabf9313e` | 2026-10-29T22:42:29Z |\n| #98 | 緊急修正：ラウンジの全タップ無反応（JavaScript構文エラー） | merged | `213935de5e14d431fb38422a53a9ce844a8e8cc0` | 2026-10-29T22:48:14Z |\n| #99 | 美咲：初回は空枠、会話後にアイコン表示＋匿名会話を翌日も保持 | merged | `44e8ec5eb2ab636b76926777b714ff803ebe8aa5` | 2026-10-29T23:07:59Z |\n| #100 | 設計: 匿名の情報別24時間記憶とGemini軽量化の安全な実装順序 | open | `1e48f266cf40b51220bf9197006d8b939fb00b9e` | 2026-10-30T01:05:37Z |\n| #101 | docs: 記憶・想い出・感情・自律日常の公開用計画資料を追加 | open | `a4ea7b00da0f213bb865a40044b46d6973f859dd` | 2026-10-30T14:40:24Z |\n| #103 | chore: 読み取り専用の開発忘れ物検出（両プロジェクト共通方式） | merged | `441779f88c0196a914079f238061c39c3159859d` | 2026-10-31T20:12:59Z |\n| #104 | docs: 2026-11-01棚卸し・調査結果を台帳へ保存 | merged | `d411a319192f7b764d7bd639845f7256f7006903` | 2026-10-31T21:24:19Z |\n| #105 | docs: 旧監査ブランチの追加調査を台帳へ記録 | merged | `897bf1c7e084ba88de75440c0d0e2042ead3be00` | 2026-10-31T21:28:00Z |\n| #106 | docs: 未整理ブランチの保全・照合・整理候補を分類 | merged | `de42ab7cf5522a4d9878ec9c31ab83175f9402db` | 2026-10-31T21:30:57Z |\n| #107 | docs: 旧ブランチとmainの機能単位照合を記録 | merged | `0fff17e7329d44826a301dd0ea9af8b461c3e743` | 2026-10-31T21:42:15Z |\n| #108 | docs: 旧実験コードのmain照合記録 | merged | `397cecadd72d1888ad705ca856a2e852ce65342d` | 2026-10-31T21:43:07Z |\n| #109 | docs: 旧テスト・計測コードのmain照合を記録 | merged | `5907add42bb8bb8a1cde67785fde69421b2f43b2` | 2026-10-31T23:11:07Z |\n| #110 | docs: 開発台帳に旧テスト照合記録を追加 | merged | `c009c9229c4be89706d198850426b7ca92980eed` | 2026-10-31T23:13:50Z |\n| #111 | docs: 現行処理経路と旧実験の追加照合 | merged | `4f537d806213caa6144131ac22e0d6ca250fda97` | 2026-10-31T23:33:33Z |\n| #112 | Run read-only development inventory daily at 10:17 JST | merged | `289325326dd8f63ff611d54e8b7de2a57c9f8af7` | 2026-10-31T23:45:25Z |\n| #113 | Correct main overview inventory status and daily schedule | merged | `025ac391080bbbe7515e6ed9243fb1134a83e21a` | 2026-10-31T23:49:04Z |\n| #114 | Add concise development operations index linked from ledger | merged | `e8cea3154aaa508009b1f2a32c0ecead0abca80b` | 2026-10-31T23:57:43Z |\n| #115 | Document inventory delta review and ledger update procedure | merged | `cf6d0b4ae8fcc1a5e729def41200b96638e67662` | 2026-11-01T00:01:28Z |\n| #116 | Generate daily read-only inventory delta and ledger update candidates | merged | `b76e9ff9bdc1cc9ee92eed8d8e85cb3837910a28` | 2026-11-01T00:04:36Z |\n| #117 | Allow read-only access to previous inventory Actions artifacts | merged | `bc869d342ea13e8ca08185ba58312746235393f6` | 2026-11-01T04:57:29Z |\n| #118 | Preserve daily inventory when prior artifact returns HTTP 401 | merged | `3e05600ba66766641144c80545becf857e0e1699` | 2026-11-01T05:01:43Z |\n| #119 | Diagnose HTTP 401 during inventory artifact comparison | merged | `2f51e7fa0de7701244cb4bcc599be4f4debf8d43` | 2026-11-01T05:18:17Z |\n| #120 | Inventory phase 2: read-only triage and ledger review proposals | merged | `bb2d7f63c8208bad216b519fe8ddc46d7e6d14a3` | 2026-11-01T05:35:39Z |\n| #121 | Fix malformed JSON and markdown in inventory triage artifacts | merged | `cd6491362319f7fdc2ce643a023f3cd53e3dff89` | 2026-11-01T09:46:11Z |\n| #122 | Inventory phase 3: use PR metadata for review-only case hints | merged | `9a46c7d9178abada8d012696a5ca79fb10190fa1` | 2026-11-01T12:59:20Z |\n| #123 | Inventory phase 3: bounded PR file evidence and maintenance triage | merged | `3577bab51e5d9fde11ef7f53f97407168659ac27` | 2026-11-01T13:07:22Z |\n| #124 | Phase 4: establish safe ledger automation boundaries | merged | `95900b6fe269676614b0e55f84fd89ddeb7796fd` | 2026-11-01T14:51:27Z |\n| #125 | Phase 4: scheduled review-only ledger update PRs | merged | `8dd57e4d28062bc2aa4cb1605235490743af8688` | 2026-11-01T14:54:23Z |\n| #126 | Fix ledger facts table columns before first scheduled run | merged | `193d951417132f25fe39dacdc64945321232bc36` | 2026-11-01T14:57:27Z |\n| #127 | Event-driven factual ledger proposals on PR changes and main updates | merged | `eed361d57293b2703527e4e9fad33753acff3728` | 2026-11-01T15:12:10Z |\n| #128 | Add fail-closed checks before ledger automation writes | merged | `91557d9d07a940d7d2d4404c5539b0f924fe048a` | 2026-11-01T22:46:20Z |\n| #129 | Add diagnostic artifact and explicit permission error for ledger automation | merged | `e8daca7a206b9324c1a240e4c4e4a360bfd1fe4f` | 2026-11-01T23:22:02Z |\n| #130 | 美咲単独版：LP→ラウンジ→動画→既存チャットを接続 | merged | `0b5c808a4d6e2377c0ce2a18c3899b475395e650` | 2026-11-01T23:14:44Z |\n| #131 | 匿名状態を保全して会話を復旧し、新規復旧受付だけを停止可能にする | merged | `6af9501cd6e691e85cf855d843586eba4f175559` | 2026-11-02T02:55:05Z |\n| #132 | Fix inventory CI AttributeError when branch SHA is a string | merged | `958125d94dba310274fe4651796fa812c605a8ee` | 2026-11-02T01:57:27Z |\n| #133 | docs: 競合AIコンパニオン研究とWork利用節約方針を総覧に反映 | merged | `7c02c3cf349db24f6e41e63acbd50c821c195754` | 2026-11-02T02:57:45Z |\n| #134 | Add fail-closed PR promotion policy (review only) | merged | `9db5760f0024e6665a116b79a6f0085bfe3a2af6` | 2026-11-02T03:59:49Z |\n| #135 | Run review-only promotion classification on PR updates | merged | `7014081f1cefa490db694139c147e36a10bbe18e` | 2026-11-02T04:05:16Z |\n| #136 | Add open PR review handoff report to existing inventory | merged | `4caa708bac259ad2293c7a33ab9442b6b41a9bbf` | 2026-11-02T04:44:10Z |\n| #137 | Show human approval route for every open PR in inventory | merged | `a695895d09ded7b11732fa7c1d78b43e3c87ba7c` | 2026-11-02T04:49:49Z |\n| #138 | Prepare conservative Vercel build reduction (not enabled) | merged | `49d22ba30353ebe52d2c194a2e8c844bbc84e0e6` | 2026-11-02T11:43:06Z |\n| #139 | Define full inventory, ledger and main index completion gates | merged | `5ddc61276a14fbedfa158b33c5c81d534a80bfc5` | 2026-11-02T15:54:37Z |\n| #140 | iPhone全画面ラウンジの正式化と通常返信の発話状況を修正 | merged | `0ba21aabc7c0abb0fd1e629400a3e2376577db8d` | 2026-11-02T15:23:31Z |\n| #141 | Complete reviewed ledger and main operations-index fact proposals | merged | `6e3df7b41bdce757191c0650a66fad977a8a198e` | 2026-11-02T16:04:56Z |\n| #143 | fix: avoid proposal branch collisions on GitHub Actions reruns | merged | `4dfd89e9cf0f333b948e1f9eeba7112b94e73b65` | 2026-11-02T16:21:24Z |\n<!-- INVENTORY_FACTS_END -->\n\n\n### 2026-12-03 #231 / Draft PR #230 — afterTuning試験シーム分離\n- 既存照合 run 46793050290（REVIEW_RECORDED / confirmed、独立SHA一致済み）を再利用。旧HEAD 9fc81dea の必要CI成功済み。\n- prepare/runtimeからafterTuningを除去し、確定済み調律結果の実行境界とテスト専用one-passへ分離。既存5ケース保持、応答時の復元・呼出回数の回帰1件追加。\n- 保存コミット: 9e3cb7dfb02b163fae1c6f72d150fd5580b28e68 / ed94b3462e4ed0fea06309040c7b75c75c7ac4d3 / a7c3f8d0bdae8953d025681932a0597351c86c8f / beca7f549af459c7f64fe7529e7bea150848fb16。新HEADのCIは未確認。次は最新HEADの必要CI確認後、版互換性試験。\n- main・本番・DB・権限・実Gemini・実会話接続なし。\n\n### 2026-12-03 #231 — 版互換性試験\n- afterTuning分離HEAD e0d06c68 の統合回帰・棚卸し・昇格判定成功。PR再利用判断7件追加後、再照合 run 47060562278 成功。\n- 既存6ケースを保持し、調律版変更時の契約不変、固定版の不変性と反復復元、無効版・別キャラ拒否の3ケース追加。固定vendor変更なし。\n- テスト保存 53f02058b116706ae7d96cb5c123db76534d9f7b。最新HEAD CI未確認。次はCI成功後、正式返答検査独立化。実接続・main・本番・DB・権限変更なし。\n\n### 2026-12-03 #231 — 正式返答検査独立化\n- 版互換性HEAD 39f034a1 のCI4件成功（47060723635 / 47060722933 / 47060722902 / 47060722935）。\n- 合成返答検査を純粋関数へ抽出、既存拒否条件と優先順位を維持。直接試験1件追加、既存9件保持。実モデルの意味判定保証ではない。\n- 保存 84ecc1255c72c3d7b42ca5f6977e219bde0fdbe8 / 5c757ebe86a36484728bf3c46ddbfefce38da026 / ef866e28a07ec1e0dd2d07d697bc00073b95e3fa。最新CI待ち。次は認可境界整備。main・本番・DB・権限・実接続変更なし。\n\n### 2026-12-03 #231 — 認可境界の隔離試験\n- 旧HEAD 3601269 のCI4件成功。合成認可契約（所有者・キャラ・調律版・期限）と準備原本の同一性・改変検査を追加。既存10件保持、直接試験2件追加。\n- 認可入力は現時点で任意、既存隔離経路互換のため。必須化・信頼済み認証主体との接続は未完了。実認証・実会話・main・本番・DB・権限変更なし。\n- 保存 b4a608a967bb14006484da218c3e4c7fc7508789 / bd6e2895210d80bc3f59c3a19ed64947e39a32c8 / 27f31052cc00475aef1e1822e971433036dbd04f / 39dbb9076ed398025a0a88b5f7cf061dd8c9b882。最新CI待ち。\n\n### 2026-12-03 #231 — 隔離認可必須化\n- 旧HEAD b2c81f1 のCI4件成功（47061506070 / 47061506198 / 47061506060 / 47061506100）。両実行入口で明示的合成認可を必須化し、沈黙時も省略拒否。既存試験シームは復元前の合成認可を固定。13ケース目追加。\n- 保存 827afec42b0267ff80087ce008e0d0ebb6cb75c1 / cd8f5cd524e7871ae1fafb28d2a4b6e75055f6b9 / 11bf630da31236ce1e13c435cf29e35a0a8b9d84。最新CI待ち。合成grantは呼出元提供であり実認証・信頼済み時刻・承認版の本番保証ではない。Muse独立レビュー未実施。main・本番・DB・権限変更なし。\n",
+            "sha256": "5f0cf7f0be08bd66d6181c4e46b09b44024189e2b5e5a5a3c5e07d5ae3f8fa02"
+          }
+        },
+        {
+          "path": "supabase/migrations/20261204013000_lock_permanent_chat_account.sql",
+          "status": "modified",
+          "additions": 182,
+          "deletions": 0,
+          "patch": "diff --git a/supabase/migrations/20261204013000_lock_permanent_chat_account.sql b/supabase/migrations/20261204013000_lock_permanent_chat_account.sql\nnew file mode 100644\nindex 00000000..150eeca7\n--- /dev/null\n+++ b/supabase/migrations/20261204013000_lock_permanent_chat_account.sql\n@@ -0,0 +1,182 @@\n+-- Keep the existing row lock and permanent-account check inside one narrow function.\n+-- The chat and emotion RPCs continue to run with the caller's permissions.\n+begin;\n+\n+create function misaki_operations.lock_permanent_chat_account(p_user_id uuid)\n+returns void\n+language plpgsql\n+security definer\n+set search_path = ''\n+as $$\n+begin\n+  perform 1 from auth.users\n+  where id = p_user_id and not is_anonymous\n+  for update;\n+  if not found then\n+    raise exception 'permanent account required';\n+  end if;\n+end;\n+$$;\n+\n+revoke all on function misaki_operations.lock_permanent_chat_account(uuid)\n+from public, anon, authenticated;\n+grant execute on function misaki_operations.lock_permanent_chat_account(uuid)\n+to service_role;\n+\n+create or replace function public.complete_misaki_chat_turn(p_user_id uuid,p_request_id uuid,p_message text,\n+  p_user_message_at timestamptz,p_result jsonb)\n+returns jsonb language plpgsql security invoker set search_path = '' as $$\n+declare\n+  v_state public.misaki_relationship_state%rowtype;\n+  v_before jsonb;\n+  v_history jsonb;\n+  v_result jsonb;\n+  v_message text;\n+  v_now timestamptz:=clock_timestamp();\n+  v_silence bigint;\n+  v_revision timestamptz;\n+  v_point_delta integer;\n+begin\n+  select metadata->'result',metadata->>'message' into v_result,v_message\n+    from public.misaki_relationship_events where user_id=p_user_id and request_id=p_request_id\n+      and event_type='chat_turn_completed';\n+  if found then\n+    if v_message is distinct from p_message then raise exception 'request_id_message_mismatch'; end if;\n+    return v_result;\n+  end if;\n+  perform misaki_operations.lock_permanent_chat_account(p_user_id);\n+  select metadata->'result',metadata->>'message' into v_result,v_message\n+    from public.misaki_relationship_events where user_id=p_user_id and request_id=p_request_id\n+      and event_type='chat_turn_completed';\n+  if found then\n+    if v_message is distinct from p_message then raise exception 'request_id_message_mismatch'; end if;\n+    return v_result;\n+  end if;\n+  perform 1 from public.daily_message_requests where request_id=p_request_id and user_id=p_user_id\n+    and allowed and processed and refunded_at is null and completed_at is null for update;\n+  if not found then raise exception 'valid usage request required'; end if;\n+  if nullif(btrim(p_result->>'reply'),'') is null or nullif(btrim(p_message),'') is null then\n+    raise exception 'completed reply required'; end if;\n+  if jsonb_typeof(p_result->'memory') is distinct from 'array' then raise exception 'invalid memory'; end if;\n+\n+  -- Server clamps the application assessment so forged/out-of-range deltas cannot\n+  -- move the relationship by more than the intentionally small per-turn bound.\n+  -- Treat a missing or malformed application assessment as no point movement.\n+  -- The DB still clamps valid values to the intentionally small per-turn bound.\n+  begin\n+    v_point_delta:=greatest(-2,least(2,coalesce((p_result->>'relationshipPointDelta')::integer,0)));\n+  exception when invalid_text_representation or numeric_value_out_of_range then\n+    v_point_delta:=0;\n+  end;\n+\n+  perform 1 from public.background_push_state where user_id=p_user_id for update;\n+  select updated_at into v_revision from public.misaki_user_conversation_state where user_id=p_user_id for update;\n+  if v_revision is distinct from (p_result->>'rootUpdatedAt')::timestamptz then\n+    raise exception 'conversation changed during generation';\n+  end if;\n+  perform public.persist_misaki_forget_controls(p_user_id,p_result->>'forgetControlPayload');\n+  insert into public.misaki_user_conversation_state(user_id) values(p_user_id) on conflict do nothing;\n+  select history into v_history from public.misaki_user_conversation_state where user_id=p_user_id for update;\n+  insert into public.misaki_relationship_state(user_id,intimacy_migrated_at) values(p_user_id,v_now) on conflict do nothing;\n+  select * into v_state from public.misaki_relationship_state where user_id=p_user_id for update;\n+  v_before:=to_jsonb(v_state);\n+  v_silence:=greatest(0,floor(extract(epoch from (p_user_message_at-v_state.last_interaction_at)))::bigint);\n+  update public.misaki_relationship_state set intimacy_points=greatest(0,intimacy_points+v_point_delta),\n+    intimacy_level=case when greatest(0,intimacy_points+v_point_delta)>=160 then 'very_intimate'\n+      when greatest(0,intimacy_points+v_point_delta)>=80 then 'intimate'\n+      when greatest(0,intimacy_points+v_point_delta)>=30 then 'familiar' else 'initial' end,\n+    intimacy_migrated_at=coalesce(intimacy_migrated_at,v_now),state_updated_at=v_now where user_id=p_user_id;\n+  v_history:=coalesce(v_history,'[]') || jsonb_build_array(\n+    jsonb_build_object('role','user','text',p_message,'sentAt',p_user_message_at,'requestId',p_request_id),\n+    jsonb_build_object('role','misaki','text',p_result->>'reply','sentAt',v_now,'requestId',p_request_id));\n+  select coalesce(jsonb_agg(item order by ord),'[]') into v_history\n+    from jsonb_array_elements(v_history) with ordinality h(item,ord)\n+    where ord>greatest(jsonb_array_length(v_history)-60,0);\n+  update public.misaki_user_conversation_state set history=v_history,memory=p_result->'memory',\n+    today_memory=p_result->'misakiTodayMemory',message_count=message_count+2,\n+    user_message_count=user_message_count+1,updated_at=v_now where user_id=p_user_id;\n+  update public.misaki_relationship_state set last_user_message_at=p_user_message_at,\n+    last_misaki_message_at=v_now,last_interaction_at=v_now,silence_started_at=v_now,state_updated_at=v_now\n+    where user_id=p_user_id returning * into v_state;\n+  update public.background_push_state set recent_history=v_history,long_term_memory=p_result->'memory',\n+    today_memory=p_result->'misakiTodayMemory',updated_at=v_now where user_id=p_user_id;\n+  v_result:=(p_result - 'forgetControlPayload') || jsonb_build_object('relationshipPoints',v_state.intimacy_points,\n+    'relationshipPointDelta',v_point_delta,'memorySynced',true,'relationshipTimeSynced',true);\n+  insert into public.misaki_relationship_events(user_id,event_type,request_id,before_state,after_state,reason,metadata)\n+    values(p_user_id,'chat_turn_completed',p_request_id,v_before,to_jsonb(v_state),'normal chat turn completed',\n+      jsonb_build_object('message',p_message,'result',v_result,'silence_before_seconds',v_silence,\n+        'relationship_point_delta',v_point_delta));\n+  update public.daily_message_requests set completed_at=v_now where request_id=p_request_id;\n+  return v_result;\n+end $$;\n+\n+create or replace function public.complete_misaki_chat_turn_with_emotion(\n+  p_user_id uuid, p_request_id uuid, p_message text, p_user_message_at timestamptz,\n+  p_result jsonb, p_emotion_input jsonb\n+) returns jsonb language plpgsql security invoker set search_path = '' as $$\n+declare\n+  v_result jsonb;\n+  v_replay boolean;\n+begin\n+  perform misaki_operations.lock_permanent_chat_account(p_user_id);\n+\n+  select exists (\n+    select 1 from public.misaki_relationship_events\n+    where user_id = p_user_id and request_id = p_request_id and event_type = 'chat_turn_completed'\n+  ) into v_replay;\n+  v_result := public.complete_misaki_chat_turn(p_user_id, p_request_id, p_message, p_user_message_at, p_result);\n+  if not v_replay then\n+    if jsonb_typeof(p_emotion_input) is distinct from 'object' then\n+      raise exception 'emotion input required';\n+    end if;\n+    insert into public.misaki_emotion_turns (event_id, user_id, request_id, input)\n+    select id, user_id, request_id, p_emotion_input\n+    from public.misaki_relationship_events\n+    where user_id = p_user_id and request_id = p_request_id and event_type = 'chat_turn_completed';\n+    if not found then raise exception 'canonical event required'; end if;\n+  end if;\n+  return v_result;\n+end;\n+$$;\n+\n+create or replace function public.apply_misaki_queued_emotion(\n+  p_user_id uuid, p_request_id uuid, p_expected_state_updated_at timestamptz,\n+  p_primary text, p_intensity integer, p_action text, p_direction text,\n+  p_emotion_reason text, p_action_reason text, p_evidence jsonb, p_signal_summary jsonb\n+) returns jsonb language plpgsql security invoker set search_path = '' as $$\n+declare\n+  v_request uuid;\n+  v_revision timestamptz;\n+  v_result jsonb;\n+begin\n+  perform misaki_operations.lock_permanent_chat_account(p_user_id);\n+  if exists (\n+    select 1 from public.misaki_emotion_turns\n+    where user_id = p_user_id and request_id = p_request_id and input is null\n+  ) then return jsonb_build_object('ok', true, 'replayed', true); end if;\n+\n+  select request_id into v_request from public.misaki_emotion_turns\n+  where user_id = p_user_id and input is not null order by event_id limit 1;\n+  if not found or v_request is distinct from p_request_id then\n+    return jsonb_build_object('ok', false, 'conflict', true);\n+  end if;\n+\n+  select state_updated_at into v_revision from public.misaki_relationship_state\n+  where user_id = p_user_id for update;\n+  if not found or v_revision is distinct from p_expected_state_updated_at then\n+    return jsonb_build_object('ok', false, 'conflict', true);\n+  end if;\n+\n+  v_result := public.apply_relationship_emotion_action_v2(\n+    p_primary, p_intensity, p_action, p_direction, p_emotion_reason, p_action_reason,\n+    p_evidence, p_signal_summary, p_expected_state_updated_at, p_user_id\n+  );\n+  if v_result->>'ok' = 'true' then\n+    update public.misaki_emotion_turns set input = null\n+    where user_id = p_user_id and request_id = p_request_id;\n+  end if;\n+  return v_result;\n+end;\n+$$;\n+\n+commit;\n",
+          "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+          "url": "https://github.com/miyazaki1016/misaki/blob/5672d5ddb92bbe5fac693b9924288e7799631773/supabase/migrations/20261204013000_lock_permanent_chat_account.sql",
+          "source": {
+            "path": "supabase/migrations/20261204013000_lock_permanent_chat_account.sql",
+            "coverage": "全文",
+            "text": "-- Keep the existing row lock and permanent-account check inside one narrow function.\n-- The chat and emotion RPCs continue to run with the caller's permissions.\nbegin;\n\ncreate function misaki_operations.lock_permanent_chat_account(p_user_id uuid)\nreturns void\nlanguage plpgsql\nsecurity definer\nset search_path = ''\nas $$\nbegin\n  perform 1 from auth.users\n  where id = p_user_id and not is_anonymous\n  for update;\n  if not found then\n    raise exception 'permanent account required';\n  end if;\nend;\n$$;\n\nrevoke all on function misaki_operations.lock_permanent_chat_account(uuid)\nfrom public, anon, authenticated;\ngrant execute on function misaki_operations.lock_permanent_chat_account(uuid)\nto service_role;\n\ncreate or replace function public.complete_misaki_chat_turn(p_user_id uuid,p_request_id uuid,p_message text,\n  p_user_message_at timestamptz,p_result jsonb)\nreturns jsonb language plpgsql security invoker set search_path = '' as $$\ndeclare\n  v_state public.misaki_relationship_state%rowtype;\n  v_before jsonb;\n  v_history jsonb;\n  v_result jsonb;\n  v_message text;\n  v_now timestamptz:=clock_timestamp();\n  v_silence bigint;\n  v_revision timestamptz;\n  v_point_delta integer;\nbegin\n  select metadata->'result',metadata->>'message' into v_result,v_message\n    from public.misaki_relationship_events where user_id=p_user_id and request_id=p_request_id\n      and event_type='chat_turn_completed';\n  if found then\n    if v_message is distinct from p_message then raise exception 'request_id_message_mismatch'; end if;\n    return v_result;\n  end if;\n  perform misaki_operations.lock_permanent_chat_account(p_user_id);\n  select metadata->'result',metadata->>'message' into v_result,v_message\n    from public.misaki_relationship_events where user_id=p_user_id and request_id=p_request_id\n      and event_type='chat_turn_completed';\n  if found then\n    if v_message is distinct from p_message then raise exception 'request_id_message_mismatch'; end if;\n    return v_result;\n  end if;\n  perform 1 from public.daily_message_requests where request_id=p_request_id and user_id=p_user_id\n    and allowed and processed and refunded_at is null and completed_at is null for update;\n  if not found then raise exception 'valid usage request required'; end if;\n  if nullif(btrim(p_result->>'reply'),'') is null or nullif(btrim(p_message),'') is null then\n    raise exception 'completed reply required'; end if;\n  if jsonb_typeof(p_result->'memory') is distinct from 'array' then raise exception 'invalid memory'; end if;\n\n  -- Server clamps the application assessment so forged/out-of-range deltas cannot\n  -- move the relationship by more than the intentionally small per-turn bound.\n  -- Treat a missing or malformed application assessment as no point movement.\n  -- The DB still clamps valid values to the intentionally small per-turn bound.\n  begin\n    v_point_delta:=greatest(-2,least(2,coalesce((p_result->>'relationshipPointDelta')::integer,0)));\n  exception when invalid_text_representation or numeric_value_out_of_range then\n    v_point_delta:=0;\n  end;\n\n  perform 1 from public.background_push_state where user_id=p_user_id for update;\n  select updated_at into v_revision from public.misaki_user_conversation_state where user_id=p_user_id for update;\n  if v_revision is distinct from (p_result->>'rootUpdatedAt')::timestamptz then\n    raise exception 'conversation changed during generation';\n  end if;\n  perform public.persist_misaki_forget_controls(p_user_id,p_result->>'forgetControlPayload');\n  insert into public.misaki_user_conversation_state(user_id) values(p_user_id) on conflict do nothing;\n  select history into v_history from public.misaki_user_conversation_state where user_id=p_user_id for update;\n  insert into public.misaki_relationship_state(user_id,intimacy_migrated_at) values(p_user_id,v_now) on conflict do nothing;\n  select * into v_state from public.misaki_relationship_state where user_id=p_user_id for update;\n  v_before:=to_jsonb(v_state);\n  v_silence:=greatest(0,floor(extract(epoch from (p_user_message_at-v_state.last_interaction_at)))::bigint);\n  update public.misaki_relationship_state set intimacy_points=greatest(0,intimacy_points+v_point_delta),\n    intimacy_level=case when greatest(0,intimacy_points+v_point_delta)>=160 then 'very_intimate'\n      when greatest(0,intimacy_points+v_point_delta)>=80 then 'intimate'\n      when greatest(0,intimacy_points+v_point_delta)>=30 then 'familiar' else 'initial' end,\n    intimacy_migrated_at=coalesce(intimacy_migrated_at,v_now),state_updated_at=v_now where user_id=p_user_id;\n  v_history:=coalesce(v_history,'[]') || jsonb_build_array(\n    jsonb_build_object('role','user','text',p_message,'sentAt',p_user_message_at,'requestId',p_request_id),\n    jsonb_build_object('role','misaki','text',p_result->>'reply','sentAt',v_now,'requestId',p_request_id));\n  select coalesce(jsonb_agg(item order by ord),'[]') into v_history\n    from jsonb_array_elements(v_history) with ordinality h(item,ord)\n    where ord>greatest(jsonb_array_length(v_history)-60,0);\n  update public.misaki_user_conversation_state set history=v_history,memory=p_result->'memory',\n    today_memory=p_result->'misakiTodayMemory',message_count=message_count+2,\n    user_message_count=user_message_count+1,updated_at=v_now where user_id=p_user_id;\n  update public.misaki_relationship_state set last_user_message_at=p_user_message_at,\n    last_misaki_message_at=v_now,last_interaction_at=v_now,silence_started_at=v_now,state_updated_at=v_now\n    where user_id=p_user_id returning * into v_state;\n  update public.background_push_state set recent_history=v_history,long_term_memory=p_result->'memory',\n    today_memory=p_result->'misakiTodayMemory',updated_at=v_now where user_id=p_user_id;\n  v_result:=(p_result - 'forgetControlPayload') || jsonb_build_object('relationshipPoints',v_state.intimacy_points,\n    'relationshipPointDelta',v_point_delta,'memorySynced',true,'relationshipTimeSynced',true);\n  insert into public.misaki_relationship_events(user_id,event_type,request_id,before_state,after_state,reason,metadata)\n    values(p_user_id,'chat_turn_completed',p_request_id,v_before,to_jsonb(v_state),'normal chat turn completed',\n      jsonb_build_object('message',p_message,'result',v_result,'silence_before_seconds',v_silence,\n        'relationship_point_delta',v_point_delta));\n  update public.daily_message_requests set completed_at=v_now where request_id=p_request_id;\n  return v_result;\nend $$;\n\ncreate or replace function public.complete_misaki_chat_turn_with_emotion(\n  p_user_id uuid, p_request_id uuid, p_message text, p_user_message_at timestamptz,\n  p_result jsonb, p_emotion_input jsonb\n) returns jsonb language plpgsql security invoker set search_path = '' as $$\ndeclare\n  v_result jsonb;\n  v_replay boolean;\nbegin\n  perform misaki_operations.lock_permanent_chat_account(p_user_id);\n\n  select exists (\n    select 1 from public.misaki_relationship_events\n    where user_id = p_user_id and request_id = p_request_id and event_type = 'chat_turn_completed'\n  ) into v_replay;\n  v_result := public.complete_misaki_chat_turn(p_user_id, p_request_id, p_message, p_user_message_at, p_result);\n  if not v_replay then\n    if jsonb_typeof(p_emotion_input) is distinct from 'object' then\n      raise exception 'emotion input required';\n    end if;\n    insert into public.misaki_emotion_turns (event_id, user_id, request_id, input)\n    select id, user_id, request_id, p_emotion_input\n    from public.misaki_relationship_events\n    where user_id = p_user_id and request_id = p_request_id and event_type = 'chat_turn_completed';\n    if not found then raise exception 'canonical event required'; end if;\n  end if;\n  return v_result;\nend;\n$$;\n\ncreate or replace function public.apply_misaki_queued_emotion(\n  p_user_id uuid, p_request_id uuid, p_expected_state_updated_at timestamptz,\n  p_primary text, p_intensity integer, p_action text, p_direction text,\n  p_emotion_reason text, p_action_reason text, p_evidence jsonb, p_signal_summary jsonb\n) returns jsonb language plpgsql security invoker set search_path = '' as $$\ndeclare\n  v_request uuid;\n  v_revision timestamptz;\n  v_result jsonb;\nbegin\n  perform misaki_operations.lock_permanent_chat_account(p_user_id);\n  if exists (\n    select 1 from public.misaki_emotion_turns\n    where user_id = p_user_id and request_id = p_request_id and input is null\n  ) then return jsonb_build_object('ok', true, 'replayed', true); end if;\n\n  select request_id into v_request from public.misaki_emotion_turns\n  where user_id = p_user_id and input is not null order by event_id limit 1;\n  if not found or v_request is distinct from p_request_id then\n    return jsonb_build_object('ok', false, 'conflict', true);\n  end if;\n\n  select state_updated_at into v_revision from public.misaki_relationship_state\n  where user_id = p_user_id for update;\n  if not found or v_revision is distinct from p_expected_state_updated_at then\n    return jsonb_build_object('ok', false, 'conflict', true);\n  end if;\n\n  v_result := public.apply_relationship_emotion_action_v2(\n    p_primary, p_intensity, p_action, p_direction, p_emotion_reason, p_action_reason,\n    p_evidence, p_signal_summary, p_expected_state_updated_at, p_user_id\n  );\n  if v_result->>'ok' = 'true' then\n    update public.misaki_emotion_turns set input = null\n    where user_id = p_user_id and request_id = p_request_id;\n  end if;\n  return v_result;\nend;\n$$;\n\ncommit;\n",
+            "sha256": "64a7a30bfa92b98a2695c22cd09c83886289ce035fca6392b683cfe167aab748"
+          }
+        },
+        {
+          "path": "tests/forget-database.test.cjs",
+          "status": "modified",
+          "additions": 49,
+          "deletions": 0,
+          "patch": "diff --git a/tests/forget-database.test.cjs b/tests/forget-database.test.cjs\nindex cd126a8c..0a026902 100644\n--- a/tests/forget-database.test.cjs\n+++ b/tests/forget-database.test.cjs\n@@ -41,6 +41,7 @@ before(async()=>{\n  await db.exec(read('supabase/migrations/20261112082000_relationship_emotion_resume.sql'));\n  await db.exec(read('supabase/migrations/20261112083000_anonymous_confirmation_expiry.sql'));\n  await db.exec(read('supabase/migrations/20261112084000_relationship_emotion_recovery.sql'));\n+ await db.exec(read('supabase/migrations/20261204013000_lock_permanent_chat_account.sql'));\n  await db.exec('grant usage on schema public,auth,misaki_operations to service_role,authenticated;grant select,insert,update on all tables in schema public to service_role;grant select on auth.users to service_role;grant usage,select on all sequences in schema public to service_role;');\n });\n after(async()=>{if(db)await db.close();});\n@@ -248,3 +249,51 @@ test('email confirmation preserves the legacy checkpoint without expiry metadata\n   assert.deepEqual((await relationship()).rows, previousRelationship);\n   assert.deepEqual((await events()).rows, previousEvents);\n }));\n+\n+\n+test('registered chat saves and applies emotion without direct Auth table access', () => isolated(async () => {\n+  const userId = await seed();\n+  const anonymousId = await seed(true);\n+  const requestId = randomUUID();\n+  await db.query(\n+    'insert into daily_message_requests(request_id,user_id,allowed,processed) values($1,$2,true,true)',\n+    [requestId, userId]\n+  );\n+  await db.exec('revoke select on auth.users from service_role; set local role service_role');\n+  const permissions = (await db.query(`\n+    select has_table_privilege(current_user, 'auth.users', 'select') as auth_read,\n+           has_any_column_privilege(current_user, 'auth.users', 'update') as auth_update,\n+           has_function_privilege('anon', 'misaki_operations.lock_permanent_chat_account(uuid)', 'execute') as anon_execute,\n+           has_function_privilege('authenticated', 'misaki_operations.lock_permanent_chat_account(uuid)', 'execute') as authenticated_execute\n+  `)).rows[0];\n+  assert.deepEqual(permissions, { auth_read: false, auth_update: false, anon_execute: false, authenticated_execute: false });\n+\n+  const result = JSON.stringify({\n+    reply: 'saved reply', memory: [], misakiTodayMemory: { date: '', items: [] },\n+    rootUpdatedAt: null, forgetControlPayload: payload,\n+  });\n+  const save = id => db.query(\n+    'select complete_misaki_chat_turn_with_emotion($1,$2,$3,clock_timestamp(),$4::jsonb,$5::jsonb) as result',\n+    [id, requestId, 'hello', result, '{}']\n+  );\n+  assert.equal((await save(userId)).rows[0].result.reply, 'saved reply');\n+  assert.equal((await save(userId)).rows[0].result.reply, 'saved reply');\n+  const history = (await state(userId)).history;\n+  assert.equal(history.length, 2);\n+  assert.equal(history[1].text, 'saved reply');\n+\n+  const revision = (await db.query(\n+    'select state_updated_at::text as rev from misaki_relationship_state where user_id=$1', [userId]\n+  )).rows[0].rev;\n+  const emotion = await db.query(\n+    \"select apply_misaki_queued_emotion($1,$2,$3,'happy',30,'NORMAL','','','','[]','[]') as result\",\n+    [userId, requestId, revision]\n+  );\n+  assert.equal(emotion.rows[0].result.ok, true);\n+\n+  for (const invalidId of [anonymousId, randomUUID()]) {\n+    await db.exec('savepoint rejected_account');\n+    await assert.rejects(save(invalidId), /permanent account required/);\n+    await db.exec('rollback to rejected_account');\n+  }\n+}));\n",
+          "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+          "url": "https://github.com/miyazaki1016/misaki/blob/5672d5ddb92bbe5fac693b9924288e7799631773/tests/forget-database.test.cjs",
+          "source": {
+            "path": "tests/forget-database.test.cjs",
+            "coverage": "全文",
+            "text": "const {test,before,after}=require('node:test');\nconst assert=require('node:assert/strict');\nconst fs=require('node:fs');\nconst path=require('node:path');\nconst {randomUUID}=require('node:crypto');\nconst {PGlite}=require('@electric-sql/pglite');\nconst root=path.join(__dirname,'..');let db;\nconst read=p=>fs.readFileSync(path.join(root,p),'utf8');\nbefore(async()=>{\n db=new PGlite();\n await db.exec(`\n create role anon;create role authenticated;create role service_role bypassrls;\n create schema auth;create schema misaki_operations;\n create table auth.users(id uuid primary key,is_anonymous boolean default false);\n create function auth.uid() returns uuid language sql as $$select (nullif(current_setting('request.jwt.claims',true),'')::jsonb->>'sub')::uuid$$;\n `);\n await db.exec(`\n create function misaki_operations.guard_root_write() returns trigger language plpgsql as $$begin\n if current_setting('misaki.freeze',true)='on' then raise exception 'writes frozen';end if;return null;end$$;\n create table public.misaki_user_conversation_state(user_id uuid primary key,history jsonb default '[]',memory jsonb default '[]',today_memory jsonb default '{\"date\":\"\",\"items\":[]}',message_count int default 0,user_message_count int default 0,updated_at timestamptz default clock_timestamp());\n create table public.misaki_relationship_state(user_id uuid primary key,intimacy_points int default 0,intimacy_level text,intimacy_migrated_at timestamptz,state_updated_at timestamptz,last_user_message_at timestamptz,last_misaki_message_at timestamptz,last_interaction_at timestamptz,silence_started_at timestamptz,emotion_state jsonb,action_state text);\n create table public.background_push_state(user_id uuid primary key,recent_history jsonb,long_term_memory jsonb,today_memory jsonb,updated_at timestamptz);\n create table public.misaki_relationship_events(id bigserial primary key,user_id uuid,event_type text,request_id uuid,before_state jsonb,after_state jsonb,reason text,metadata jsonb,created_at timestamptz default clock_timestamp());\n create unique index completed_request on public.misaki_relationship_events(user_id,request_id) where event_type='chat_turn_completed';\n create unique index email_checkpoint on public.misaki_relationship_events(user_id) where event_type='email_save_checkpoint';\n create table public.daily_message_requests(request_id uuid primary key,user_id uuid,allowed boolean,processed boolean,refunded_at timestamptz,completed_at timestamptz,temporary_result text,message_hash text,parent_hash text,usage_date date,is_premium boolean,message_count int,remaining int);\n create table public.daily_message_usage(user_id uuid,usage_date date,message_count int,updated_at timestamptz,primary key(user_id,usage_date));\n create table public.misaki_temporary_roots(user_id uuid primary key,token text,revision uuid,expires_at timestamptz);\n create function public.edit_misaki_conversation_state(uuid,text,text default null) returns jsonb language sql as $$select '{}'::jsonb$$;\n create function public.save_misaki_temporary_state(uuid,jsonb,jsonb,jsonb,integer,jsonb default null,uuid default null) returns jsonb language sql as $$select '{}'::jsonb$$;\n `);\n const base=read('supabase/migrations/20260918073918_canonical_misaki_root_state.sql');\n // Execute the actual existing temporary receipt writer and completed-turn refund guard.\n await db.exec(base.slice(base.indexOf('create function public.complete_misaki_temporary_turn'),base.indexOf('-- Refreshable pre-confirmation')));\n await db.exec(read('supabase/migrations/20260918081000_refund_failed_chat_usage.sql'));\n await db.exec(base.slice(base.indexOf('create function public.guard_misaki_completed_turn_refund'),base.indexOf('-- All temporary writers')));\n const migration=fs.readdirSync(path.join(root,'supabase/migrations')).find(x=>x.endsWith('_forget_control_v1.sql'));\n await db.exec(read('supabase/migrations/'+migration));\n await db.exec(\"create function auth.role() returns text language sql as $$select 'service_role'::text$$\");\n await db.exec(read('supabase/migrations/20260926003000_relationship_emotion_action_v2_rpc.sql'));\n await db.exec(read('supabase/migrations/20261112082000_relationship_emotion_resume.sql'));\n await db.exec(read('supabase/migrations/20261112083000_anonymous_confirmation_expiry.sql'));\n await db.exec(read('supabase/migrations/20261112084000_relationship_emotion_recovery.sql'));\n await db.exec(read('supabase/migrations/20261204013000_lock_permanent_chat_account.sql'));\n await db.exec('grant usage on schema public,auth,misaki_operations to service_role,authenticated;grant select,insert,update on all tables in schema public to service_role;grant select on auth.users to service_role;grant usage,select on all sequences in schema public to service_role;');\n});\nafter(async()=>{if(db)await db.close();});\nasync function isolated(fn){await db.exec('begin');try{await fn();}finally{await db.exec('rollback');}}\nconst payload='encrypted-owner-bound-fixture'.repeat(3);\nasync function seed(anonymous=false){const id=randomUUID();await db.query('insert into auth.users values($1,$2)',[id,anonymous]);await db.query('insert into background_push_state(user_id)values($1)',[id]);return id;}\nasync function state(id){return (await db.query('select * from misaki_user_conversation_state where user_id=$1',[id])).rows[0];}\nasync function controls(id){return (await db.query('select * from misaki_forget_controls where user_id=$1',[id])).rows;}\nasync function complete(id,r,message='hello',extra={}){\n await db.query(\"insert into daily_message_requests(request_id,user_id,allowed,processed,is_premium,usage_date)values($1,$2,true,true,false,current_date)on conflict do nothing\",[r,id]);\n const s=await state(id);\n const result={reply:'safe reply',memory:['safe memory'],misakiTodayMemory:{date:'today',items:[]},relationshipPointDelta:0,rootUpdatedAt:s?.updated_at??null,forgetControlPayload:payload,...extra};\n return (await db.query('select complete_misaki_chat_turn($1,$2,$3,clock_timestamp(),$4::jsonb)result',[id,r,message,JSON.stringify(result)])).rows[0].result;\n}\ntest('migration: RLS/service-only surface, retired overloads and maintenance freeze',()=>isolated(async()=>{\n const privileges=(await db.query(`select has_table_privilege('authenticated','misaki_forget_controls','select') as readable,\n has_function_privilege('authenticated','edit_misaki_conversation_state(uuid,text,text,timestamptz,text)','execute') as editable,\n has_function_privilege('service_role','complete_misaki_chat_turn(uuid,uuid,text,timestamptz,jsonb)','execute') as service,\n to_regprocedure('save_misaki_temporary_state(uuid,jsonb,jsonb,jsonb,integer,jsonb,uuid)') as retired`)).rows[0];\n assert.equal(privileges.readable,false);assert.equal(privileges.editable,false);assert.equal(privileges.service,true);assert.equal(privileges.retired,null);\n const id=await seed();await db.exec(\"savepoint frozen;select set_config('misaki.freeze','on',true)\");await assert.rejects(db.query('select persist_misaki_forget_controls($1,$2)',[id,payload]),/frozen/);await db.exec('rollback to frozen');assert.deepEqual(await controls(id),[]);\n}));\ntest('UI edit transaction commits memory removal/control together and preserves history/Relationship State',()=>isolated(async()=>{\n const id=await seed();await complete(id,randomUUID(),'弟は隆紀');const before=await state(id),relationship=await db.query('select * from misaki_relationship_state where user_id=$1',[id]);\n await db.query('select edit_misaki_conversation_state($1,$2,$3,$4,$5)',[id,'deleteMemory','safe memory',before.updated_at,payload]);\n const s=await state(id);assert.deepEqual(s.memory,[]);assert.deepEqual(s.history,before.history);assert.equal((await controls(id)).length,1);\n assert.deepEqual((await db.query('select * from misaki_relationship_state where user_id=$1',[id])).rows,relationship.rows);\n const snapshot=(await db.query('select long_term_memory from background_push_state where user_id=$1',[id])).rows[0];assert.deepEqual(snapshot.long_term_memory,[]);\n}));\ntest('UI invalid control or stale revision rolls back removal and control; double deletion stays one canonical row',()=>isolated(async()=>{\n const id=await seed();await complete(id,randomUUID());const before=await state(id);const original=(await controls(id))[0].payload;\n for(const args of [[before.updated_at,null],['2000-01-01T00:00:00Z',payload]]){\n  await db.exec('savepoint edit');await assert.rejects(db.query('select edit_misaki_conversation_state($1,$2,$3,$4,$5)',[id,'deleteMemory','safe memory',...args]));await db.exec('rollback to edit');assert.deepEqual((await state(id)).memory,before.memory);assert.equal((await controls(id))[0].payload,original);\n }\n for(let i=0;i<2;i++) await db.query('select edit_misaki_conversation_state($1,$2,$3,$4,$5)',[id,'deleteMemory','safe memory',(await state(id)).updated_at,payload]);\n assert.equal((await controls(id)).length,1);assert.deepEqual((await state(id)).memory,[]);\n}));\ntest('Soft Forget commit is atomic with chat receipt, quota proof and Body Clock snapshot; retry is idempotent',()=>isolated(async()=>{\n const id=await seed(),r=randomUUID(),a=await complete(id,r,'忘れて');const b=await complete(id,r,'忘れて');assert.deepEqual(a,b);assert.equal(a.forgetControlPayload,undefined);\n assert.equal((await controls(id)).length,1);assert.equal((await state(id)).history.length,2);\n assert.equal((await db.query(\"select count(*)::int n from misaki_relationship_events where user_id=$1 and event_type='chat_turn_completed'\",[id])).rows[0].n,1);\n}));\n// The real chat route produces the payload; the real migration RPC commits it.\n// Read DB columns directly, without passing through forgetContext/response masking.\nfor (const {invalidPayload,keepUnrelated} of [{invalidPayload:false,keepUnrelated:false},{invalidPayload:false,keepUnrelated:true},{invalidPayload:true,keepUnrelated:true}]) test(`Soft Forget real route -> RPC: ${invalidPayload?'failed write preserves both originals':keepUnrelated?'target removed, unrelated fact survives':'singleton canonical memory becomes empty; history survives'}`,()=>isolated(async()=>{\n const {harness}=require('./helpers/canonical-harness.cjs'),{judge}=require('./forget-fixture.cjs');\n const id=await seed(),h=harness();h.user.id=id;h.setSemanticJudge(judge);\n const remaining=keepUnrelated?['猫が好き']:[],original=['弟の名前は隆紀',...remaining];\n await complete(id,randomUUID(),'弟の名前は隆紀',{memory:original});\n Object.assign(h.rootState,await state(id));\n // Supabase returns timestamptz as a string; JS Date would truncate PG microseconds.\n h.rootState.updated_at=(await db.query('select updated_at::text value from misaki_user_conversation_state where user_id=$1',[id])).rows[0].value;\n const before=await state(id),oldPayload=(await controls(id))[0].payload;\n // The pre-existing SQL fixture ciphertext is replaced by a genuinely sealed empty vector.\n const shared=h.load('supabase/functions/_shared/forget-control.ts');\n const empty=await shared.sealForgetControls([],'server-only-test-key',id);\n await db.query('update misaki_forget_controls set payload=$2 where user_id=$1',[id,empty]);h.forgetPayloads.set(id,empty);\n h.setOpenaiPayload({reply:'うん、わかったよ。',memory:original,misakiTodayMemory:{items:[]}});\n const mockRpc=h.client.rpc.bind(h.client);let rpcError;\n h.client.rpc=async(name,args)=>{\n  if(name!=='complete_misaki_chat_turn_with_emotion') {\n   if(name==='consume_daily_message')await db.query(\"insert into daily_message_requests(request_id,user_id,allowed,processed,is_premium,usage_date)values($1,$2,true,true,false,current_date)\",[args.p_request_id,id]);\n   return mockRpc(name,args);\n  }\n  assert.deepEqual(Array.from(args.p_result.memory),remaining);\n  await db.exec('savepoint route_commit');\n  try {\n   const result={...args.p_result,...(invalidPayload?{forgetControlPayload:null}:{})};\n   const data=(await db.query('select complete_misaki_chat_turn_with_emotion($1,$2,$3,$4,$5::jsonb,$6::jsonb)result',[id,args.p_request_id,args.p_message,args.p_user_message_at,JSON.stringify(result),JSON.stringify(args.p_emotion_input)])).rows[0].result;\n   return {data,error:null};\n  } catch(error) {rpcError=error.message;await db.exec('rollback to route_commit');return {data:null,error:{message:error.message}};}\n };\n const requestId=randomUUID(),response=await h.load('app/api/chat/route.ts').POST(h.request({message:'隆紀のことは忘れて',requestId}));\n assert.equal(response.status,invalidPayload?500:200,rpcError??JSON.stringify(await response.json()));\n const stored=await state(id),encrypted=(await controls(id))[0].payload;\n if(invalidPayload){assert.match(rpcError,/forget payload/);assert.deepEqual(stored,before);assert.equal(encrypted,empty);}\n else {\n  assert.deepEqual(stored.memory,remaining);assert.ok(!JSON.stringify(stored.memory).includes('隆紀'));\n  assert.deepEqual(stored.history.slice(0,before.history.length),before.history);\n  assert.ok(stored.history.some(row=>row.text==='弟の名前は隆紀'));\n  const vector=await shared.openForgetControls(encrypted,'server-only-test-key',id);\n  assert.equal(vector.length,1);assert.equal(vector[0].mode,'soft_forget');assert.equal(vector[0].status,'active');assert.equal(vector[0].sourceRequestId,requestId);\n  const snapshot=(await db.query('select long_term_memory from background_push_state where user_id=$1',[id])).rows[0];assert.deepEqual(snapshot.long_term_memory,remaining);\n  const receipt=(await db.query(\"select metadata from misaki_relationship_events where user_id=$1 and request_id=$2 and event_type='chat_turn_completed'\",[id,requestId])).rows[0];\n  assert.ok(receipt);assert.notEqual(encrypted,oldPayload);\n }\n}));\ntest('failed control commit leaves no successful chat; Free refund works once; successful request cannot refund',()=>isolated(async()=>{\n const id=await seed(),r=randomUUID();await db.query('insert into daily_message_usage values($1,current_date,1,clock_timestamp())',[id]);\n await db.query(\"insert into daily_message_requests(request_id,user_id,allowed,processed,is_premium,usage_date)values($1,$2,true,true,false,current_date)\",[r,id]);\n await db.exec('savepoint failed');await assert.rejects(complete(id,r,'忘れて',{forgetControlPayload:null}),/forget payload/);await db.exec('rollback to failed');assert.deepEqual(await controls(id),[]);assert.equal(await state(id),undefined);\n await db.query(\"select set_config('request.jwt.claims',$1,true)\",[JSON.stringify({sub:id})]);let refund=(await db.query('select * from refund_daily_message($1)',[r])).rows[0];assert.equal(refund.refunded,true);refund=(await db.query('select * from refund_daily_message($1)',[r])).rows[0];assert.equal(refund.refunded,false);\n const good=randomUUID();await complete(id,good);await db.exec('savepoint refund');await assert.rejects(db.query('select * from refund_daily_message($1)',[good]),/completed chat turn cannot be refunded/);await db.exec('rollback to refund');\n}));\ntest('anonymous root checkpoint refresh and receipt retry preserve latest controls once; permanent reimport rejected',()=>isolated(async()=>{\n const id=await seed(true),r=randomUUID();await db.query(\"insert into daily_message_requests(request_id,user_id,allowed,processed,is_premium,usage_date)values($1,$2,true,true,false,current_date)\",[r,id]);\n const initial={history:[{role:'user',text:'弟は隆紀'}],memory:['弟は隆紀'],todayMemory:{date:'today',items:[]},relationshipPoints:0,forgetControlPayload:payload};\n const args=[id,r,'message-hash','parent-hash','encrypted-root-token',null,JSON.stringify(initial)];await db.query('select complete_misaki_temporary_turn($1,$2,$3,$4,$5,$6,$7::jsonb)',args);\n let rev=(await db.query('select revision from misaki_temporary_roots where user_id=$1',[id])).rows[0].revision;\n await db.query('select save_misaki_temporary_state($1,$2::jsonb,$3::jsonb,$4::jsonb,$5,$6::jsonb,$7,$8)',[id,JSON.stringify(initial.history),JSON.stringify(initial.memory),JSON.stringify(initial.todayMemory),0,null,rev,payload]);\n const latest={...initial,memory:[],history:[...initial.history,{role:'user',text:'忘れて'}],forgetControlPayload:payload+'updated'};\n await db.query('select write_misaki_temporary_root($1,$2,$3::jsonb,$4)',[id,'new-encrypted-root',JSON.stringify(latest),rev]);\n assert.deepEqual((await state(id)).memory,[]);assert.equal((await state(id)).history.length,2);assert.equal((await controls(id))[0].payload,payload+'updated');\n // Old receipt retries do not reapply old checkpoint/control.\n await db.query('select complete_misaki_temporary_turn($1,$2,$3,$4,$5,$6,$7::jsonb)',args);assert.equal((await controls(id))[0].payload,payload+'updated');\n await db.query('update auth.users set is_anonymous=false where id=$1',[id]);rev=(await db.query('select revision from misaki_temporary_roots where user_id=$1',[id])).rows[0].revision;\n await db.exec('savepoint imported');await assert.rejects(db.query('select save_misaki_temporary_state($1,$2::jsonb,$3::jsonb,$4::jsonb,$5,$6::jsonb,$7,$8)',[id,'[]','[]','{}',0,null,rev,payload]),/anonymous account required/);await db.exec('rollback to imported');assert.equal((await controls(id)).length,1);\n}));\n\ntest('canonical save invalidates the pre-generation CAS, but queued emotion safely resumes in order', () => isolated(async () => {\n  const id = await seed();\n  const stale = '2026-01-01T00:00:00Z';\n  await db.query('insert into misaki_relationship_state(user_id,state_updated_at) values($1,$2)', [id, stale]);\n  const first = randomUUID();\n  const second = randomUUID();\n  const enqueue = async request => {\n    const before = await state(id);\n    await db.query('insert into daily_message_requests(request_id,user_id,allowed,processed) values($1,$2,true,true) on conflict do nothing', [request,id]);\n    const result = { reply: 'fixture reply', memory: [], misakiTodayMemory: { date: '', items: [] },\n      rootUpdatedAt: before?.updated_at ?? null, forgetControlPayload: payload };\n    await db.query('select complete_misaki_chat_turn_with_emotion($1,$2,$3,clock_timestamp(),$4::jsonb,$5::jsonb)',\n      [id,request,'fixture',JSON.stringify(result),'{\"elapsedHours\":9}']);\n  };\n  await enqueue(first);\n  const legacy = await db.query(\"select apply_relationship_emotion_action_v2('happy',30,'NORMAL','','','','[]','[]',$1,$2) as result\", [stale,id]);\n  assert.deepEqual(legacy.rows[0].result, { ok: false, conflict: true });\n  await enqueue(second);\n  await enqueue(first);\n  const revision = async () => (await db.query(\n    'select state_updated_at::text as rev from misaki_relationship_state where user_id=$1', [id])).rows[0].rev;\n  const apply = async (request, rev, primary = 'happy') => (await db.query(\n    \"select apply_misaki_queued_emotion($1,$2,$3,$4,30,'NORMAL','','','','[]','[]') as result\", [id,request,rev,primary])).rows[0].result;\n  const eventCount = async event => (await db.query(\n    'select count(*)::int as n from misaki_relationship_events where user_id=$1 and event_type=$2',[id,event])).rows[0].n;\n\n  const claim = async () => (await db.query('select * from claim_misaki_emotion_recovery()')).rows;\n  assert.equal((await db.query(`select has_function_privilege('authenticated',\n    'claim_misaki_emotion_recovery()', 'execute') as allowed`)).rows[0].allowed, false);\n  await db.exec('set local role service_role');\n  assert.deepEqual(await claim(), [{ user_id: id }]);\n  assert.deepEqual(await claim(), []); // A second scheduler must not claim this user's next turn.\n  await db.query(\"update misaki_emotion_turns set recovery_after = '-infinity' where request_id=$1\", [first]);\n  assert.deepEqual(await claim(), [{ user_id: id }]); // The scheduler can retry without another chat.\n  await db.exec('reset role');\n\n  assert.equal(await eventCount('chat_turn_completed'), 2);\n  assert.equal(await eventCount('emotion_action_v2_after_chat'), 0);\n  assert.equal((await apply(second, await revision())).conflict, true);\n  const beforeBodyClock = await revision();\n  // Simulate the shared relationship-state revision changing between read and apply.\n  await db.query('update misaki_relationship_state set state_updated_at=clock_timestamp() where user_id=$1',[id]);\n  assert.equal((await apply(first, beforeBodyClock)).conflict, true);\n  await db.exec('savepoint apply_error');\n  await assert.rejects(apply(first, await revision(), 'invalid'), /invalid emotion/);\n  await db.exec('rollback to apply_error');\n  assert.equal(await eventCount('emotion_action_v2_after_chat'), 0);\n  assert.equal((await apply(first, await revision())).ok, true);\n  assert.equal((await apply(first, beforeBodyClock)).replayed, true);\n  assert.equal((await apply(second, await revision())).ok, true);\n  assert.equal(await eventCount('chat_turn_completed'), 2);\n  assert.equal(await eventCount('emotion_action_v2_after_chat'), 2);\n}));\n\ntest('delayed email confirmation rechecks anonymous expiry before permanent reads', () => isolated(async () => {\n  const id = await seed(true);\n  const now = Date.now();\n  const old = now - 25 * 3600000;\n  const fresh = now - 3600000;\n  const history = [old, fresh].map(at => ({ role: 'user', text: String(at), sentAt: new Date(at).toISOString() }));\n  const memory = ['old memory', 'fresh memory'];\n  const expiry = { memory: [[memory[0], old], [memory[1], fresh]], today: [['old summary', old]], relationship: old };\n  await db.query('select save_misaki_temporary_state($1,$2::jsonb,$3::jsonb,$4::jsonb,40,$5::jsonb,null,$6)',\n    [id, JSON.stringify(history), JSON.stringify(memory), '{\"date\":\"test\",\"items\":[\"old summary\"]}',\n      JSON.stringify({ emotionPrimary: 'happy', anonymousExpiry: expiry }), payload]);\n  assert.deepEqual((await state(id)).memory, memory);\n  await db.query('update auth.users set is_anonymous=false where id=$1',[id]);\n  const permanent = await state(id);\n  assert.deepEqual(permanent.memory, [memory[1]]);\n  assert.deepEqual(permanent.history, [history[1]]);\n  assert.deepEqual(permanent.today_memory.items, []);\n  assert.equal((await db.query('select intimacy_points from misaki_relationship_state where user_id=$1',[id])).rows[0].intimacy_points,0);\n  const checkpoint = (await db.query(\"select metadata from misaki_relationship_events where user_id=$1 and event_type='email_save_checkpoint'\",[id])).rows[0].metadata;\n  assert.equal(checkpoint.anonymousExpiry, undefined);\n  const registered = await seed(false);\n  await complete(registered, randomUUID());\n  await db.query('update auth.users set is_anonymous=false where id=$1',[registered]);\n  assert.deepEqual((await state(registered)).memory, ['safe memory']);\n}));\n\ntest('email confirmation preserves the legacy checkpoint without expiry metadata', () => isolated(async () => {\n  const id = await seed(true);\n  const history = [{ role: 'user', text: 'legacy chat', sentAt: new Date(Date.now() - 25 * 3600000).toISOString() }];\n  const memory = ['legacy memory'];\n  const today = { date: 'test', items: ['legacy summary'] };\n  await db.query('select save_misaki_temporary_state_unstamped($1,$2::jsonb,$3::jsonb,$4::jsonb,40,$5::jsonb,null,$6)',\n    [id, JSON.stringify(history), JSON.stringify(memory), JSON.stringify(today),\n      JSON.stringify({ emotionPrimary: 'happy' }), payload]);\n  const before = await state(id);\n  const relationship = () => db.query('select * from misaki_relationship_state where user_id=$1', [id]);\n  const events = () => db.query('select * from misaki_relationship_events where user_id=$1 order by id', [id]);\n  const previousRelationship = (await relationship()).rows;\n  const previousEvents = (await events()).rows;\n  await db.query('update auth.users set is_anonymous=false where id=$1', [id]);\n  assert.deepEqual(await state(id), before);\n  assert.deepEqual((await relationship()).rows, previousRelationship);\n  assert.deepEqual((await events()).rows, previousEvents);\n}));\n\n\ntest('registered chat saves and applies emotion without direct Auth table access', () => isolated(async () => {\n  const userId = await seed();\n  const anonymousId = await seed(true);\n  const requestId = randomUUID();\n  await db.query(\n    'insert into daily_message_requests(request_id,user_id,allowed,processed) values($1,$2,true,true)',\n    [requestId, userId]\n  );\n  await db.exec('revoke select on auth.users from service_role; set local role service_role');\n  const permissions = (await db.query(`\n    select has_table_privilege(current_user, 'auth.users', 'select') as auth_read,\n           has_any_column_privilege(current_user, 'auth.users', 'update') as auth_update,\n           has_function_privilege('anon', 'misaki_operations.lock_permanent_chat_account(uuid)', 'execute') as anon_execute,\n           has_function_privilege('authenticated', 'misaki_operations.lock_permanent_chat_account(uuid)', 'execute') as authenticated_execute\n  `)).rows[0];\n  assert.deepEqual(permissions, { auth_read: false, auth_update: false, anon_execute: false, authenticated_execute: false });\n\n  const result = JSON.stringify({\n    reply: 'saved reply', memory: [], misakiTodayMemory: { date: '', items: [] },\n    rootUpdatedAt: null, forgetControlPayload: payload,\n  });\n  const save = id => db.query(\n    'select complete_misaki_chat_turn_with_emotion($1,$2,$3,clock_timestamp(),$4::jsonb,$5::jsonb) as result',\n    [id, requestId, 'hello', result, '{}']\n  );\n  assert.equal((await save(userId)).rows[0].result.reply, 'saved reply');\n  assert.equal((await save(userId)).rows[0].result.reply, 'saved reply');\n  const history = (await state(userId)).history;\n  assert.equal(history.length, 2);\n  assert.equal(history[1].text, 'saved reply');\n\n  const revision = (await db.query(\n    'select state_updated_at::text as rev from misaki_relationship_state where user_id=$1', [userId]\n  )).rows[0].rev;\n  const emotion = await db.query(\n    \"select apply_misaki_queued_emotion($1,$2,$3,'happy',30,'NORMAL','','','','[]','[]') as result\",\n    [userId, requestId, revision]\n  );\n  assert.equal(emotion.rows[0].result.ok, true);\n\n  for (const invalidId of [anonymousId, randomUUID()]) {\n    await db.exec('savepoint rejected_account');\n    await assert.rejects(save(invalidId), /permanent account required/);\n    await db.exec('rollback to rejected_account');\n  }\n}));\n",
+            "sha256": "4efad654757b301845fd7391b93ac9100261e8366dd88692aa956950252aa810"
+          }
+        }
+      ],
+      "file_count": 3,
+      "reported_file_count": 3,
+      "commits": [
+        {
+          "sha": "af517887f3b38c928338d6523c3e2124c23314fe",
+          "message": "#246 会話保存のアカウント確認を限定関数へ移す\n",
+          "url": "https://github.com/miyazaki1016/misaki/commit/af517887f3b38c928338d6523c3e2124c23314fe"
+        },
+        {
+          "sha": "35df1832edf7862245ea619a54fcc4be8036bfce",
+          "message": "#246 本番相当のDB実行ロールで返信保存を検証\n",
+          "url": "https://github.com/miyazaki1016/misaki/commit/35df1832edf7862245ea619a54fcc4be8036bfce"
+        },
+        {
+          "sha": "5672d5ddb92bbe5fac693b9924288e7799631773",
+          "message": "#246 会話保存修正と隔離検証を台帳に記録\n",
+          "url": "https://github.com/miyazaki1016/misaki/commit/5672d5ddb92bbe5fac693b9924288e7799631773"
+        }
+      ],
+      "comments": [],
+      "reviews": [],
+      "runs": [
+        {
+          "name": "PR promotion classification (review only)",
+          "head_sha": "5672d5ddb92bbe5fac693b9924288e7799631773",
+          "conclusion": "success",
+          "status": "completed",
+          "url": "https://github.com/miyazaki1016/misaki/actions/runs/47243884483",
+          "id": 47243884483,
+          "updated_at": "2026-12-04T01:29:36Z",
+          "event": "pull_request"
+        },
+        {
+          "name": "Existing work preflight (read-only)",
+          "head_sha": "5672d5ddb92bbe5fac693b9924288e7799631773",
+          "conclusion": "success",
+          "status": "completed",
+          "url": "https://github.com/miyazaki1016/misaki/actions/runs/47243882628",
+          "id": 47243882628,
+          "updated_at": "2026-12-04T01:29:39Z",
+          "event": "pull_request"
+        },
+        {
+          "name": "Existing work preflight (read-only)",
+          "head_sha": "5672d5ddb92bbe5fac693b9924288e7799631773",
+          "conclusion": "success",
+          "status": "completed",
+          "url": "https://github.com/miyazaki1016/misaki/actions/runs/47243331928",
+          "id": 47243331928,
+          "updated_at": "2026-12-04T01:27:55Z",
+          "event": "pull_request"
+        },
+        {
+          "name": "Existing work preflight (read-only)",
+          "head_sha": "5672d5ddb92bbe5fac693b9924288e7799631773",
+          "conclusion": "failure",
+          "status": "completed",
+          "url": "https://github.com/miyazaki1016/misaki/actions/runs/47243116902",
+          "id": 47243116902,
+          "updated_at": "2026-12-04T01:24:05Z",
+          "event": "pull_request"
+        },
+        {
+          "name": "Development inventory (read-only)",
+          "head_sha": "5672d5ddb92bbe5fac693b9924288e7799631773",
+          "conclusion": "success",
+          "status": "completed",
+          "url": "https://github.com/miyazaki1016/misaki/actions/runs/47243116971",
+          "id": 47243116971,
+          "updated_at": "2026-12-04T01:24:04Z",
+          "event": "pull_request"
+        },
+        {
+          "name": "Canonical relationship integration tests",
+          "head_sha": "5672d5ddb92bbe5fac693b9924288e7799631773",
+          "conclusion": "success",
+          "status": "completed",
+          "url": "https://github.com/miyazaki1016/misaki/actions/runs/47243116994",
+          "id": 47243116994,
+          "updated_at": "2026-12-04T01:26:29Z",
+          "event": "pull_request"
+        },
+        {
+          "name": "PR promotion classification (review only)",
+          "head_sha": "5672d5ddb92bbe5fac693b9924288e7799631773",
+          "conclusion": "success",
+          "status": "completed",
+          "url": "https://github.com/miyazaki1016/misaki/actions/runs/47243117004",
+          "id": 47243117004,
+          "updated_at": "2026-12-04T01:27:34Z",
+          "event": "pull_request"
+        },
+        {
+          "name": "Ledger facts proposal PR (review required)",
+          "head_sha": "40861c40ccf170648b9b15e73086aae6bf3a9b48",
+          "conclusion": "success",
+          "status": "completed",
+          "url": "https://github.com/miyazaki1016/misaki/actions/runs/47243906455",
+          "id": 47243906455,
+          "updated_at": "2026-12-04T01:29:50Z",
+          "event": "push"
+        },
+        {
+          "name": "Development inventory (read-only)",
+          "head_sha": "40861c40ccf170648b9b15e73086aae6bf3a9b48",
+          "conclusion": null,
+          "status": "in_progress",
+          "url": "https://github.com/miyazaki1016/misaki/actions/runs/47243905807",
+          "id": 47243905807,
+          "updated_at": "2026-12-04T01:29:32Z",
+          "event": "push"
+        }
+      ],
+      "symbols": [
+        "anonymousId",
+        "apply",
+        "args",
+        "assert",
+        "auth",
+        "b",
+        "base",
+        "before",
+        "beforeBodyClock",
+        "checkpoint",
+        "claim",
+        "complete",
+        "controls",
+        "data",
+        "db",
+        "emotion",
+        "empty",
+        "enqueue",
+        "eventCount",
+        "events",
+        "expired",
+        "expiry",
+        "first",
+        "fresh",
+        "fs",
+        "good",
+        "history",
+        "i",
+        "id",
+        "initial",
+        "invalidId",
+        "isolated",
+        "latest",
+        "legacy",
+        "memory",
+        "migration",
+        "misaki_operations",
+        "mockRpc",
+        "now",
+        "old",
+        "original",
+        "path",
+        "payload",
+        "permanent",
+        "permissions",
+        "previousEvents",
+        "previousRelationship",
+        "privileges",
+        "public",
+        "read",
+        "receipt",
+        "refund",
+        "registered",
+        "relationship",
+        "remaining",
+        "requestId",
+        "result",
+        "rev",
+        "revision",
+        "root"
+      ],
+      "related_sources": [
+        {
+          "path": "docs/DEVELOPMENT_OPERATIONS_INDEX.md",
+          "coverage": "全文",
+          "text": "# 美咲 自動棚卸し用の運用索引\n\n> **人が更新する案件の状態・担当・次の一手は [開発台帳](DEVELOPMENT_LEDGER.md) に集約。** この索引は既存の自動棚卸しが参照する案件ID・照合名・パスと、GitHubから取得した事実を保持する。\n\n| ID | 照合名 | 照合用の所在 |\n| --- | --- | --- |\n| M-01 | ラウンジ→オープニング→チャット | `docs/DEVELOPMENT_LEDGER.md` / `experiment/transparent-lounge-20261027` |\n| M-02 | 旧会話入力・性能計測 | `docs/audits/CHAT_METRICS_PATH_20261101.md` |\n| M-03 | 会話コンテキスト圧縮・旧migration | `docs/audits/LEGACY_CODE_DIFF_20261101.md` |\n| M-04 | 外部AIレビュー用Preview | `docs/audits/FEATURE_RECONCILIATION_20261101.md` |\n| M-05 | 旧監査証拠 | `docs/audits/LEGACY_AUDIT_FOLLOWUP_20261101.md` |\n| M-06 | 旧Safari・関係性診断ブランチ2件 | `docs/audits/BRANCH_TRIAGE_20261101.md` |\n\n自動取得は確認候補。案件の進捗・本番状態を自動確定しない。旧運用手順と状態は[整理前の運用索引](https://github.com/miyazaki1016/misaki/blob/fc1424ec1649fd73b1c6e89d2122cd7df5c13038/docs/DEVELOPMENT_OPERATIONS_INDEX.md)で確認できる。\n\n<!-- OPERATIONS_INVENTORY_START -->\n## GitHub Open PR一覧（2026-11-05取得スナップショット）\n\n> PRの状態のみ。開発完了・本番反映の認定ではありません。最新の状態は [GitHub Open PR](https://github.com/miyazaki1016/misaki/pulls) と Actions で再確認してください。自動棚卸しが次回更新する場合があります。\n\n| Open PR | タイトル | Head branch |\n|---|---|---|\n| #30 | 旧schema互換の先行maintenance/drain設備を独立追加 | `codex/legacy-maintenance-drain` |\n| #31 | 関係時間v2: 内容理解から感情・行動・自発性まで統合 | `sora/relationship-time-v2-design` |\n| #60 | Document Relationship Engine v1.2 Stage and growth principles | `docs/relationship-v1-2-stage-growth-principles` |\n| #66 | Forget Control v1: canonical忘却と確認付き再学習 | `work/forget-control-v1` |\n| #67 | Relationship Identity v1: canonical persistence, continuity and migration audit | `work/relationship-identity-v1` |\n| #78 | Test isolated conversation replay adapter | `work/context-no-duplicate-replies-ab` |\n| #79 | docs: multi-character data scope inventory | `docs/multi-character-data-scope-inventory` |\n| #80 | docs: audit multi-character RPC callers | `docs/multi-character-rpc-caller-audit` |\n| #81 | docs: reconcile production source-of-truth and management drift | `docs/production-source-of-truth-reconciliation` |\n| #83 | test: compare canonical relationship acting instructions | `test/relationship-acting-state-comparison` |\n| #84 | docs: 5軸成長速度とRelationship Engine思想の照合を総覧へ追記 | `docs/relationship-five-axis-design-review-20261015` |\n| #85 | experiment: 5軸の中間成長を表現するInterpreter比較案（本番未接続） | `experiment/interpreter-gradual-acting-20261015` |\n| #86 | experiment: offline multi-turn conversation lab foundation (no Gemini/DB) | `experiment/conversation-lab-offline-v1-20261015` |\n| #87 | design: shared Misaki conversation engine for production and tuning lab | `design/shared-conversation-engine-contract-20261015` |\n| #88 | refactor: pure conversation history adapter (first shared engine seam) | `experiment/shared-conversation-history-v1-20261015` |\n| #100 | 設計: 匿名の情報別24時間記憶とGemini軽量化の安全な実装順序 | `design/anonymous-per-item-24h-memory-20261030` |\n| #146 | docs: review GitHub facts in development ledger and operations index | `automation/ledger-facts-41483251398-1` |\n| #151 | WIP: チャット初期スクロールの追従制御（読み込み遅延調査・検証は未完了） | `fix/chat-scroll-and-load-diagnostics-20261104` |\n\n全ブランチのmain差分と滞留候補はGitHub Actionsのdevelopment-inventory成果物を参照。\n既存案件ID・判断欄は変更しません。\n\n<!-- OPERATIONS_INVENTORY_END -->\n",
+          "sha256": "8046960d108daf3c4a61d2db1cb20d80ba1e008e83909fdacddbb41a0314114d",
+          "url": "https://github.com/miyazaki1016/misaki/blob/5672d5ddb92bbe5fac693b9924288e7799631773/docs/DEVELOPMENT_OPERATIONS_INDEX.md"
+        },
+        {
+          "path": "docs/development-registry-audit-20261020/docs/DEVELOPMENT_REGISTRY.md",
+          "coverage": "削除済み／取得不能・差分参照",
+          "url": "https://github.com/miyazaki1016/misaki/blob/5672d5ddb92bbe5fac693b9924288e7799631773/docs/development-registry-audit-20261020/docs/DEVELOPMENT_REGISTRY.md"
+        }
+      ],
+      "curated": {},
+      "implementation": "変更差分を取得。実装の受入完了は未認定",
+      "verification": "Actionsの成否は実行単位の事実。製品の受入検証とは別",
+      "production": "未確認（main統合／Vercelプレビューから推定しない）",
+      "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
+      "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
+      "fingerprint": "296cacd5620548e9646639efb62cbfc8c0da257261772a1704b9449cf1f0fc1e",
+      "ci_digest": "5b145e6b1b4083fde84d8c1f9f38ac153822c887128db33a9eef63e575795164",
+      "collected_at": "2026-12-04T01:29:43.705331+00:00",
+      "decisions": []
+    },
     "pr-245": {
       "id": "pr-245",
       "number": 245,
@@ -92736,8 +93104,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "531cfb708951c2113af0c6df274c356e5cc78ec7deaa9c0036ee1755e3d97566",
-      "collected_at": "2026-12-03T19:57:40.364260+00:00"
+      "fingerprint": "71cc2a13f4ff00f2c55deec62b81b1caef20e90a8d730e87e0817e0405202723",
+      "collected_at": "2026-12-04T01:29:43.705331+00:00"
     },
     "branch-699adc5f9e8099e3": {
       "id": "branch-699adc5f9e8099e3",
@@ -92766,8 +93134,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "49ca5e548fc6b49e68edc1dfbb5a29295c6eff857c691c4c2104182c76c74b36",
-      "collected_at": "2026-12-03T19:57:40.364260+00:00"
+      "fingerprint": "90f82b9007679f2cffa18c6c2e1cd76c41960553e943afa74f1cda2d48e6a8b5",
+      "collected_at": "2026-12-04T01:29:43.705331+00:00"
     },
     "branch-dea6baa9f1465516": {
       "id": "branch-dea6baa9f1465516",
@@ -92796,8 +93164,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "5ffedfa3e776b93ffc15de8df59a57e6b104b6cdbaf8359981edfe159ec39d31",
-      "collected_at": "2026-12-03T19:57:40.364260+00:00"
+      "fingerprint": "8f3f84007b262b1cf76aa0df6754b994af7d55d9e2d402cd6fa653a04186abda",
+      "collected_at": "2026-12-04T01:29:43.705331+00:00"
     },
     "branch-6f41a36fd2504cca": {
       "id": "branch-6f41a36fd2504cca",
@@ -92826,8 +93194,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "9bd70e0c27905f7cb32aabf31e32f6a03cea058fe2b2b5a218d44d0d212ce3e1",
-      "collected_at": "2026-12-03T19:57:40.364260+00:00"
+      "fingerprint": "e4a756512817f062dcfcd25183c86306f965f05d6afa00dd146dd370ffc061c0",
+      "collected_at": "2026-12-04T01:29:43.705331+00:00"
     },
     "branch-3859ee93cef9cfbc": {
       "id": "branch-3859ee93cef9cfbc",
@@ -92856,8 +93224,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "39f5b3358fc3bf75e6bb78d4b1a13e49241eb605dad22bbf8d4e376d90e0c846",
-      "collected_at": "2026-12-03T19:57:40.364260+00:00"
+      "fingerprint": "8465878a0157b8089e62d4ac7f0d49d792118c422dc9c37f85f6aeaeffd36cf5",
+      "collected_at": "2026-12-04T01:29:43.705331+00:00"
     },
     "branch-18f1db99a439fd75": {
       "id": "branch-18f1db99a439fd75",
@@ -92886,8 +93254,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "78e2e2662a5c75e5adaa63d1c6859c173accdb4da05ba673d3f1c5c994cab18a",
-      "collected_at": "2026-12-03T19:57:40.364260+00:00"
+      "fingerprint": "4ce1ff93d144ee35b96a4866baa74cb7e1cb28b8ec203ccd55f60e2d875e69eb",
+      "collected_at": "2026-12-04T01:29:43.705331+00:00"
     },
     "branch-6e52c79b9fbe4821": {
       "id": "branch-6e52c79b9fbe4821",
@@ -92916,8 +93284,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "529831177777bbd12ddff5022789dbaab859ca982fa59585b8dfab2b52677cab",
-      "collected_at": "2026-12-03T19:57:40.364260+00:00"
+      "fingerprint": "402f22dbb32eea27a8eed334f2217ebf29d46877afe23640eb7f5adb69623e4c",
+      "collected_at": "2026-12-04T01:29:43.705331+00:00"
     },
     "branch-04f9df6413016d09": {
       "id": "branch-04f9df6413016d09",
@@ -92946,8 +93314,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "5c347853d0fbdd90b61d27b2fac6a6c62bad8c0cb583347576d01a9b3869f577",
-      "collected_at": "2026-12-03T19:57:40.364260+00:00"
+      "fingerprint": "d2ab518eb7e2478876f2f759a5162a222e18d63e90eca3524cbc2b1863028b7e",
+      "collected_at": "2026-12-04T01:29:43.705331+00:00"
     },
     "branch-3f5bb45aa4923cdf": {
       "id": "branch-3f5bb45aa4923cdf",
@@ -92976,8 +93344,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "0edabf25014c4d30fec288f181a7231cc0d36968cd422169d9a493fe23ad0ed7",
-      "collected_at": "2026-12-03T19:57:40.364260+00:00"
+      "fingerprint": "7d0f69039ae032b90793914f2352139075f701a3c50d5220f4e7ded09295f065",
+      "collected_at": "2026-12-04T01:29:43.705331+00:00"
     },
     "branch-683edee46d32eacf": {
       "id": "branch-683edee46d32eacf",
@@ -93006,8 +93374,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "bfb4aa622e7f52705dd89bd6c37aae64aac9b641aa6b5a12ee56f15b2ad10611",
-      "collected_at": "2026-12-03T19:57:40.364260+00:00"
+      "fingerprint": "6d179e87c8e8a44b570d38f264643295e6939b95751b728a13973358854ac4ff",
+      "collected_at": "2026-12-04T01:29:43.705331+00:00"
     },
     "branch-1cd1a6d28d4374c1": {
       "id": "branch-1cd1a6d28d4374c1",
@@ -93036,8 +93404,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "953714acd38efe1991060911c29664412d547537c2797e3167bbf7c4067d0381",
-      "collected_at": "2026-12-03T19:57:40.364260+00:00"
+      "fingerprint": "abac63787ebd4eeb7cfb20d1e2e2b42f5b2f23a458a600c9ec2407a01a0d857a",
+      "collected_at": "2026-12-04T01:29:43.705331+00:00"
     },
     "branch-eb4c5f2805c2bdfa": {
       "id": "branch-eb4c5f2805c2bdfa",
@@ -93066,8 +93434,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "d44ab9e6113a1001a60f48c0830c053dad29b00b4ca786b8acb7659fadff6213",
-      "collected_at": "2026-12-03T19:57:40.364260+00:00"
+      "fingerprint": "cdf9612b1ae6d8616e583f4809e3c22361033b051f31490f4f0de84d8f81363b",
+      "collected_at": "2026-12-04T01:29:43.705331+00:00"
     },
     "branch-33ee0ec275f67002": {
       "id": "branch-33ee0ec275f67002",
@@ -93096,8 +93464,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "c2b759ffa2d6c552651076278ec2756acb3f5ad6abb1b9293b511535b91c1ba0",
-      "collected_at": "2026-12-03T19:57:40.364260+00:00"
+      "fingerprint": "26c12ff82e80203fa77083c9068c119e66867e8d8f2644f4b757eb1dc4ec5e52",
+      "collected_at": "2026-12-04T01:29:43.705331+00:00"
     },
     "branch-4a4019c0232f4f54": {
       "id": "branch-4a4019c0232f4f54",
@@ -93126,8 +93494,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "6a427842ab640bc85d1acd25e13cd37d7bf2210827d2c5151986c53ad26af602",
-      "collected_at": "2026-12-03T19:57:40.364260+00:00"
+      "fingerprint": "dc7ae85420e796852655387730ff82234da94662d327545433781d8729df7eea",
+      "collected_at": "2026-12-04T01:29:43.705331+00:00"
     },
     "branch-0632d4cc74411c0e": {
       "id": "branch-0632d4cc74411c0e",
@@ -93161,8 +93529,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "c6fd6d2053fa596790ff5d763e614400f22da59da3ee2dab661ac9fc6ba0cc65",
-      "collected_at": "2026-12-03T19:57:40.364260+00:00"
+      "fingerprint": "dca1b848c19b836349892eeda19ab4953825ea1c0da33b0ec3629046cff8a707",
+      "collected_at": "2026-12-04T01:29:43.705331+00:00"
     },
     "branch-c9e11b1515cb305d": {
       "id": "branch-c9e11b1515cb305d",
@@ -93361,8 +93729,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "878c6a34fbb74ed479fe371c390c2577c430468254481fa6b2f76f5af22d875b",
-      "collected_at": "2026-12-03T19:57:40.364260+00:00"
+      "fingerprint": "03395303b291e595e55ff0abec6ed81fe756b1ac77d323f9074d5704d0ddf6f7",
+      "collected_at": "2026-12-04T01:29:43.705331+00:00"
     },
     "branch-2d46fd727138840e": {
       "id": "branch-2d46fd727138840e",
@@ -93389,8 +93757,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "ee56c715786fb48dc35dd082ab12f972db94ed79b046060ffb971dde7f1fb505",
-      "collected_at": "2026-12-03T19:57:40.364260+00:00"
+      "fingerprint": "dff9e160cd7c022045b89c11db0694c84074a7573ba6ba5a2415982f4f04cf5f",
+      "collected_at": "2026-12-04T01:29:43.705331+00:00"
     },
     "branch-56aca799dd70922c": {
       "id": "branch-56aca799dd70922c",
@@ -93417,8 +93785,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "0e5b02d3c69b3026b39fee41b0fd8068d7155186c8e8e27d078f19f35dd590d9",
-      "collected_at": "2026-12-03T19:57:40.364260+00:00"
+      "fingerprint": "db80485351c924a3e975a0cfce7374374f2b4968880cb1119c897364fac298db",
+      "collected_at": "2026-12-04T01:29:43.705331+00:00"
     },
     "branch-1cc52db052a759e2": {
       "id": "branch-1cc52db052a759e2",
@@ -93459,8 +93827,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "1ebad8b6ead73aed285df9aae8f40fcedf66f72c592901a7b054a96df9a72541",
-      "collected_at": "2026-12-03T19:57:40.364260+00:00"
+      "fingerprint": "bc189498b6100a6c7e0e857fc1823c80903562ee36ceaaece37c7a0a550cf1c5",
+      "collected_at": "2026-12-04T01:29:43.705331+00:00"
     },
     "branch-122879809eace954": {
       "id": "branch-122879809eace954",
@@ -94535,8 +94903,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "f403997d0b0a837d4a020f7469f81673a5d167409f240573f632bef73ba0e49a",
-      "collected_at": "2026-12-03T19:57:40.364260+00:00"
+      "fingerprint": "0e481bd7a708c366f8cfeeeb08260ef9c725f3776b6dc33665d34f218432d3ff",
+      "collected_at": "2026-12-04T01:29:43.705331+00:00"
     },
     "branch-2d598b681827000d": {
       "id": "branch-2d598b681827000d",
@@ -94570,8 +94938,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "a42ae3ff21ff703ad8d455b8a32938f907a74e500a995db309602407d19c3dab",
-      "collected_at": "2026-12-03T19:57:40.364260+00:00"
+      "fingerprint": "f0db8b5c232f27a3c108100ca66f7c4f72e1ecf9800f0ac288ced69d5a8db355",
+      "collected_at": "2026-12-04T01:29:43.705331+00:00"
     },
     "branch-55856d7d9f8d2180": {
       "id": "branch-55856d7d9f8d2180",
@@ -94620,8 +94988,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "ed6572c6096b1b8a304e345cc9604f8d82c548c1fdddc8403b760a8a62a7bc79",
-      "collected_at": "2026-12-03T19:57:40.364260+00:00"
+      "fingerprint": "564148e53ac635b0884d60a99cc00c9f3d498a256a6be61ef63e1c376fd8d954",
+      "collected_at": "2026-12-04T01:29:43.705331+00:00"
     },
     "branch-d8a0ec81a2c989d6": {
       "id": "branch-d8a0ec81a2c989d6",
@@ -94648,8 +95016,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "6722fab9bd42abb0203b9947208029846804e0dd2a32a33b388ab19298d0ec86",
-      "collected_at": "2026-12-03T19:57:40.364260+00:00"
+      "fingerprint": "0cd025d221174c7e61c6ac943c0819434eed4a69e511dc8af403189561de7387",
+      "collected_at": "2026-12-04T01:29:43.705331+00:00"
     },
     "branch-4dffe0519007aab5": {
       "id": "branch-4dffe0519007aab5",
@@ -94683,8 +95051,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "06896f93255f7d54cc95bdfc6a8f0be81d1c991561b7f572e10d36ecb0d15c8a",
-      "collected_at": "2026-12-03T19:57:40.364260+00:00"
+      "fingerprint": "6107cfa1f2695452c654d72a294e780cc6256288df205fa73bbc6718865843ec",
+      "collected_at": "2026-12-04T01:29:43.705331+00:00"
     },
     "branch-34299b2d46805486": {
       "id": "branch-34299b2d46805486",
@@ -94732,8 +95100,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "ed58b87277c5f107cb166bfe15c40734fab955417db73fb0f0c8d661b15c1c6e",
-      "collected_at": "2026-12-03T19:57:40.364260+00:00"
+      "fingerprint": "3fe3c11c026f35af2027a56bfb45cd0d05d4a1e100d3b18ec7f727014a4ef5cf",
+      "collected_at": "2026-12-04T01:29:43.705331+00:00"
     },
     "branch-42b715df1ad8655e": {
       "id": "branch-42b715df1ad8655e",
@@ -94768,8 +95136,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "9923e36408ee7abe8024f84a24095e9ddca1f55714448e792c07b8a981fb2a08",
-      "collected_at": "2026-12-03T19:57:40.364260+00:00"
+      "fingerprint": "828f4ae7cf4113f6f2d6b0208a011619c56792f6f70f501067f50713e6989103",
+      "collected_at": "2026-12-04T01:29:43.705331+00:00"
     },
     "branch-50cdcf6fed465317": {
       "id": "branch-50cdcf6fed465317",
@@ -94810,8 +95178,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "25739e3f40426047fcde8f92fd42fa8ebc94f56af97ec5e69805412e45f3237a",
-      "collected_at": "2026-12-03T19:57:40.364260+00:00"
+      "fingerprint": "3d00a93973c3d441ca643d05a080497511b1ecdaa4fceae201f648d45c1b730d",
+      "collected_at": "2026-12-04T01:29:43.705331+00:00"
     },
     "branch-5729b3787e905841": {
       "id": "branch-5729b3787e905841",
@@ -94830,8 +95198,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "7100ddfba3efca91e7804bb061fa82b39e459263af13d02dffacc89882b3bf47",
-      "collected_at": "2026-12-03T19:57:40.364260+00:00"
+      "fingerprint": "dd9a35974a170f7c5128677a069e76d5df76af87202c10ca60e55ae6e49d70c8",
+      "collected_at": "2026-12-04T01:29:43.705331+00:00"
     },
     "branch-74b12964c7a5c574": {
       "id": "branch-74b12964c7a5c574",
@@ -94872,8 +95240,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "b93fa16fc3134fea125eb1efec1101214000d95e479ff5297cf9e09f52fd5a64",
-      "collected_at": "2026-12-03T19:57:40.364260+00:00"
+      "fingerprint": "3920fd0bac85a30761a70aa002292308b3717b182fba2bcb2629117b237b3073",
+      "collected_at": "2026-12-04T01:29:43.705331+00:00"
     },
     "branch-e24f4962539bff58": {
       "id": "branch-e24f4962539bff58",
@@ -95737,8 +96105,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "0a46bbf2440e413a4fb1fa1ec729bc6b9225344c58d28db79dfa6e880f818fd4",
-      "collected_at": "2026-12-03T19:57:40.364260+00:00"
+      "fingerprint": "d1a4a3d00b546f04126327fae17d7880fb6f82290c11414b7742b183bc6bacd6",
+      "collected_at": "2026-12-04T01:29:43.705331+00:00"
     },
     "branch-ae082efda294b17a": {
       "id": "branch-ae082efda294b17a",
@@ -95983,8 +96351,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "9d8f9efa795d16249c14825e458667d45fb6068ab5e237adaa4dfad337acbbf4",
-      "collected_at": "2026-12-03T19:57:40.364260+00:00"
+      "fingerprint": "39cd46137728b1c66fe587f7abe15b81a6d11b2aa9e32dbd3227e5d0a149c9d9",
+      "collected_at": "2026-12-04T01:29:43.705331+00:00"
     },
     "branch-a9c94bbd54224765": {
       "id": "branch-a9c94bbd54224765",
@@ -96201,8 +96569,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "5e914cf98c6407396d4c003effad989f7ab7be2e8de3054ec0f11edc03ffb777",
-      "collected_at": "2026-12-03T19:57:40.364260+00:00"
+      "fingerprint": "18fff30f43810a7d7b3c8cc4e37ffe49bb21e9898436cd7f6ccfaa54822c2d02",
+      "collected_at": "2026-12-04T01:29:43.705331+00:00"
     },
     "branch-fc35db20bd870b9a": {
       "id": "branch-fc35db20bd870b9a",
@@ -96428,8 +96796,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "69e19d07543c1dff6ac2e7a197a61acadc9f86c2c9c3cd5dfc9a0b5e7c653eb9",
-      "collected_at": "2026-12-03T19:57:40.364260+00:00"
+      "fingerprint": "87aa5e40d1dcda07f5e159aa956e01e8fa6bc616d2a030bd1a712a15ea45c796",
+      "collected_at": "2026-12-04T01:29:43.705331+00:00"
     },
     "branch-9b297aa481cc14c1": {
       "id": "branch-9b297aa481cc14c1",
@@ -96492,8 +96860,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "d0b3015f62de77f46634c7c6cc574681d6dcfba3d2f21107bcb0059f99b8fd55",
-      "collected_at": "2026-12-03T19:57:40.364260+00:00"
+      "fingerprint": "d771e287fbb4a28bdf49cc2a90b67c0ec5807361df669709d25747ec6e95d4cb",
+      "collected_at": "2026-12-04T01:29:43.705331+00:00"
     },
     "branch-b9ec7a2266a17fe2": {
       "id": "branch-b9ec7a2266a17fe2",
@@ -96536,8 +96904,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "d93bdb1926351bb2855596840ab15bf54a6abdc5ba61b616aacac7501e348171",
-      "collected_at": "2026-12-03T19:57:40.364260+00:00"
+      "fingerprint": "2f33b4b206bc585bb3f0fba8dc426ac94eef2f96af566080eab1b0c06c5aa1f8",
+      "collected_at": "2026-12-04T01:29:43.705331+00:00"
     },
     "branch-8ba47dda6918a93f": {
       "id": "branch-8ba47dda6918a93f",
@@ -96627,8 +96995,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "d9ab996faf282345c5d23c006931f35c775e93ab0e50dfad06fb37aeb14c1444",
-      "collected_at": "2026-12-03T19:57:40.364260+00:00"
+      "fingerprint": "3ef50b9532962e4a1f63fd5ce008feec35063ce0d4f125ea04d25fde9de61517",
+      "collected_at": "2026-12-04T01:29:43.705331+00:00"
     },
     "branch-dafd72e08a92c9b6": {
       "id": "branch-dafd72e08a92c9b6",
@@ -96676,8 +97044,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "6c05ab2ee30b903750c228413983dd37934683af4b2a6fc787d06e65353ad66d",
-      "collected_at": "2026-12-03T19:57:40.364260+00:00"
+      "fingerprint": "fb388deb895ff856c70e62d6edcdc5f97ceb681b7021291f0fd098450a2baea8",
+      "collected_at": "2026-12-04T01:29:43.705331+00:00"
     },
     "branch-4ada49af852bfdc4": {
       "id": "branch-4ada49af852bfdc4",
@@ -96753,8 +97121,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "5206c93a4a5d080f7611a266c7445b7097a33237cf12b97b2f976ab8f3626a91",
-      "collected_at": "2026-12-03T19:57:40.364260+00:00"
+      "fingerprint": "4dc2e234221b013b316a19b0b84dd7c8bf96f08a4d15d178bd35a4de20346ad4",
+      "collected_at": "2026-12-04T01:29:43.705331+00:00"
     },
     "branch-f832b5774b3223b4": {
       "id": "branch-f832b5774b3223b4",
@@ -96773,8 +97141,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "a008a6dcca9fff248e735a9804a95721eb9898e117c93e986152444edd8afa0c",
-      "collected_at": "2026-12-03T19:57:40.364260+00:00"
+      "fingerprint": "dcd574510423e4a892c6a3ece72d820b5db07da4412741d0952f03297a974edd",
+      "collected_at": "2026-12-04T01:29:43.705331+00:00"
     },
     "branch-b4b12de3a816ba6e": {
       "id": "branch-b4b12de3a816ba6e",
@@ -96822,8 +97190,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "e160d27dc49698f09da0e01bb3fd8de282c4fc01fc4b06e03c86d160ddcfa5c0",
-      "collected_at": "2026-12-03T19:57:40.364260+00:00"
+      "fingerprint": "558bfcbd2248a23aa3e9053dc4404fc5b5aa18c5c8cfaaf54d92e3f4886f7fe0",
+      "collected_at": "2026-12-04T01:29:43.705331+00:00"
     },
     "branch-519542a330b9c837": {
       "id": "branch-519542a330b9c837",
@@ -96842,8 +97210,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "c01900ce9fd8fd4841b3cb9e85b57ca89f40438027664fe404072cd1d118785c",
-      "collected_at": "2026-12-03T19:57:40.364260+00:00"
+      "fingerprint": "13c836ca5479f5668fbd0bdc70f375cf7babd5dedff8abf5e0281a8f63618d62",
+      "collected_at": "2026-12-04T01:29:43.705331+00:00"
     },
     "branch-66447993dde0631a": {
       "id": "branch-66447993dde0631a",
@@ -96913,8 +97281,29 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "b1ef6a3fdf6c8a0817ba19ac574722ea3a75c8f5174fb894d1baf62030f4645d",
-      "collected_at": "2026-12-03T19:57:40.364260+00:00"
+      "fingerprint": "639f467f113a873cfc9e0e6c6e161f598d920cc7ea5901873aaa497d787f48cc",
+      "collected_at": "2026-12-04T01:29:43.705331+00:00"
+    },
+    "branch-4f417c6e23c7d4c1": {
+      "id": "branch-4f417c6e23c7d4c1",
+      "title": "fix/246-chat-save-auth-lock",
+      "head": "5672d5ddb92bbe5fac693b9924288e7799631773",
+      "head_ref": "fix/246-chat-save-auth-lock",
+      "linked_prs": [
+        247
+      ],
+      "files": [],
+      "commits": "",
+      "topics": [
+        "記憶・会話",
+        "認証・安全性"
+      ],
+      "state": "ブランチ差分（PR関連あり）",
+      "production": "未確認",
+      "implementation": "mainとの差分を収録。差分ゼロも記録",
+      "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
+      "fingerprint": "09a24582fea9c2082c38fd9070dad0ef4725c55f6245a55dd4cb0165d315fb4b",
+      "collected_at": "2026-12-04T01:29:43.705331+00:00"
     },
     "branch-d62bb5c53690d8c6": {
       "id": "branch-d62bb5c53690d8c6",
@@ -96941,8 +97330,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "442ac9233629883724ce0c51aca251a854910756c8d0615bd214a82a389db001",
-      "collected_at": "2026-12-03T19:57:40.364260+00:00"
+      "fingerprint": "a4d58faeb00a281f37940975b648391d28a89501922891f7f690cadfe75f576e",
+      "collected_at": "2026-12-04T01:29:43.705331+00:00"
     },
     "branch-e0c872b4def93261": {
       "id": "branch-e0c872b4def93261",
@@ -96973,8 +97362,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "faa39c7517ba328aabbcdc87c278682e7e0e97ac8eadcd2b5c43bee50106bfa7",
-      "collected_at": "2026-12-03T19:57:40.364260+00:00"
+      "fingerprint": "f5d3f44c52214b8284cf426a396ec39983b116e1f27762d91ecc5b8498c83dbb",
+      "collected_at": "2026-12-04T01:29:43.705331+00:00"
     },
     "branch-c1c09c8589ffaf5e": {
       "id": "branch-c1c09c8589ffaf5e",
@@ -97415,8 +97804,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "bb2989b311c664662e6411563e43028af269c5dabe104559f6d29153b2ad0eb8",
-      "collected_at": "2026-12-03T19:57:40.364260+00:00"
+      "fingerprint": "aa72ed35bd28ca46b91f748a75207d6edaf97ca052553d9ca87ce4f54bd18e9e",
+      "collected_at": "2026-12-04T01:29:43.705331+00:00"
     },
     "branch-8547cbc49c3543e0": {
       "id": "branch-8547cbc49c3543e0",
@@ -97450,8 +97839,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "05fdfbd5b2ff6f4803bef355a460aed5dcd6c215379cad8ed12e1c5291fb40c3",
-      "collected_at": "2026-12-03T19:57:40.364260+00:00"
+      "fingerprint": "9ce42aa2ba56aa9884882c977178efa01d38fe3cadebe14b07f006e9855814c1",
+      "collected_at": "2026-12-04T01:29:43.705331+00:00"
     },
     "branch-8fb3e7f76aab269c": {
       "id": "branch-8fb3e7f76aab269c",
@@ -98033,8 +98422,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "9f21b938aeb8f08a25c57a3ad5b18f19a1ae1e8600ae2d6bbae94e084150a4e6",
-      "collected_at": "2026-12-03T19:57:40.364260+00:00"
+      "fingerprint": "a3f614a1e8ab0d936c04dfab7eb156b1f63307d00cebb3d4aaf201788930d8b7",
+      "collected_at": "2026-12-04T01:29:43.705331+00:00"
     },
     "branch-f2dba8e26e4c9402": {
       "id": "branch-f2dba8e26e4c9402",
@@ -98609,8 +98998,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "f7ef9bccbb48189c77d94acfcaccaece5638b48fb352907da6b4e30208a0ad1e",
-      "collected_at": "2026-12-03T19:57:40.364260+00:00"
+      "fingerprint": "451c8b6d7efaa2aea420b86efd31dc717473adac038e3abb16875c1d56e4fc35",
+      "collected_at": "2026-12-04T01:29:43.705331+00:00"
     },
     "branch-5b98ae5ac6b68600": {
       "id": "branch-5b98ae5ac6b68600",
@@ -98924,8 +99313,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "634a66627dd8f5cacb3512dc765372b7da3ae74c01f57cbfb8535c74e5e5da64",
-      "collected_at": "2026-12-03T19:57:40.364260+00:00"
+      "fingerprint": "36a9fbf1d50652972002e8291bf7a74df559351dc0e25eec1f5cc5319b5683d1",
+      "collected_at": "2026-12-04T01:29:43.705331+00:00"
     },
     "branch-a5961576a6beffe1": {
       "id": "branch-a5961576a6beffe1",
@@ -99107,8 +99496,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "9c2f81e013224e8a17368a6edc918967412751bc5a5547f0f8836f108875b7b2",
-      "collected_at": "2026-12-03T19:57:40.364260+00:00"
+      "fingerprint": "d232d0d32e4eebe57385bf52543508cf90ffab2dce589af4e14a0802fccd8b39",
+      "collected_at": "2026-12-04T01:29:43.705331+00:00"
     },
     "branch-5fbac0e9c427777a": {
       "id": "branch-5fbac0e9c427777a",
@@ -105977,9 +106366,9 @@
     }
   },
   "coverage": {
-    "prs": 207,
-    "pr_cases": 207,
-    "branches": 50,
+    "prs": 208,
+    "pr_cases": 208,
+    "branches": 51,
     "errors": [],
     "api_calls": 6
   }
