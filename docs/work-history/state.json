@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "repository": "miyazaki1016/misaki",
-  "generated_at": "2026-12-04T10:48:08.804589+00:00",
+  "generated_at": "2026-12-05T09:01:43.310498+00:00",
   "cases": {
     "pr-251": {
       "id": "pr-251",
@@ -4681,46 +4681,6 @@
         },
         {
           "name": "Existing work preflight (read-only)",
-          "head_sha": "3935c47dbde5f1f62a2c5cd9f6f4b90e93d0defe",
-          "conclusion": "success",
-          "status": "completed",
-          "url": "https://github.com/miyazaki1016/misaki/actions/runs/47061763699",
-          "id": 47061763699,
-          "updated_at": "2026-12-03T07:54:20Z",
-          "event": "pull_request"
-        },
-        {
-          "name": "Development inventory (read-only)",
-          "head_sha": "3935c47dbde5f1f62a2c5cd9f6f4b90e93d0defe",
-          "conclusion": "success",
-          "status": "completed",
-          "url": "https://github.com/miyazaki1016/misaki/actions/runs/47061763995",
-          "id": 47061763995,
-          "updated_at": "2026-12-03T07:54:22Z",
-          "event": "pull_request"
-        },
-        {
-          "name": "Canonical relationship integration tests",
-          "head_sha": "3935c47dbde5f1f62a2c5cd9f6f4b90e93d0defe",
-          "conclusion": "success",
-          "status": "completed",
-          "url": "https://github.com/miyazaki1016/misaki/actions/runs/47061763823",
-          "id": 47061763823,
-          "updated_at": "2026-12-03T07:55:06Z",
-          "event": "pull_request"
-        },
-        {
-          "name": "PR promotion classification (review only)",
-          "head_sha": "3935c47dbde5f1f62a2c5cd9f6f4b90e93d0defe",
-          "conclusion": "success",
-          "status": "completed",
-          "url": "https://github.com/miyazaki1016/misaki/actions/runs/47061763702",
-          "id": 47061763702,
-          "updated_at": "2026-12-03T07:54:18Z",
-          "event": "pull_request"
-        },
-        {
-          "name": "Existing work preflight (read-only)",
           "head_sha": "17111257b877ad99517819f6083c041cf2a28880",
           "conclusion": "success",
           "status": "completed",
@@ -4838,6 +4798,46 @@
           "id": 47109312562,
           "updated_at": "2026-12-03T12:51:05Z",
           "event": "push"
+        },
+        {
+          "name": "Existing work preflight (read-only)",
+          "head_sha": "3935c47dbde5f1f62a2c5cd9f6f4b90e93d0defe",
+          "conclusion": "success",
+          "status": "completed",
+          "url": "https://github.com/miyazaki1016/misaki/actions/runs/47061763699",
+          "id": 47061763699,
+          "updated_at": "2026-12-03T07:54:20Z",
+          "event": "pull_request"
+        },
+        {
+          "name": "Development inventory (read-only)",
+          "head_sha": "3935c47dbde5f1f62a2c5cd9f6f4b90e93d0defe",
+          "conclusion": "success",
+          "status": "completed",
+          "url": "https://github.com/miyazaki1016/misaki/actions/runs/47061763995",
+          "id": 47061763995,
+          "updated_at": "2026-12-03T07:54:22Z",
+          "event": "pull_request"
+        },
+        {
+          "name": "Canonical relationship integration tests",
+          "head_sha": "3935c47dbde5f1f62a2c5cd9f6f4b90e93d0defe",
+          "conclusion": "success",
+          "status": "completed",
+          "url": "https://github.com/miyazaki1016/misaki/actions/runs/47061763823",
+          "id": 47061763823,
+          "updated_at": "2026-12-03T07:55:06Z",
+          "event": "pull_request"
+        },
+        {
+          "name": "PR promotion classification (review only)",
+          "head_sha": "3935c47dbde5f1f62a2c5cd9f6f4b90e93d0defe",
+          "conclusion": "success",
+          "status": "completed",
+          "url": "https://github.com/miyazaki1016/misaki/actions/runs/47061763702",
+          "id": 47061763702,
+          "updated_at": "2026-12-03T07:54:18Z",
+          "event": "pull_request"
         }
       ],
       "symbols": [
@@ -4922,9 +4922,9 @@
       "production": "未確認（main統合／Vercelプレビューから推定しない）",
       "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
       "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
-      "fingerprint": "806b55f2b2733c1c1b96101c82c67493b4ad37fa51f7721b1265b0065dc323c5",
-      "ci_digest": "6561e0b0c1d229be65261126ad5d6bdff519370bdfb50bd65e1404d35bc8dc45",
-      "collected_at": "2026-12-03T19:34:01.833081+00:00",
+      "fingerprint": "b7144090c8c190f0638602d9696c4d7e81b3318137751579a310b825138f3541",
+      "ci_digest": "1e30724eed397651c0ac4c9fd08e7009b27bd409e5e68f638f52b464806c2728",
+      "collected_at": "2026-12-05T09:01:43.310498+00:00",
       "decisions": [
         {
           "kind": "test",
@@ -107148,6 +107148,6 @@
     "pr_cases": 210,
     "branches": 53,
     "errors": [],
-    "api_calls": 10
+    "api_calls": 6
   }
 }
