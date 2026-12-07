@@ -34,6 +34,11 @@
 - [PR #40](https://github.com/miyazaki1016/misaki/pull/40) の2秒・5秒リトライと [PR #61](https://github.com/miyazaki1016/misaki/pull/61) の実呼び出し計測を再利用。チャットで過負荷応答が続いた場合のみ Gemini 3.8 Flash に1回切り替え、次の生成は通常の Gemini 3.1 Flash-Lite から開始する。
 - ローカルのGemini計測・回帰テスト8件成功。最新CI確認後に承認済みのmain統合へ進む。本番での実モデル切替と返信の成功は未確認。
 
+## Geminiのモデル切替を撤去（2026-12-07）
+
+- [Issue #255](https://github.com/miyazaki1016/misaki/issues/255) の指示で [PR #254](https://github.com/miyazaki1016/misaki/pull/254) の代替モデルへの切替を撤去。Gemini 3.1 Flash-Lite での2秒・5秒の再試行、チャット生成の40秒の時間枠、計測を維持する。
+- [着手前照合](https://github.com/miyazaki1016/misaki/actions/runs/47834407999) は合格・公開確定。本文SHA-256一致。ローカルのGemini関連テスト8件成功。次はDraft PRのCIを確認する。
+
 ## 中断と再開のチェックポイント（正本）
 
 親目的は [Issue #102](https://github.com/miyazaki1016/misaki/issues/102)。既存の忘れ物棚卸しを再利用し、「エンジン総点検」自体を未完了のまま追跡する。[中断・復帰の手順](WORK_RESUME.md)に従う。自動生成物は候補表示であり、この正本の状態を書き換えない。
@@ -394,6 +399,7 @@ PR #193 のDB変更5本が未適用。旧RPC撤去と登録確認時の期限切
 | #249 | iPhoneで返信表示時にチャット末尾への追従が切れる問題を修正 | merged | `7a18a8ded97a58f6e56a92c4dfe87ee629cd3d0c` | 2026-12-04T03:37:33Z |
 | #251 | 美咲エンジン仕様精査 A分類の文書修正（全6件） | merged | `0e8863aa493b29ea0f21fc03ab50cacee1fe0584` | 2026-12-04T10:12:21Z |
 | #254 | Gemini過負荷時にチャット返信を再試行し別モデルへ切り替える | merged | `12aa676553a8d80bb6477dd95dc0af2181670e49` | 2026-12-07T13:40:29Z |
+| #256 | Geminiモデル切替を外して同一モデルのリトライを維持 | merged | `a7f550167ce4eecfecc87204d9078c7a3b6c1592` | 2026-12-07T13:51:39Z |
 <!-- INVENTORY_FACTS_END -->
 
 
