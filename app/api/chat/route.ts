@@ -2505,6 +2505,7 @@ ${retryProblems
           contents,
           userText: modelMessage,
           timeoutMs: GEMINI_TIMEOUT_MS,
+          fallbackOnOverload: true,
         });
 
         const elapsedMs = Date.now() - startedAt;
@@ -2512,6 +2513,7 @@ ${retryProblems
           traceId,
           attempt,
           status: result.status,
+          model: result.model,
           elapsedMs,
         });
 
@@ -2520,6 +2522,7 @@ ${retryProblems
             traceId,
             attempt,
             status: result.status,
+            model: result.model,
             elapsedMs,
             code: "MODEL_RESPONSE_FAILED",
           });
