@@ -1,0 +1,77 @@
+{
+  "id": "branch-4ada49af852bfdc4",
+  "title": "feat/vision-preflight-244",
+  "head": "f0ea49c76ba74873046ef4d15671740b465856df",
+  "head_ref": "feat/vision-preflight-244",
+  "linked_prs": [
+    245
+  ],
+  "files": [
+    {
+      "path": ".github/workflows/development-inventory.yml",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/f0ea49c76ba74873046ef4d15671740b465856df/.github/workflows/development-inventory.yml"
+    },
+    {
+      "path": "docs/DEVELOPMENT_LEDGER.md",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/f0ea49c76ba74873046ef4d15671740b465856df/docs/DEVELOPMENT_LEDGER.md"
+    },
+    {
+      "path": "docs/WORK_RESUME.md",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/f0ea49c76ba74873046ef4d15671740b465856df/docs/WORK_RESUME.md"
+    },
+    {
+      "path": "docs/work-history/curated.json",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/f0ea49c76ba74873046ef4d15671740b465856df/docs/work-history/curated.json"
+    },
+    {
+      "path": "scripts/development_history_evidence.py",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/f0ea49c76ba74873046ef4d15671740b465856df/scripts/development_history_evidence.py"
+    },
+    {
+      "path": "scripts/development_preflight.py",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/f0ea49c76ba74873046ef4d15671740b465856df/scripts/development_preflight.py"
+    },
+    {
+      "path": "tests/test_development_history_evidence.py",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/f0ea49c76ba74873046ef4d15671740b465856df/tests/test_development_history_evidence.py"
+    },
+    {
+      "path": "tests/test_development_preflight.py",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/f0ea49c76ba74873046ef4d15671740b465856df/tests/test_development_preflight.py"
+    }
+  ],
+  "commits": "f0ea49c76ba74873046ef4d15671740b465856df docs(history): preserve resume checkpoint ordering\n179ee22f9f2d6a3130f197ed0e78893b3d52d8ca feat(history): integrate product vision discovery and inventory",
+  "topics": [
+    "開発管理"
+  ],
+  "state": "ブランチ差分（PR関連あり）",
+  "production": "未確認",
+  "implementation": "mainとの差分を収録。差分ゼロも記録",
+  "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
+  "fingerprint": "d7f96a76e115d28f19095a9435bf0e16a48a78b9fae13d4f100e6e6ab1cd488f",
+  "collected_at": "2026-12-07T13:40:50.935863+00:00"
+}

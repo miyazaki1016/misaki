@@ -54,6 +54,7 @@
     "pr-193",
     "pr-20",
     "pr-25",
+    "pr-254",
     "pr-26",
     "pr-27",
     "pr-29",
@@ -476,6 +477,7 @@
   ],
   "lib/gemini-json-generator.ts": [
     "branch-8c1c252f0c53fa36",
+    "pr-254",
     "pr-45",
     "pr-48",
     "pr-61"
