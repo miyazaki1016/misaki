@@ -2505,7 +2505,7 @@ ${retryProblems
           contents,
           userText: modelMessage,
           timeoutMs: GEMINI_TIMEOUT_MS,
-          fallbackOnOverload: true,
+          totalTimeoutMs: 40_000,
         });
 
         const elapsedMs = Date.now() - startedAt;
