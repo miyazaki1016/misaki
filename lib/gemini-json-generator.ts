@@ -28,7 +28,6 @@ const MODEL = "gemini-3.1-flash-lite";
 const FALLBACK_MODEL = "gemini-3.8-flash";
 const PRIMARY_BUDGET_MS = 40_000;
 const FALLBACK_TIMEOUT_MS = 15_000;
-const OVERLOAD_STATUSES = [502, 503, 504];
 
 /** Retry bodies were previously discarded. Observe a bounded clone off the retry path. */
 function retryUsage(response: Response) {
@@ -143,9 +142,9 @@ export async function generateGeminiJson(
       throw error;
     }
 
-    const overloaded = OVERLOAD_STATUSES.includes(response.status);
+    const retryable = [429, 502, 503, 504].includes(response.status);
     if (
-      model === MODEL && (overloaded || response.status === 429) &&
+      model === MODEL && retryable &&
       transientAttempt < transientRetryDelaysMs.length &&
       performance.now() + transientRetryDelaysMs[transientAttempt] < primaryDeadline
     ) {
@@ -156,7 +155,7 @@ export async function generateGeminiJson(
       continue;
     }
 
-    if (model === MODEL && overloaded && request.fallbackOnOverload) {
+    if (model === MODEL && retryable && response.status !== 429 && request.fallbackOnOverload) {
       clearTimeout(timeout);
       if (request.telemetrySink) observe(response.status, false, undefined, retryUsage(response));
       model = FALLBACK_MODEL;
