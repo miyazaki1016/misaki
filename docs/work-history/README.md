@@ -4,7 +4,7 @@
 
 実装の存在、検証の成功、main統合、本番反映を別々に扱います。未確認を完成扱いしません。
 
-更新 (UTC): 2026-12-07T13:40:50.935863+00:00
+更新 (UTC): 2026-12-07T13:51:58.648110+00:00
 
 ## 全案件
 
@@ -209,6 +209,7 @@
 | [feat/secure-owner-merge-api-20261105](cases/branch-d727762241e2e4e1.md) | 開発管理：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [docs/multi-character-data-scope-inventory](cases/branch-d8a0ec81a2c989d6.md) | 開発管理：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [chore/development-inventory-automation-20261031](cases/branch-d92ca54cbab20357.md) | 開発管理：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
+| [fix/255-remove-gemini-model-fallback](cases/branch-d953592febcb613b.md) | その他の開発：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [work/ab-20-pair-dispatch](cases/branch-d9e736cfde461ee6.md) | その他の開発：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [feat/preflight-fingerprint-234](cases/branch-dafd72e08a92c9b6.md) | 開発管理：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [work/ab-http-diagnostics-dispatch](cases/branch-dcbc9ec1b1644742.md) | その他の開発：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
@@ -374,6 +375,7 @@
 | [Gemini返答待ちにタイムアウトと診断ログを追加する](cases/pr-25.md) | 記憶・会話：Gemini返答待ちにタイムアウトと診断ログを追加する | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [美咲エンジン仕様精査 A分類の文書修正（全6件）](cases/pr-251.md) | 記憶・会話・開発管理：会話や記憶・関係性を扱う処理の変更／開発資産の把握・引継ぎ・レビューを支援する変更 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [Gemini過負荷時にチャット返信を再試行し別モデルへ切り替える](cases/pr-254.md) | 記憶・会話・開発管理：会話や記憶・関係性を扱う処理の変更／開発資産の把握・引継ぎ・レビューを支援する変更 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
+| [Geminiモデル切替を外して同一モデルのリトライを維持](cases/pr-256.md) | 記憶・会話・開発管理：会話や記憶・関係性を扱う処理の変更／開発資産の把握・引継ぎ・レビューを支援する変更 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [チャット応答の工程別タイミングを計測する](cases/pr-26.md) | 記憶・会話：チャット応答の工程別タイミングを計測する | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [初対面から関係を育てる設定に切り替える](cases/pr-27.md) | 記憶・会話：初対面から関係を育てる設定に切り替える | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [総覧を関係成長・応答診断の最新状態へ更新する](cases/pr-28.md) | その他の開発：総覧を関係成長・応答診断の最新状態へ更新する | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
@@ -464,7 +466,7 @@
 - app/account/page.tsx：[branch-3a1e2cf011e9082f](cases/branch-3a1e2cf011e9082f.md), [pr-1](cases/pr-1.md), [pr-131](cases/pr-131.md), [pr-29](cases/pr-29.md), [pr-32](cases/pr-32.md)
 - app/api/body-clock/route.ts：[branch-1a583769a497875d](cases/branch-1a583769a497875d.md), [pr-23](cases/pr-23.md)
 - app/api/chat-proxy/route.ts：[branch-387e38e3f392a033](cases/branch-387e38e3f392a033.md), [branch-48dee2d1fc902874](cases/branch-48dee2d1fc902874.md), [branch-70d16bafe238aa7a](cases/branch-70d16bafe238aa7a.md), [branch-7ebc2377f6ae2086](cases/branch-7ebc2377f6ae2086.md), [branch-7f356df67d09c22d](cases/branch-7f356df67d09c22d.md), [branch-992ef09e7aa2e87b](cases/branch-992ef09e7aa2e87b.md), [branch-bc36378a11db8be8](cases/branch-bc36378a11db8be8.md), [branch-c9e11b1515cb305d](cases/branch-c9e11b1515cb305d.md), [pr-10](cases/pr-10.md), [pr-29](cases/pr-29.md), [pr-3](cases/pr-3.md), [pr-30](cases/pr-30.md), [pr-5](cases/pr-5.md), [pr-6](cases/pr-6.md), [pr-7](cases/pr-7.md), [pr-8](cases/pr-8.md), [pr-9](cases/pr-9.md)
-- app/api/chat/route.ts：[branch-48ad449fb30cd746](cases/branch-48ad449fb30cd746.md), [branch-5b98ae5ac6b68600](cases/branch-5b98ae5ac6b68600.md), [branch-70e44503429abc0f](cases/branch-70e44503429abc0f.md), [branch-7e7349e1c0857db1](cases/branch-7e7349e1c0857db1.md), [branch-80302ec778694c1b](cases/branch-80302ec778694c1b.md), [branch-8c1c252f0c53fa36](cases/branch-8c1c252f0c53fa36.md), [branch-8fb3e7f76aab269c](cases/branch-8fb3e7f76aab269c.md), [branch-a5961576a6beffe1](cases/branch-a5961576a6beffe1.md), [branch-c1c09c8589ffaf5e](cases/branch-c1c09c8589ffaf5e.md), [branch-c8b5b69bea16cfe8](cases/branch-c8b5b69bea16cfe8.md), [branch-c9e11b1515cb305d](cases/branch-c9e11b1515cb305d.md), [branch-e2b90b4f0cd4a282](cases/branch-e2b90b4f0cd4a282.md), [branch-f2dba8e26e4c9402](cases/branch-f2dba8e26e4c9402.md), [pr-131](cases/pr-131.md), [pr-140](cases/pr-140.md), [pr-19](cases/pr-19.md), [pr-191](cases/pr-191.md), [pr-193](cases/pr-193.md), [pr-20](cases/pr-20.md), [pr-25](cases/pr-25.md), [pr-254](cases/pr-254.md), [pr-26](cases/pr-26.md), [pr-27](cases/pr-27.md), [pr-29](cases/pr-29.md), [pr-30](cases/pr-30.md), [pr-31](cases/pr-31.md), [pr-32](cases/pr-32.md), [pr-34](cases/pr-34.md), [pr-40](cases/pr-40.md), [pr-43](cases/pr-43.md), [pr-45](cases/pr-45.md), [pr-47](cases/pr-47.md), [pr-61](cases/pr-61.md), [pr-66](cases/pr-66.md), [pr-67](cases/pr-67.md), [pr-78](cases/pr-78.md)
+- app/api/chat/route.ts：[branch-48ad449fb30cd746](cases/branch-48ad449fb30cd746.md), [branch-5b98ae5ac6b68600](cases/branch-5b98ae5ac6b68600.md), [branch-70e44503429abc0f](cases/branch-70e44503429abc0f.md), [branch-7e7349e1c0857db1](cases/branch-7e7349e1c0857db1.md), [branch-80302ec778694c1b](cases/branch-80302ec778694c1b.md), [branch-8c1c252f0c53fa36](cases/branch-8c1c252f0c53fa36.md), [branch-8fb3e7f76aab269c](cases/branch-8fb3e7f76aab269c.md), [branch-a5961576a6beffe1](cases/branch-a5961576a6beffe1.md), [branch-c1c09c8589ffaf5e](cases/branch-c1c09c8589ffaf5e.md), [branch-c8b5b69bea16cfe8](cases/branch-c8b5b69bea16cfe8.md), [branch-c9e11b1515cb305d](cases/branch-c9e11b1515cb305d.md), [branch-e2b90b4f0cd4a282](cases/branch-e2b90b4f0cd4a282.md), [branch-f2dba8e26e4c9402](cases/branch-f2dba8e26e4c9402.md), [pr-131](cases/pr-131.md), [pr-140](cases/pr-140.md), [pr-19](cases/pr-19.md), [pr-191](cases/pr-191.md), [pr-193](cases/pr-193.md), [pr-20](cases/pr-20.md), [pr-25](cases/pr-25.md), [pr-254](cases/pr-254.md), [pr-256](cases/pr-256.md), [pr-26](cases/pr-26.md), [pr-27](cases/pr-27.md), [pr-29](cases/pr-29.md), [pr-30](cases/pr-30.md), [pr-31](cases/pr-31.md), [pr-32](cases/pr-32.md), [pr-34](cases/pr-34.md), [pr-40](cases/pr-40.md), [pr-43](cases/pr-43.md), [pr-45](cases/pr-45.md), [pr-47](cases/pr-47.md), [pr-61](cases/pr-61.md), [pr-66](cases/pr-66.md), [pr-67](cases/pr-67.md), [pr-78](cases/pr-78.md)
 - app/api/conversation-review/smoke/route.ts：[branch-ae082efda294b17a](cases/branch-ae082efda294b17a.md), [pr-86](cases/pr-86.md)
 - app/api/conversation-tuning/access/route.ts：[branch-66447993dde0631a](cases/branch-66447993dde0631a.md), [pr-221](cases/pr-221.md)
 - app/api/dev/relationship-naturalness/route.ts：[branch-c1c09c8589ffaf5e](cases/branch-c1c09c8589ffaf5e.md), [pr-31](cases/pr-31.md)
@@ -538,7 +540,7 @@
 - lib/conversation-tuning-preview.ts：[branch-66447993dde0631a](cases/branch-66447993dde0631a.md), [pr-221](cases/pr-221.md)
 - lib/conversation-turn-context.ts：[branch-70e44503429abc0f](cases/branch-70e44503429abc0f.md), [pr-140](cases/pr-140.md)
 - lib/device-conversation.ts：[branch-3a1e2cf011e9082f](cases/branch-3a1e2cf011e9082f.md), [pr-1](cases/pr-1.md), [pr-131](cases/pr-131.md), [pr-29](cases/pr-29.md)
-- lib/gemini-json-generator.ts：[branch-8c1c252f0c53fa36](cases/branch-8c1c252f0c53fa36.md), [pr-254](cases/pr-254.md), [pr-45](cases/pr-45.md), [pr-48](cases/pr-48.md), [pr-61](cases/pr-61.md)
+- lib/gemini-json-generator.ts：[branch-8c1c252f0c53fa36](cases/branch-8c1c252f0c53fa36.md), [pr-254](cases/pr-254.md), [pr-256](cases/pr-256.md), [pr-45](cases/pr-45.md), [pr-48](cases/pr-48.md), [pr-61](cases/pr-61.md)
 - lib/gemini-usage-telemetry-server.ts：[branch-8c1c252f0c53fa36](cases/branch-8c1c252f0c53fa36.md), [pr-61](cases/pr-61.md)
 - lib/gemini-usage-telemetry.ts：[branch-8c1c252f0c53fa36](cases/branch-8c1c252f0c53fa36.md), [pr-61](cases/pr-61.md)
 - lib/legacy-browser-drain.ts：[branch-c9e11b1515cb305d](cases/branch-c9e11b1515cb305d.md), [pr-30](cases/pr-30.md)
