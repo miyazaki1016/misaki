@@ -28,6 +28,12 @@
 - 過去履歴から末尾に戻った後も手動スクロール扱いが残り、返信描画に伴うスクロールイベントで末尾への追従が解除される経路を隔離テストで再現。末尾に戻った時点で手動スクロール扱いを解除した。
 - ローカルのスクロール回帰テスト9件成功。Draft PRの最新CI確認後、本番反映の承認を待つ。iPhoneでは返信到着後に最新位置を保つことと、過去履歴の閲覧位置保持を確認する。
 
+## チャット生成のGemini 503対策（2026-12-07）
+
+- [Issue #253](https://github.com/miyazaki1016/misaki/issues/253) ／ [着手前照合](https://github.com/miyazaki1016/misaki/actions/runs/47831925680) は公開確定・成功・依頼SHA-256一致。
+- [PR #40](https://github.com/miyazaki1016/misaki/pull/40) の2秒・5秒リトライと [PR #61](https://github.com/miyazaki1016/misaki/pull/61) の実呼び出し計測を再利用。チャットで過負荷応答が続いた場合のみ Gemini 3.8 Flash に1回切り替え、次の生成は通常の Gemini 3.1 Flash-Lite から開始する。
+- ローカルのGemini計測・回帰テスト8件成功。最新CI確認後に承認済みのmain統合へ進む。本番での実モデル切替と返信の成功は未確認。
+
 ## 中断と再開のチェックポイント（正本）
 
 親目的は [Issue #102](https://github.com/miyazaki1016/misaki/issues/102)。既存の忘れ物棚卸しを再利用し、「エンジン総点検」自体を未完了のまま追跡する。[中断・復帰の手順](WORK_RESUME.md)に従う。自動生成物は候補表示であり、この正本の状態を書き換えない。
