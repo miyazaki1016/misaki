@@ -11,7 +11,7 @@ export type GeminiJsonRequest = {
   timeoutMs?: number;
   transientRetryDelaysMs?: number[];
   timeoutRetryDelaysMs?: number[];
-  fallbackOnOverload?: boolean;
+  totalTimeoutMs?: number;
   responseSchema?: Record<string, unknown>;
   telemetrySink?: GeminiTelemetrySink;
 };
@@ -25,9 +25,6 @@ export type GeminiJsonResponse = {
 };
 
 const MODEL = "gemini-3.1-flash-lite";
-const FALLBACK_MODEL = "gemini-3.8-flash";
-const PRIMARY_BUDGET_MS = 40_000;
-const FALLBACK_TIMEOUT_MS = 15_000;
 
 /** Retry bodies were previously discarded. Observe a bounded clone off the retry path. */
 function retryUsage(response: Response) {
@@ -91,8 +88,7 @@ export async function generateGeminiJson(
   let transientAttempt = 0;
   let timeoutAttempt = 0;
   let physicalAttempt = 0;
-  let model = MODEL;
-  const primaryDeadline = request.fallbackOnOverload ? performance.now() + PRIMARY_BUDGET_MS : Infinity;
+  const deadline = request.totalTimeoutMs === undefined ? Infinity : performance.now() + request.totalTimeoutMs;
 
   while (true) {
     const attemptNo = ++physicalAttempt;
@@ -101,22 +97,20 @@ export async function generateGeminiJson(
     let httpLatencyMs: number | null = null;
     const observe = (status: number | null, success: boolean, metadata?: unknown, usage?: ReturnType<typeof retryUsage>) =>
       observeGeminiAttempt(request.telemetrySink, {
-        ...normalizeGeminiUsage(metadata), model, attempt_no: attemptNo,
+        ...normalizeGeminiUsage(metadata), model: MODEL, attempt_no: attemptNo,
         http_status: status, success, latency_ms: httpLatencyMs ?? Math.max(0, Math.round(performance.now() - startedAt)),
         occurred_at: occurredAt,
       }, usage);
     const controller = new AbortController();
     const timeout = setTimeout(
       () => controller.abort(),
-      model === FALLBACK_MODEL
-        ? FALLBACK_TIMEOUT_MS
-        : Math.min(request.timeoutMs ?? 30_000, Math.max(1, primaryDeadline - performance.now()))
+      Math.min(request.timeoutMs ?? 30_000, Math.max(1, deadline - performance.now()))
     );
 
     let response: Response;
     try {
       response = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${request.apiKey}`,
+        `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${request.apiKey}`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -131,9 +125,8 @@ export async function generateGeminiJson(
       if (
         error instanceof Error &&
         error.name === "AbortError" &&
-        model === MODEL &&
         timeoutAttempt < timeoutRetryDelaysMs.length &&
-        performance.now() + timeoutRetryDelaysMs[timeoutAttempt] < primaryDeadline
+        performance.now() + timeoutRetryDelaysMs[timeoutAttempt] < deadline
       ) {
         const delayMs = timeoutRetryDelaysMs[timeoutAttempt++];
         await new Promise((resolve) => setTimeout(resolve, delayMs));
@@ -144,9 +137,9 @@ export async function generateGeminiJson(
 
     const retryable = [429, 502, 503, 504].includes(response.status);
     if (
-      model === MODEL && retryable &&
+      retryable &&
       transientAttempt < transientRetryDelaysMs.length &&
-      performance.now() + transientRetryDelaysMs[transientAttempt] < primaryDeadline
+      performance.now() + transientRetryDelaysMs[transientAttempt] < deadline
     ) {
       clearTimeout(timeout);
       if (request.telemetrySink) observe(response.status, response.ok, undefined, retryUsage(response));
@@ -155,14 +148,7 @@ export async function generateGeminiJson(
       continue;
     }
 
-    if (model === MODEL && retryable && response.status !== 429 && request.fallbackOnOverload) {
-      clearTimeout(timeout);
-      if (request.telemetrySink) observe(response.status, false, undefined, retryUsage(response));
-      model = FALLBACK_MODEL;
-      continue;
-    }
-
-    if (!request.fallbackOnOverload) clearTimeout(timeout);
+    if (request.totalTimeoutMs === undefined) clearTimeout(timeout);
     let data: any;
     try { data = await response.json(); }
     catch (error) { observe(response.status, response.ok); throw error; }
@@ -178,7 +164,7 @@ export async function generateGeminiJson(
       status: response.status,
       text,
       data,
-      model,
+      model: MODEL,
     };
   }
 }
