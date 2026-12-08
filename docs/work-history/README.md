@@ -4,7 +4,7 @@
 
 実装の存在、検証の成功、main統合、本番反映を別々に扱います。未確認を完成扱いしません。
 
-更新 (UTC): 2026-12-08T01:44:29.602982+00:00
+更新 (UTC): 2026-12-08T11:51:38.663073+00:00
 
 ## 全案件
 
@@ -673,10 +673,10 @@
 
 リンクとmainの証拠を見直す候補です。収集時点の関連付けに基づきます。
 
-- [MISAKI-VISION-LOUNGE ラウンジ](https://github.com/miyazaki1016/misaki/blob/d04d517160755172950bb6f50f5eecee73d082f4/docs/IMPLEMENTATION_OVERVIEW.md#L106) ／ Draft PR #243 ／ [pr-140](cases/pr-140.md)（検証）
-- [MISAKI-VISION-CONVERSATION 会話](https://github.com/miyazaki1016/misaki/blob/d04d517160755172950bb6f50f5eecee73d082f4/docs/IMPLEMENTATION_OVERVIEW.md#L112) ／ Draft PR #243 ／ [pr-140](cases/pr-140.md)（検証）
-- [MISAKI-VISION-MEMORY 記憶・想い出](https://github.com/miyazaki1016/misaki/blob/d04d517160755172950bb6f50f5eecee73d082f4/docs/IMPLEMENTATION_OVERVIEW.md#L118) ／ Draft PR #243 ／ [pr-193](cases/pr-193.md)（実装）, [pr-66](cases/pr-66.md)（検証）
-- [MISAKI-VISION-RELATIONSHIP 関係の成長](https://github.com/miyazaki1016/misaki/blob/d04d517160755172950bb6f50f5eecee73d082f4/docs/IMPLEMENTATION_OVERVIEW.md#L124) ／ Draft PR #243 ／ [pr-84](cases/pr-84.md)（検証）
+- [MISAKI-VISION-LOUNGE ラウンジ](https://github.com/miyazaki1016/misaki/blob/3d9cc8f2da85418767053ecabaf33eb1c01171e1/docs/IMPLEMENTATION_OVERVIEW.md#L106) ／ Draft PR #243 ／ [pr-140](cases/pr-140.md)（検証）
+- [MISAKI-VISION-CONVERSATION 会話](https://github.com/miyazaki1016/misaki/blob/3d9cc8f2da85418767053ecabaf33eb1c01171e1/docs/IMPLEMENTATION_OVERVIEW.md#L112) ／ Draft PR #243 ／ [pr-140](cases/pr-140.md)（検証）
+- [MISAKI-VISION-MEMORY 記憶・想い出](https://github.com/miyazaki1016/misaki/blob/3d9cc8f2da85418767053ecabaf33eb1c01171e1/docs/IMPLEMENTATION_OVERVIEW.md#L118) ／ Draft PR #243 ／ [pr-193](cases/pr-193.md)（実装）, [pr-66](cases/pr-66.md)（検証）
+- [MISAKI-VISION-RELATIONSHIP 関係の成長](https://github.com/miyazaki1016/misaki/blob/3d9cc8f2da85418767053ecabaf33eb1c01171e1/docs/IMPLEMENTATION_OVERVIEW.md#L124) ／ Draft PR #243 ／ [pr-84](cases/pr-84.md)（検証）
 
 - mainの実装証拠が未確認：MISAKI-VISION-LOUNGE, MISAKI-VISION-CONVERSATION, MISAKI-VISION-RELATIONSHIP
 - 原本のIDが未確認：

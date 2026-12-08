@@ -1,0 +1,25 @@
+{
+  "generated_at": "2026-12-08T11:51:38.663073+00:00",
+  "changes": [
+    {
+      "id": "pr-243",
+      "previous": "5ded04fa5039a9442a6ba96f544bdaf0d7dccd2f55ed2b759c0752e18ae06eec",
+      "revision": "b3b2ec8fc77db2fe24f0187863f5207c461de74442fffa3e681ac976c9901dc3"
+    },
+    {
+      "id": "pr-146",
+      "previous": "e96b96c0b6acf9823cdf03fd73999f7861d5ef96ffd631a5345edfe0c4ff790a",
+      "revision": "2a48b67045a2eff920e2cfb005a5bcafbf85bf0d65ebef64f7dfa4378b33ecce"
+    },
+    {
+      "id": "branch-0632d4cc74411c0e",
+      "previous": "fb0169efd586a7a344ff5ea2718a91aa81f61dec0c3aea3603ec7c3a720dc329",
+      "revision": "19ded80d1b377e33a582b213af62ab2dc1184b7512fcae3049fac0b3a1654f42"
+    },
+    {
+      "id": "branch-55856d7d9f8d2180",
+      "previous": "f515a3f2faa9a18726f90afc0ef61d7e29e10a634b30698b70db3c3a8bad8e8e",
+      "revision": "32eb15b3d54d3b20d2421c41ddc824a8a847edcac22278a43a190265d575b528"
+    }
+  ]
+}
