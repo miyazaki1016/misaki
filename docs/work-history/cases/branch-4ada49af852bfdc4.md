@@ -18,21 +18,13 @@
 
 関連PR：[#245](https://github.com/miyazaki1016/misaki/pull/245)
 
-根拠取得日時 (UTC)：2026-12-07T13:51:58.648110+00:00
+根拠取得日時 (UTC)：2026-12-08T01:44:29.602982+00:00
 
 
 ## 実際の変更処理（コードから抽出）
 
 差分・ソースを参照
 
-- [.github/workflows/development-inventory.yml](https://github.com/miyazaki1016/misaki/blob/f0ea49c76ba74873046ef4d15671740b465856df/.github/workflows/development-inventory.yml)：同一HEADのPR案件に原文収録
-- [docs/DEVELOPMENT_LEDGER.md](https://github.com/miyazaki1016/misaki/blob/f0ea49c76ba74873046ef4d15671740b465856df/docs/DEVELOPMENT_LEDGER.md)：同一HEADのPR案件に原文収録
-- [docs/WORK_RESUME.md](https://github.com/miyazaki1016/misaki/blob/f0ea49c76ba74873046ef4d15671740b465856df/docs/WORK_RESUME.md)：同一HEADのPR案件に原文収録
-- [docs/work-history/curated.json](https://github.com/miyazaki1016/misaki/blob/f0ea49c76ba74873046ef4d15671740b465856df/docs/work-history/curated.json)：同一HEADのPR案件に原文収録
-- [scripts/development_history_evidence.py](https://github.com/miyazaki1016/misaki/blob/f0ea49c76ba74873046ef4d15671740b465856df/scripts/development_history_evidence.py)：同一HEADのPR案件に原文収録
-- [scripts/development_preflight.py](https://github.com/miyazaki1016/misaki/blob/f0ea49c76ba74873046ef4d15671740b465856df/scripts/development_preflight.py)：同一HEADのPR案件に原文収録
-- [tests/test_development_history_evidence.py](https://github.com/miyazaki1016/misaki/blob/f0ea49c76ba74873046ef4d15671740b465856df/tests/test_development_history_evidence.py)：同一HEADのPR案件に原文収録
-- [tests/test_development_preflight.py](https://github.com/miyazaki1016/misaki/blob/f0ea49c76ba74873046ef4d15671740b465856df/tests/test_development_preflight.py)：同一HEADのPR案件に原文収録
 
 ## 検証実行の事実
 
