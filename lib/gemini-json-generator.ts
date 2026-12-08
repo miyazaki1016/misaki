@@ -11,6 +11,7 @@ export type GeminiJsonRequest = {
   timeoutMs?: number;
   transientRetryDelaysMs?: number[];
   timeoutRetryDelaysMs?: number[];
+  totalTimeoutMs?: number;
   responseSchema?: Record<string, unknown>;
   telemetrySink?: GeminiTelemetrySink;
 };
@@ -20,6 +21,7 @@ export type GeminiJsonResponse = {
   status: number;
   text: string | null;
   data: unknown;
+  model: string;
 };
 
 const MODEL = "gemini-3.1-flash-lite";
@@ -86,6 +88,7 @@ export async function generateGeminiJson(
   let transientAttempt = 0;
   let timeoutAttempt = 0;
   let physicalAttempt = 0;
+  const deadline = request.totalTimeoutMs === undefined ? Infinity : performance.now() + request.totalTimeoutMs;
 
   while (true) {
     const attemptNo = ++physicalAttempt;
@@ -101,7 +104,7 @@ export async function generateGeminiJson(
     const controller = new AbortController();
     const timeout = setTimeout(
       () => controller.abort(),
-      request.timeoutMs ?? 30_000
+      Math.min(request.timeoutMs ?? 30_000, Math.max(1, deadline - performance.now()))
     );
 
     let response: Response;
@@ -117,34 +120,39 @@ export async function generateGeminiJson(
       );
       httpLatencyMs = Math.max(0, Math.round(performance.now() - startedAt));
     } catch (error) {
+      clearTimeout(timeout);
       observe(null, false);
       if (
         error instanceof Error &&
         error.name === "AbortError" &&
-        timeoutAttempt < timeoutRetryDelaysMs.length
+        timeoutAttempt < timeoutRetryDelaysMs.length &&
+        performance.now() + timeoutRetryDelaysMs[timeoutAttempt] < deadline
       ) {
         const delayMs = timeoutRetryDelaysMs[timeoutAttempt++];
         await new Promise((resolve) => setTimeout(resolve, delayMs));
         continue;
       }
       throw error;
-    } finally {
-      clearTimeout(timeout);
     }
 
+    const retryable = [429, 502, 503, 504].includes(response.status);
     if (
-      [429, 502, 503, 504].includes(response.status) &&
-      transientAttempt < transientRetryDelaysMs.length
+      retryable &&
+      transientAttempt < transientRetryDelaysMs.length &&
+      performance.now() + transientRetryDelaysMs[transientAttempt] < deadline
     ) {
+      clearTimeout(timeout);
       if (request.telemetrySink) observe(response.status, response.ok, undefined, retryUsage(response));
       const delayMs = transientRetryDelaysMs[transientAttempt++];
       await new Promise((resolve) => setTimeout(resolve, delayMs));
       continue;
     }
 
+    if (request.totalTimeoutMs === undefined) clearTimeout(timeout);
     let data: any;
     try { data = await response.json(); }
     catch (error) { observe(response.status, response.ok); throw error; }
+    finally { clearTimeout(timeout); }
     observe(response.status, response.ok, data?.usageMetadata);
     const text =
       typeof data?.candidates?.[0]?.content?.parts?.[0]?.text === "string"
@@ -156,6 +164,7 @@ export async function generateGeminiJson(
       status: response.status,
       text,
       data,
+      model: MODEL,
     };
   }
 }

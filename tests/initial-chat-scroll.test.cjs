@@ -167,3 +167,27 @@ test("shift-space keyboard navigation also cancels queued follow", () => {
   assert.equal(h.scrollingElement.scrollTop, 1200);
   h.unmount();
 });
+
+test("reply layout changes keep following after a reader returns to latest", () => {
+  const h = setup();
+  h.showBubble();
+  h.flush();
+  h.gesture("touchstart", { touches: [{ clientY: 120 }] });
+  h.gesture("touchmove", { touches: [{ clientY: 150 }] });
+  h.scrollingElement.scrollTop = 250;
+  h.gesture("scroll", {});
+  h.gesture("touchstart", { touches: [{ clientY: 150 }] });
+  h.gesture("touchmove", { touches: [{ clientY: 120 }] });
+  h.scrollingElement.scrollTop = 800;
+  h.gesture("scroll", {});
+
+  // Reply rendering increases the content height before Safari reports a
+  // layout-driven scroll. The reader has already returned to the latest.
+  h.scrollingElement.scrollHeight += 300;
+  h.gesture("scroll", {});
+  h.mutate();
+  h.resize();
+  h.flush();
+  assert.equal(h.scrollingElement.scrollTop, 1500);
+  h.unmount();
+});

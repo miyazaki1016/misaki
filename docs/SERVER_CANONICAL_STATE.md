@@ -1,13 +1,15 @@
 # 根本状態のサーバー正本化（基礎工事）
 
+> 本書は2026-09時点のサーバー正本化の記録。関係性の正本決定は [2026-11-24 追補](CONVERSATION_MATURITY_REVIEW_218.md#2026-11-24-追補関係性の正本決定構造改善の方向進行順) が優先する。
+
 実装開始時に再取得した main: `0679dfa96d71ef9a99d4cfa2f8e997b9a06291e3`。
 正式仕様は IMPLEMENTATION_OVERVIEW.md の0.8とWork引き渡し仕様。今回のPRは本番反映前のレビュー対象。
 
 ## 状態と成功ターン
 
-恒久アカウントは `misaki_relationship_state.intimacy_points` がポイント正本、`misaki_user_conversation_state` が履歴・長期記憶・今日の記憶の正本。チャット生成前にサーバーから読み、成功後のサービス専用RPCで履歴・記憶・時刻・+1・監査イベント・利用記録の完了を一緒に確定する。生成中に別端末やBody Clockが会話を更新した場合は上書きせず失敗として扱い、Freeの利用回数を返す。
+関係性の正本は5軸 v1.1。恒久アカウントのポイント（`misaki_relationship_state.intimacy_points`）は従属層（5軸への候補入力と表示用メーター）。`misaki_user_conversation_state` が履歴・長期記憶・今日の記憶の正本。チャット生成前にサーバーから読み、成功後のサービス専用RPCで履歴・記憶・時刻・+1・監査イベント・利用記録の完了を一緒に確定する。生成中に別端末やBody Clockが会話を更新した場合は上書きせず失敗として扱い、Freeの利用回数を返す。
 
-同じ利用 `request_id` の完了結果は再利用し、再生成・再課金・再加点しない。失敗時の返却は既存RPCを維持し、成功済みリクエストの返却をDBで拒否する。Premiumも成功+1のみ。旧30/80/160の4段階を維持する。
+同じ利用 `request_id` の完了結果は再利用し、再生成・再課金・再加点しない。失敗時の返却は既存RPCを維持し、成功済みリクエストの返却をDBで拒否する。Premiumも成功+1のみ。旧30/80/160の4段階は表示専用の段階として維持する。
 
 通常会話とBody Clockは恒久アカウントの同じ正本を読む。Pushの配送・予定・通知設定と写真selectorVersion 4、55〜210分の間隔は維持。既存conversation → emotion → action triggerを置き換えない。background_push_stateの旧ポイント・記憶列はサーバー生成の互換スナップショットで、ブラウザの値はDB triggerが上書きする。
 

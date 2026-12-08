@@ -1,8 +1,10 @@
 # Gemini provider usage telemetry
 
-Observability only. Source handoff: `docs/GEMINI_UNIT_COST_TELEMETRY_WORK_HANDOFF.md`
-at commit `ed8359319181f20cf73aec87ab75c7a1405264f2` on
-`docs/relationship-v1-2-stage-growth-principles` (not yet on main when implemented).
+Observability only. The recorded facts below describe the telemetry on main.
+
+Historical handoff (unmerged at implementation): [GEMINI_UNIT_COST_TELEMETRY_WORK_HANDOFF.md](https://github.com/miyazaki1016/misaki/blob/ed8359319181f20cf73aec87ab75c7a1405264f2/docs/GEMINI_UNIT_COST_TELEMETRY_WORK_HANDOFF.md),
+archived on `docs/relationship-v1-2-stage-growth-principles` at commit
+`ed8359319181f20cf73aec87ab75c7a1405264f2`.
 
 ## Recorded facts
 

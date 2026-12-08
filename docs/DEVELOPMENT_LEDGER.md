@@ -4,6 +4,41 @@
 
 **案件の状態・担当・次の一手を更新する場所はここ。** 状態を変える際は、確認日・PRやブランチ・該当ファイル・検証証拠を残す。main、本番、実機は別々に判定する。
 
+## エンジン仕様精査 A分類の文書修正（2026-12-04）
+
+- [Issue #250](https://github.com/miyazaki1016/misaki/issues/250) ／ `docs/250-engine-review-a`。着手前照合は [REVIEW_RECORDED・confirmed・success](https://github.com/miyazaki1016/misaki/actions/runs/47312917183)。
+- 文書修正の対象は指摘 #2・#16・#20・#21・#22。指摘 #1 は Muse による復元済み（`4f074285`）。差分とCIを確認して main へ反映し、[Issue #239](https://github.com/miyazaki1016/misaki/issues/239) で Muse に main の独立検証を依頼する。
+
+## LP写真の差し替え（2026-12-04）
+
+- [Issue #240](https://github.com/miyazaki1016/misaki/issues/240) ／ `feat/240-lp-photos`。承認済み6場面の素材を再利用。プロフィールとCTAのスマホ版は文面入りカードを再合成し、朝・仕事終わり・夜・一日の紹介はHTMLで文面を表示。
+- [着手前照合](https://github.com/miyazaki1016/misaki/actions/runs/47158844257) は REVIEW_RECORDED・confirmed・success。ローカルの既存テスト448件成功。
+- 次はDraft PRの最新HEADのCIを確認し、[Issue #239](https://github.com/miyazaki1016/misaki/issues/239)からMuseの独立レビューへ渡す。main統合・本番反映は別工程。
+
+## 本番チャット返信保存403（2026-12-04）
+
+- [Issue #246](https://github.com/miyazaki1016/misaki/issues/246) ／ `fix/246-chat-save-auth-lock`。[着手前照合](https://github.com/miyazaki1016/misaki/actions/runs/47241855725) は REVIEW_RECORDED・公開確定。Issue本文のSHA-256も一致。
+- 9:54 JSTの2件はGemini HTTP 200の後、Supabaseの会話保存RPCが403（`permission denied for table users`）。保存RPC2本と感情適用RPCが共有する登録済みアカウント確認と行ロックを限定関数へ移した。
+- 既存のPGliteフィクスチャで、Authテーブルに直接アクセスできない `service_role` での返信永続化・再試行・感情適用、および匿名・存在しないアカウントの拒否が成功。対象SQLは `supabase/migrations/20261204013000_lock_permanent_chat_account.sql`。
+- 次はDraft PRの最新HEADのCIを確認する。本番DB適用は別途承認。適用後はスマホで返信と再読み込み後の履歴を確認する。
+
+## iPhoneで返信時に過去履歴へ飛ぶ（2026-12-04）
+
+- [Issue #248](https://github.com/miyazaki1016/misaki/issues/248) ／ `fix/248-chat-reply-scroll`。[着手前照合](https://github.com/miyazaki1016/misaki/actions/runs/47259990404) は合格・公開確定・Issue本文のSHA-256一致。
+- 過去履歴から末尾に戻った後も手動スクロール扱いが残り、返信描画に伴うスクロールイベントで末尾への追従が解除される経路を隔離テストで再現。末尾に戻った時点で手動スクロール扱いを解除した。
+- ローカルのスクロール回帰テスト9件成功。Draft PRの最新CI確認後、本番反映の承認を待つ。iPhoneでは返信到着後に最新位置を保つことと、過去履歴の閲覧位置保持を確認する。
+
+## チャット生成のGemini 503対策（2026-12-07）
+
+- [Issue #253](https://github.com/miyazaki1016/misaki/issues/253) ／ [着手前照合](https://github.com/miyazaki1016/misaki/actions/runs/47831925680) は公開確定・成功・依頼SHA-256一致。
+- [PR #40](https://github.com/miyazaki1016/misaki/pull/40) の2秒・5秒リトライと [PR #61](https://github.com/miyazaki1016/misaki/pull/61) の実呼び出し計測を再利用。チャットで過負荷応答が続いた場合のみ Gemini 3.8 Flash に1回切り替え、次の生成は通常の Gemini 3.1 Flash-Lite から開始する。
+- ローカルのGemini計測・回帰テスト8件成功。最新CI確認後に承認済みのmain統合へ進む。本番での実モデル切替と返信の成功は未確認。
+
+## Geminiのモデル切替を撤去（2026-12-07）
+
+- [Issue #255](https://github.com/miyazaki1016/misaki/issues/255) の指示で [PR #254](https://github.com/miyazaki1016/misaki/pull/254) の代替モデルへの切替を撤去。Gemini 3.1 Flash-Lite での2秒・5秒の再試行、チャット生成の40秒の時間枠、計測を維持する。
+- [着手前照合](https://github.com/miyazaki1016/misaki/actions/runs/47834407999) は合格・公開確定。本文SHA-256一致。ローカルのGemini関連テスト8件成功。次はDraft PRのCIを確認する。
+
 ## 中断と再開のチェックポイント（正本）
 
 親目的は [Issue #102](https://github.com/miyazaki1016/misaki/issues/102)。既存の忘れ物棚卸しを再利用し、「エンジン総点検」自体を未完了のまま追跡する。[中断・復帰の手順](WORK_RESUME.md)に従う。自動生成物は候補表示であり、この正本の状態を書き換えない。
@@ -100,20 +135,37 @@
       }
     },
     {
+      "issue": 244,
+      "goal": "着手前照合と構想・思想継承の統合",
+      "status": "review",
+      "updated": "2026-12-04",
+      "pause_reason": "",
+      "blocked_by": [],
+      "next": "最新HEADの必要CIとMuse独立レビューを確認し、指摘対応後に同じHEADを再検証する。",
+      "completion": "両案件の必要CIとMuseレビュー合格、main統合後の棚卸し・着手前照合確認、窓口報告。",
+      "evidence": [
+        "https://github.com/miyazaki1016/misaki/issues/244",
+        "https://github.com/miyazaki1016/misaki/actions/runs/47177389489",
+        "https://github.com/miyazaki1016/misaki/pull/243",
+        "https://github.com/miyazaki1016/misaki/pull/245"
+      ]
+    },
+    {
       "issue": 242,
       "goal": "美咲のラウンジ・会話・記憶／想い出・関係の成長の原点と判断を、担当交代後にGitHubから復元できるようにする",
       "status": "active",
-      "updated": "2026-12-04",
+      "updated": "2026-12-08",
       "blocked_by": [],
-      "next": "Draft PRの最新HEADで必要なCIを確認する。次に保存命令のない構想相談で根拠付き保存を実測し、別の通常チャットにIssue #242だけを渡して決定・提案・次の作業・許可範囲の復元を確認する。",
+      "next": "Draft PR #243 の最新HEADの必要CIを確認する。GitHub連携済みの通常チャットで自発保存と別チャット復元を実施し、Museの独立レビュー後に所有者承認に基づいてmainへ統合する。",
       "completion": "GitHub再取得、最新HEADの必要CI全成功、自発保存と独立した通常チャットの復元の証拠を記録し、Issue #239でMuseへ報告する。",
       "evidence": [
         "https://github.com/miyazaki1016/misaki/issues/242",
         "https://github.com/miyazaki1016/misaki/actions/runs/47164115854",
         "https://github.com/miyazaki1016/misaki/blob/docs/misaki-vision-continuity-242/docs/IMPLEMENTATION_OVERVIEW.md#構想思想の継承",
-        "https://github.com/miyazaki1016/misaki/pull/243"
+        "https://github.com/miyazaki1016/misaki/pull/243",
+        "https://github.com/miyazaki1016/misaki/actions/runs/47966671432"
       ],
-      "review_when": "独立した通常チャットの試験結果が得られた時点で再確認。mainマージ、本番、DB、権限、外部設定、アプリ機能、さきどりへの書き込みは別途承認。",
+      "review_when": "通常チャットの試験証拠およびMuseの最新HEADレビュー取得時。ブラウザは未ログインのため試験は未実施。",
       "stages": {
         "implementation": {
           "status": "unconfirmed"
@@ -136,7 +188,8 @@
             "https://github.com/miyazaki1016/misaki/issues/242"
           ]
         }
-      }
+      },
+      "pause_reason": ""
     }
   ]
 }
@@ -149,6 +202,8 @@
 確認時点のmainとVercel本番は `0ee6f9f049a31f91156b0de34545470557244117`。[本番 READY](https://vercel.com/kishibojim/misaki/5Zpay79JVidarHBgn8wkXoxWfDC4)。ローカル回帰420/420、型検査、ビルド成功。同SHAのGitHub回帰CIは未確認。着手前照合は[成功](https://github.com/miyazaki1016/misaki/actions/runs/44467555727)。
 
 PR #193 のDB変更5本が未適用。旧RPC撤去と登録確認時の期限切れデータ処理があるため、同等スキーマでの移行試験、Next・Edgeの協調切替、既存データと忘却状態の保全方法の確認から再開する。Body Clock v11と5分cronは稼働、感情回収は専用シークレットと定期起動が未設定。実Gemini、実Auth、Body Clock同時実行、感情回収、Safariの受入は未完了。親の完成条件は継続。
+
+> 2026-12-04 追記：上記の「Body Clock v11と5分cronは稼働」は当時の記録。[エンジン台帳 §7 の後日の実測](ENGINE_LEDGER.md#7-自律行動body-clock)では、配送・試行記録は2026-09-26が最後で、2026-11-01以降は0件。現在のcron稼働や配送対象の有無は、この記録だけでは判別できない。
 
 ## 再開時に見る案件
 

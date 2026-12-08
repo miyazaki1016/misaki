@@ -148,7 +148,7 @@ Issueの結果コメントから実行IDを読める場合は、利用者にサ�
 ## 守る運用ルール
 
 - ユーザー間の記憶は分離。キャラクター間は参加・目撃・明示共有の範囲だけ参照する。
-- 匿名の記憶は作成から24時間を基準にし、再会話で延長しない。登録への移行は同意を前提にする。現行実装の状態は案件の証拠を確認する。
+- 匿名の状態は最終の会話・編集から24時間。Body Clock の自発送信では延長しない。登録への移行は同意を前提にする。現行実装の状態は案件の証拠を確認する。
 - ラウンジ、匿名セッション、会話、記憶の変更では既存の設計と回帰条件を先に確認する。
 - 検討・研究がmainにない場合は、ブランチとファイルの所在を台帳に登録する。詳細が別ブランチにある場合は、そのブランチを取得して確認する。
 - 自動棚卸しは差分と確認候補を出す。完了・本番反映・実機確認を自動認定しない。
@@ -244,7 +244,7 @@ PRはDraftを維持。merge/Production migration/Edge適用なし。実モデル
 4. 訂正再学習: 旧値を忘れた後に別の新値を教え直した場合、新値だけを学習し旧値を復活させない。
 5. UI× Hard Delete: Memory UIの×で対象memoryが消え、その後のRecall・通常replyでもhistoryから復活しない。会話履歴そのものが物理削除されたとは判定しない。
 6. 匿名連続性: 匿名でForget→メール保存/checkpoint→保存再試行→恒久化→別端末復元後もcontrolが1回だけ引き継がれ、対象memoryが復活しない。
-7. Body Clock/proactive: active Forget対象を自発メッセージ、life context、persona traitから持ち出さない。既存の配送間隔・Push・写真・Relationship挙動を変えない。
+7. Body Clock/proactive: active Forget対象を自発メッセージ、ユーザー生活事実、persona traitから持ち出さない。既存の配送間隔・Push・写真・Relationship挙動を変えない。
 8. 失敗系: Forget/control保存失敗を成功表示しない。Freeは既存refund契約を守り、成功済requestはrefundしない。古いpre-Forget receipt/replayは409で再配信しない。
 9. 無関係保持: 同名・部分一致・別事実を誤って消さず、対象外memory/contextを保持する。
 10. 実画面: iPhone/PCの実ブラウザでMemory削除確認文言、Forget応答、再学習確認、エラー表示に破綻がない。

@@ -120,3 +120,29 @@ test("runtime call classifications and verified server identity cover all three 
   for (const kind of ["relationship_analyzer", "critical_validator"]) assert.match(runtime, new RegExp(`createGeminiTelemetrySink\\("${kind}"`));
   assert.doesNotMatch(chat + runtime, /createGeminiTelemetrySink\("(proactive_reply|body_clock|image_generation)"/);
 });
+
+test("chat retries overload twice using only the primary model", async () => {
+  const original = globalThis.fetch;
+  const attempts: GeminiAttempt[] = [];
+  const models: string[] = [];
+  const statuses = [503, 503, 503, 503, 503, 200];
+  globalThis.fetch = async (url) => {
+    models.push(String(url).split("/models/")[1].split(":")[0]);
+    return response(statuses[models.length - 1]);
+  };
+  const chat = {
+    ...request,
+    totalTimeoutMs: 40_000,
+    transientRetryDelaysMs: [0, 0],
+    telemetrySink: (attempt: GeminiAttempt) => { attempts.push(attempt); },
+  };
+  try {
+    assert.equal((await generateGeminiJson(chat)).status, 503);
+    assert.equal(models.length, 3);
+    assert.equal((await generateGeminiJson(chat)).ok, true);
+    assert.deepEqual(models, Array(6).fill(GEMINI_CHAT_MODEL));
+    assert.deepEqual(attempts.map(attempt => attempt.model), models);
+    assert.deepEqual(attempts.map(attempt => attempt.http_status), statuses);
+    assert.deepEqual(attempts.map(attempt => attempt.attempt_no), [1, 2, 3, 1, 2, 3]);
+  } finally { globalThis.fetch = original; }
+});

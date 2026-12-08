@@ -463,7 +463,10 @@
       "conclusion": "日本語見出しは変更目的の案内。受入完了・本番反映の認定ではない。差分・検証・残課題を原本で確認。",
       "evidence": [
         "https://github.com/miyazaki1016/misaki/pull/66"
-      ]
+      ],
+      "vision_links": {
+        "MISAKI-VISION-MEMORY": "検証"
+      }
     },
     "67": {
       "summary": "関係性IDの永続性・継続性・移行を監査する案",
@@ -589,7 +592,10 @@
       "conclusion": "日本語見出しは変更目的の案内。受入完了・本番反映の認定ではない。差分・検証・残課題を原本で確認。",
       "evidence": [
         "https://github.com/miyazaki1016/misaki/pull/84"
-      ]
+      ],
+      "vision_links": {
+        "MISAKI-VISION-RELATIONSHIP": "検証"
+      }
     },
     "85": {
       "summary": "experiment: 5軸の中間成長を表現するInterpreter比較案（本番未接続）",
@@ -975,7 +981,11 @@
       "conclusion": "日本語見出しは変更目的の案内。受入完了・本番反映の認定ではない。差分・検証・残課題を原本で確認。",
       "evidence": [
         "https://github.com/miyazaki1016/misaki/pull/140"
-      ]
+      ],
+      "vision_links": {
+        "MISAKI-VISION-LOUNGE": "検証",
+        "MISAKI-VISION-CONVERSATION": "検証"
+      }
     },
     "141": {
       "summary": "確認済みの台帳・main運用索引への事実更新案を完成",
@@ -1166,6 +1176,11 @@
         "https://github.com/miyazaki1016/emergencyalert/actions/runs/42746003789",
         "https://github.com/miyazaki1016/emergencyalert/compare/7e61e6c7fc653735dcc327fa2e1ade34beb4dab1...56fe1fc85725c7f88931e5e77ed353a540a2e5eb"
       ]
+    },
+    "193": {
+      "vision_links": {
+        "MISAKI-VISION-MEMORY": "実装"
+      }
     }
   }
 }

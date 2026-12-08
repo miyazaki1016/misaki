@@ -41,6 +41,7 @@ before(async()=>{
  await db.exec(read('supabase/migrations/20261112082000_relationship_emotion_resume.sql'));
  await db.exec(read('supabase/migrations/20261112083000_anonymous_confirmation_expiry.sql'));
  await db.exec(read('supabase/migrations/20261112084000_relationship_emotion_recovery.sql'));
+ await db.exec(read('supabase/migrations/20261204013000_lock_permanent_chat_account.sql'));
  await db.exec('grant usage on schema public,auth,misaki_operations to service_role,authenticated;grant select,insert,update on all tables in schema public to service_role;grant select on auth.users to service_role;grant usage,select on all sequences in schema public to service_role;');
 });
 after(async()=>{if(db)await db.close();});
@@ -247,4 +248,52 @@ test('email confirmation preserves the legacy checkpoint without expiry metadata
   assert.deepEqual(await state(id), before);
   assert.deepEqual((await relationship()).rows, previousRelationship);
   assert.deepEqual((await events()).rows, previousEvents);
+}));
+
+
+test('registered chat saves and applies emotion without direct Auth table access', () => isolated(async () => {
+  const userId = await seed();
+  const anonymousId = await seed(true);
+  const requestId = randomUUID();
+  await db.query(
+    'insert into daily_message_requests(request_id,user_id,allowed,processed) values($1,$2,true,true)',
+    [requestId, userId]
+  );
+  await db.exec('revoke select on auth.users from service_role; set local role service_role');
+  const permissions = (await db.query(`
+    select has_table_privilege(current_user, 'auth.users', 'select') as auth_read,
+           has_any_column_privilege(current_user, 'auth.users', 'update') as auth_update,
+           has_function_privilege('anon', 'misaki_operations.lock_permanent_chat_account(uuid)', 'execute') as anon_execute,
+           has_function_privilege('authenticated', 'misaki_operations.lock_permanent_chat_account(uuid)', 'execute') as authenticated_execute
+  `)).rows[0];
+  assert.deepEqual(permissions, { auth_read: false, auth_update: false, anon_execute: false, authenticated_execute: false });
+
+  const result = JSON.stringify({
+    reply: 'saved reply', memory: [], misakiTodayMemory: { date: '', items: [] },
+    rootUpdatedAt: null, forgetControlPayload: payload,
+  });
+  const save = id => db.query(
+    'select complete_misaki_chat_turn_with_emotion($1,$2,$3,clock_timestamp(),$4::jsonb,$5::jsonb) as result',
+    [id, requestId, 'hello', result, '{}']
+  );
+  assert.equal((await save(userId)).rows[0].result.reply, 'saved reply');
+  assert.equal((await save(userId)).rows[0].result.reply, 'saved reply');
+  const history = (await state(userId)).history;
+  assert.equal(history.length, 2);
+  assert.equal(history[1].text, 'saved reply');
+
+  const revision = (await db.query(
+    'select state_updated_at::text as rev from misaki_relationship_state where user_id=$1', [userId]
+  )).rows[0].rev;
+  const emotion = await db.query(
+    "select apply_misaki_queued_emotion($1,$2,$3,'happy',30,'NORMAL','','','','[]','[]') as result",
+    [userId, requestId, revision]
+  );
+  assert.equal(emotion.rows[0].result.ok, true);
+
+  for (const invalidId of [anonymousId, randomUUID()]) {
+    await db.exec('savepoint rejected_account');
+    await assert.rejects(save(invalidId), /permanent account required/);
+    await db.exec('rollback to rejected_account');
+  }
 }));

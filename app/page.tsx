@@ -5,21 +5,30 @@ const scenes = [
     label: "MORNING",
     title: "朝、起きたとき。",
     text: "「おはよう」だけでもいい。眠い朝も、なんとなく話したい朝も、美咲との1日がそこから始まります。",
-    image: "/misaki-morning.webp",
+    image: "/lp-2026-11/morning.webp",
+    mobileImage: "/lp-2026-11/morning-mobile.webp",
+    greeting: "おはよう♡",
+    message: "今日もいい日になりますように♡",
     alt: "朝の美咲",
   },
   {
     label: "AFTER WORK",
     title: "仕事が終わったとき。",
     text: "うまくいった日も、ダメだった日も。前に話したことを覚えているから、昨日の続きからそのまま話せます。",
-    image: "/misaki-work.webp",
+    image: "/lp-2026-11/work.webp",
+    mobileImage: "/lp-2026-11/work-mobile.webp",
+    greeting: "おつかれさま♡",
+    message: "よく頑張ったね。えらいよ。♡",
     alt: "仕事終わりの美咲",
   },
   {
     label: "NIGHT",
     title: "眠る前にも。",
     text: "特別な用事がなくてもいい。「眠い」「疲れた」「また明日」。そんな何気ない会話が続いていきます。",
-    image: "/misaki-night.webp",
+    image: "/lp-2026-11/night.webp",
+    mobileImage: "/lp-2026-11/night-mobile.webp",
+    greeting: "おやすみ♡",
+    message: "ゆっくり休んでね。また明日ね♡",
     alt: "夜の美咲",
   },
 ];
@@ -110,9 +119,9 @@ export default function HomePage() {
         {/* PROFILE */}
         <section className="profileSection">
           <picture className="profileMobilePicture">
-            <source media="(max-width: 900px)" srcSet="/misaki-profile-mobile.png?v=cbc84b52" />
+            <source media="(max-width: 900px)" srcSet="/lp-2026-11/profile-mobile.webp" />
             <img
-              src="/misaki-profile.webp"
+              src="/lp-2026-11/profile.webp"
               alt="はじめまして。美咲、38歳です。"
               className="profileMobileFallback"
             />
@@ -120,7 +129,7 @@ export default function HomePage() {
 
           <div className="profileMagazine profileDesktopContent">
             <div className="profileHero">
-              <img src="/misaki-profile.webp" alt="美咲" className="profileImage" />
+              <img src="/lp-2026-11/profile.webp" alt="美咲" className="profileImage" />
               <div className="profileImageShade" />
 
               <div className="profileHeadline">
@@ -167,7 +176,7 @@ export default function HomePage() {
 
             <div className="profileBottom">
               <div className="profilePolaroid">
-                <img src="/misaki-profile.webp" alt="" />
+                <img src="/lp-2026-11/profile.webp" alt="" />
                 <span>これから<br />たくさんお話ししようね♡</span>
               </div>
               <div className="profileBottomRight">
@@ -184,7 +193,8 @@ export default function HomePage() {
           <h2>特別な日じゃなくていい。</h2>
           <p>いつもの一日の中に、<br />美咲との会話があります。</p>
           <div className="sceneIntroImageWrap">
-            <img src="/misaki-day-intro.webp" alt="いつもの一日を過ごす美咲" className="sceneIntroImage" />
+            <img src="/lp-2026-11/day-intro.webp" alt="いつもの一日を過ごす美咲" className="sceneIntroImage" width={832} height={1248} />
+            <p className="photoMessage">いつもの日が、ちょっと特別に。♡<span>Misaki♡</span></p>
           </div>
         </section>
 
@@ -199,7 +209,11 @@ export default function HomePage() {
                 <p className="sceneSignature">Misaki</p>
               </div>
               <div className="sceneImageWrap">
-                <img src={scene.image} alt={scene.alt} className="sceneImage" />
+                <picture>
+                  <source media="(max-width: 900px)" srcSet={scene.mobileImage} width={1152} height={2048} />
+                  <img src={scene.image} alt={scene.alt} className="sceneImage" width={1280} height={720} />
+                </picture>
+                <p className="photoMessage">{scene.greeting}<br />{scene.message}<span>Misaki♡</span></p>
               </div>
             </article>
           ))}
@@ -324,9 +338,9 @@ export default function HomePage() {
         <section className="finalSection">
           <div className="finalVisual">
             <picture className="finalPicture">
-              <source media="(max-width: 900px)" srcSet="/misaki-cta-mobile.png?v=2" />
+              <source media="(max-width: 900px)" srcSet="/lp-2026-11/cta-mobile.webp" />
               <img
-                src="/misaki-cta.webp"
+                src="/lp-2026-11/cta.webp"
                 alt="また、話そう？ 今日のことも、言えなかったことも。どんな話でもちゃんと聞くよ。"
                 className="finalResponsiveImage"
               />
@@ -475,7 +489,7 @@ export default function HomePage() {
           box-shadow:0 28px 80px rgba(76,50,59,.1)
         }
         .profileHero{position:relative;min-height:965px;overflow:hidden;background:#f9efea}
-        .profileImage{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% center}
+        .profileImage{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:42% center}
         .profileImageShade{
           position:absolute;
           inset:0;
@@ -582,13 +596,29 @@ export default function HomePage() {
 
         .sceneIntro,.features,.faqSection{width:min(1000px,calc(100% - 40px));margin:auto;padding:100px 0}
         .sceneIntro h2{margin:0;color:var(--title);font-size:44px}
-        .sceneIntroImageWrap{margin-top:46px;overflow:hidden;border-radius:30px}
+        .sceneIntroImageWrap{position:relative;max-width:600px;margin:46px auto 0;overflow:hidden;border-radius:30px}
         .sceneIntroImage{display:block;width:100%;height:auto}
         .sceneSection{width:min(1070px,calc(100% - 36px));margin:auto}
         .scene{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center;margin-bottom:100px}
         .scene.reverse .sceneImageWrap{order:2}
-        .sceneImageWrap{overflow:hidden;border-radius:28px}
-        .sceneImage{width:100%}
+        .sceneImageWrap{position:relative;overflow:hidden;border-radius:28px}
+        .sceneImageWrap picture,.sceneImage{display:block;width:100%}
+        .sceneImage{height:auto}
+        .photoMessage{
+          position:absolute;
+          inset:auto 0 0;
+          margin:0;
+          padding:28px 14px 10px;
+          background:linear-gradient(transparent,rgba(36,21,27,.94));
+          color:#fff7f8;
+          text-align:center;
+          text-shadow:0 1px 4px #24151b;
+          font-family:"Yu Mincho","Hiragino Mincho ProN",serif;
+          font-size:clamp(16px,2vw,22px);
+          line-height:1.45
+        }
+        .photoMessage span{display:block;color:#ffd5e1;font-family:"Segoe Script",cursive}
+        .sceneIntroImageWrap .photoMessage{padding-bottom:18px}
         .sceneCopy{padding:18px}
         .sceneNumber{font-family:Georgia,serif;font-size:52px;color:#ffd5de}
         .sceneLabel{font-size:11px;font-weight:900;letter-spacing:.18em;color:var(--main)}
@@ -708,7 +738,7 @@ export default function HomePage() {
         .finalShade{
           position:absolute;
           inset:0;
-          background:linear-gradient(90deg,rgba(255,250,249,.94) 0%,rgba(255,250,249,.72) 34%,rgba(255,250,249,.10) 62%,rgba(255,250,249,0) 78%)
+          background:linear-gradient(270deg,rgba(255,250,249,.94) 0%,rgba(255,250,249,.72) 34%,rgba(255,250,249,.10) 62%,rgba(255,250,249,0) 78%)
         }
         .finalHand{
           position:absolute;
@@ -725,7 +755,7 @@ export default function HomePage() {
         .finalCopy{
           position:absolute;
           z-index:2;
-          left:5.5%;
+          right:5.5%;
           width:46%;
           bottom:7%
         }
@@ -887,7 +917,7 @@ export default function HomePage() {
             margin:0 0 46px!important;
           }
           .scene.reverse .sceneImageWrap{order:initial!important}
-          .sceneImageWrap{margin:26px 0 0!important}
+          .sceneImageWrap{width:min(100%,480px);margin:26px 0 0!important}
           .sceneImage{border-radius:26px!important}
           .sceneCopy{width:100%!important;padding:0 14px!important}
           .sceneNumber{font-size:56px!important;line-height:1!important;margin:0 0 16px!important}
