@@ -133,6 +133,22 @@
           ]
         }
       }
+    },
+    {
+      "issue": 244,
+      "goal": "着手前照合と構想・思想継承の統合",
+      "status": "review",
+      "updated": "2026-12-04",
+      "pause_reason": "",
+      "blocked_by": [],
+      "next": "最新HEADの必要CIとMuse独立レビューを確認し、指摘対応後に同じHEADを再検証する。",
+      "completion": "両案件の必要CIとMuseレビュー合格、main統合後の棚卸し・着手前照合確認、窓口報告。",
+      "evidence": [
+        "https://github.com/miyazaki1016/misaki/issues/244",
+        "https://github.com/miyazaki1016/misaki/actions/runs/47177389489",
+        "https://github.com/miyazaki1016/misaki/pull/243",
+        "https://github.com/miyazaki1016/misaki/pull/245"
+      ]
     }
   ]
 }
@@ -394,7 +410,7 @@ PR #193 のDB変更5本が未適用。旧RPC撤去と登録確認時の期限切
 | #238 | #237 第四段階 4-1：信頼済み認証主体・時計・準備前認可 | open | `d82aef77f2fe261ca7e3d7140b1847a20e2c8aca` | 2026-12-03T14:40:45Z |
 | #241 | 美咲LPの承認済み写真6場面を差し替え | merged | `c4f5e43838ebd0585fd3f77d50a4bbb8f01c1cdf` | 2026-12-03T19:33:44Z |
 | #243 | 美咲の構想・思想継承を既存の総覧と開発台帳につなぐ | open | `d04d517160755172950bb6f50f5eecee73d082f4` | 2026-12-03T17:40:49Z |
-| #245 | 着手前照合と構想・思想継承を統合 | open | `f0ea49c76ba74873046ef4d15671740b465856df` | 2026-12-03T18:58:00Z |
+| #245 | 着手前照合と構想・思想継承を統合 | merged | `f0ea49c76ba74873046ef4d15671740b465856df` | 2026-12-08T01:44:14Z |
 | #247 | 返信保存の403を修正｜登録済みアカウントの行ロックを限定 | merged | `5672d5ddb92bbe5fac693b9924288e7799631773` | 2026-12-04T01:29:23Z |
 | #249 | iPhoneで返信表示時にチャット末尾への追従が切れる問題を修正 | merged | `7a18a8ded97a58f6e56a92c4dfe87ee629cd3d0c` | 2026-12-04T03:37:33Z |
 | #251 | 美咲エンジン仕様精査 A分類の文書修正（全6件） | merged | `0e8863aa493b29ea0f21fc03ab50cacee1fe0584` | 2026-12-04T10:12:21Z |
