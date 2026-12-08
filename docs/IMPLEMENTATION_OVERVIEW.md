@@ -11,6 +11,7 @@
 | 知りたいこと | 開く場所 |
 | --- | --- |
 | **着手前に必ず見る：過去の日本語開発履歴** | [両プロジェクト共通の検索画面](https://miyazaki1016.github.io/misaki/history.html) · [運用手順](WORK_HISTORY_OPERATIONS.md) |
+| 美咲の体験・判断理由・保留事項 | [構想・思想の継承](#構想思想の継承) |
 | 案件の現在地・証拠・次の一手 | [開発台帳](DEVELOPMENT_LEDGER.md) |
 | 自分の判断待ち・担当への引き継ぎ | [美咲 × アメふる承認ボード](https://miyazaki1016.github.io/misaki/) |
 | PR・ブランチの自動棚卸し | [GitHub Actions](https://github.com/miyazaki1016/misaki/actions) → 最新成功の `development-inventory` |
@@ -88,6 +89,61 @@ Issueの結果コメントから実行IDを読める場合は、利用者にサ�
 ラウンジと会話、記憶・関係性、開発の引き継ぎ。 案件の進捗は[開発台帳](DEVELOPMENT_LEDGER.md)を参照。
 
 [記憶・自律性の設計](MEMORY_AUTONOMY_PUBLIC_OVERVIEW_20261030.md) · [共通の開発管理総覧](DEVELOPMENT_MANAGEMENT_OVERVIEW.md)
+
+## 構想・思想の継承
+
+美咲の原点は「あなたの生活を覚えている人」との関係を初対面から育てる体験にある。会話で知った事実や一緒に経験した出来事が、次の会話の距離感や行動につながる。仕事や生活の理解はユーザーが話す文脈に沿って使う。市場展開順や価格は当時の仮説として保存する。対象は依頼された下記4領域。旧総覧の技術履歴・対象外の構想は固定版からたどれる。 [旧総覧の製品ビジョン](https://github.com/miyazaki1016/misaki/blob/fc1424ec1649fd73b1c6e89d2122cd7df5c13038/docs/IMPLEMENTATION_OVERVIEW.md#L43-L59) · [旧総覧の会話原則](https://github.com/miyazaki1016/misaki/blob/fc1424ec1649fd73b1c6e89d2122cd7df5c13038/docs/IMPLEMENTATION_OVERVIEW.md#L733-L754) · [現行総覧の体験定義](https://github.com/miyazaki1016/misaki/blob/17111257b877ad99517819f6083c041cf2a28880/docs/IMPLEMENTATION_OVERVIEW.md#L1-L3)
+
+### 旧資料と継承先の対応
+
+| 領域と継承先 | 旧資料・関連原本 | 判断の背景 |
+| --- | --- | --- |
+| [ラウンジ](#ラウンジ) | [一人のMVPと複数キャラの将来像](https://github.com/miyazaki1016/misaki/blob/fc1424ec1649fd73b1c6e89d2122cd7df5c13038/docs/IMPLEMENTATION_OVERVIEW.md#L51-L59) · [動画2種と試作](https://github.com/miyazaki1016/misaki/blob/fc1424ec1649fd73b1c6e89d2122cd7df5c13038/docs/IMPLEMENTATION_OVERVIEW.md#L3980-L3999) · [一人を優先](https://github.com/miyazaki1016/misaki/blob/fc1424ec1649fd73b1c6e89d2122cd7df5c13038/docs/IMPLEMENTATION_OVERVIEW.md#L4004-L4008) | 入口と演出で来訪を伝え、最初の会話へ進める。複数キャラを追加できる余地を保つ。 |
+| [会話](#会話) | [製品原則](https://github.com/miyazaki1016/misaki/blob/fc1424ec1649fd73b1c6e89d2122cd7df5c13038/docs/IMPLEMENTATION_OVERVIEW.md#L733-L754) · [仕事の理解](https://github.com/miyazaki1016/misaki/blob/fc1424ec1649fd73b1c6e89d2122cd7df5c13038/docs/IMPLEMENTATION_OVERVIEW.md#L108-L119) · [当時の通常返信の修正](https://github.com/miyazaki1016/misaki/blob/fc1424ec1649fd73b1c6e89d2122cd7df5c13038/docs/IMPLEMENTATION_OVERVIEW.md#L4055-L4059) | 会話から知った仕事や生活を理解し、返信・自発行動を同じ人格でつなぐ。 |
+| [記憶・想い出](#記憶想い出) | [人格・記憶・共有範囲](https://github.com/miyazaki1016/misaki/blob/fc1424ec1649fd73b1c6e89d2122cd7df5c13038/docs/IMPLEMENTATION_OVERVIEW.md#L76-L84) · [段階計画](https://github.com/miyazaki1016/misaki/blob/a4ea7b00da0f213bb865a40044b46d6973f859dd/docs/MEMORY_AUTONOMY_PHASE0_20261030.md) | 事実、キャラから見た経験の意味、一時の感情、長期関係を分ける。 |
+| [関係の成長](#関係の成長) | [旧総覧の関係モデル](https://github.com/miyazaki1016/misaki/blob/fc1424ec1649fd73b1c6e89d2122cd7df5c13038/docs/IMPLEMENTATION_OVERVIEW.md#L86-L106) · [PR #84の5軸レビュー](https://github.com/miyazaki1016/misaki/blob/8a7f467761f9c5b42be4bb375d616eec67d47c7c/docs/IMPLEMENTATION_OVERVIEW.md) | 実際の会話と相互の経験を根拠に、距離感や振る舞いを育てる。 |
+
+### ラウンジ
+
+- **決定の記録**　旧総覧は当面美咲一人の体験を完成させ、複数キャラの拡張点を維持する方針と、約21秒の縦型オープニングVer.2を採用した制作判断を記録する。採用者の直接発言は未確認。短尺のキャラループと、来訪から会話へ進むオープニングは別素材。 [一人優先の記録](https://github.com/miyazaki1016/misaki/blob/fc1424ec1649fd73b1c6e89d2122cd7df5c13038/docs/IMPLEMENTATION_OVERVIEW.md#L4004-L4008) · [制作判断の記録](https://github.com/miyazaki1016/misaki/blob/fc1424ec1649fd73b1c6e89d2122cd7df5c13038/docs/IMPLEMENTATION_OVERVIEW.md#L3980-L3987)
+- **AI・外部レビューの提案／保留**　約8秒版とのA/Bや初回来訪の演出を後の来訪に回す案は提案。正式キャラの追加時期・選択方式・人数、美咲以外4人の設定正本は未確認。仮表示は人格実装の証拠には使わない。 [旧レビュー](https://github.com/miyazaki1016/misaki/blob/fc1424ec1649fd73b1c6e89d2122cd7df5c13038/docs/IMPLEMENTATION_OVERVIEW.md#L3984-L3987) · [設定の確認状況](https://github.com/miyazaki1016/misaki/blob/a4ea7b00da0f213bb865a40044b46d6973f859dd/docs/CHARACTER_SETTINGS_STATUS_20261030.md)
+- **実装・検証**　mainのラウンジHTMLは美咲一人の選択と動画／スキップから会話への導線を持つ。PR #140のテストは初回・再訪・動画失敗・ストレージ拒否時の遷移をカバー。同PR時点のiPhone Safari実機受入は未確認。 [mainのラウンジ](https://github.com/miyazaki1016/misaki/blob/17111257b877ad99517819f6083c041cf2a28880/public/lounge/index.html) · [PR #140のテスト](https://github.com/miyazaki1016/misaki/blob/0ba21aabc7c0abb0fd1e629400a3e2376577db8d/tests/lounge-entry.test.cjs) · [当時のCI](https://github.com/miyazaki1016/misaki/actions/runs/41470170973)
+
+### 会話
+
+- **決定の記録**　旧総覧の長期設計は生活を継続して理解し、その話題に必要な仕事知識だけを使う。生活や関係を会話で知る原則は確認済み。個々のコンテキストの採否・重みをユーザーが確定した一次記録は未確認。通常返信ではユーザーに返事をしている発話場面を明示し、自発行動との文脈混線を防ぐ判断が記録されている。 [長期構想](https://github.com/miyazaki1016/misaki/blob/fc1424ec1649fd73b1c6e89d2122cd7df5c13038/docs/IMPLEMENTATION_OVERVIEW.md#L43-L57) · [話題と仕事知識](https://github.com/miyazaki1016/misaki/blob/fc1424ec1649fd73b1c6e89d2122cd7df5c13038/docs/IMPLEMENTATION_OVERVIEW.md#L108-L119) · [通常返信の経緯](https://github.com/miyazaki1016/misaki/blob/fc1424ec1649fd73b1c6e89d2122cd7df5c13038/docs/IMPLEMENTATION_OVERVIEW.md#L4055-L4059)
+- **AIの提案／保留**　調律実験室で実応答の反例を集めて採否を決める案がある。プロンプトの差と実応答の品質は別に確かめる。文脈選定・調律・軽量化の実経路受入や実モデルの品質は今回未確認。 [会話育成実験計画](https://github.com/miyazaki1016/misaki/blob/ef5bd23246a75b02a0df60302263f971de061843/docs/CONVERSATION_TUNING_LAB_PLAN_20261015.md)
+- **実装・検証**　PR #140の通常返信テストは発話場面の契約を検査。mainの3ブロック試験は採否・調律・軽量化の結果を模擬生成で検証する。本番会話やGeminiへの接続をこの試験から推定しない。 [発話場面のテスト](https://github.com/miyazaki1016/misaki/blob/0ba21aabc7c0abb0fd1e629400a3e2376577db8d/tests/conversation-turn-context.test.ts) · [mainの3ブロック隔離試験](https://github.com/miyazaki1016/misaki/blob/17111257b877ad99517819f6083c041cf2a28880/tests/three-block-one-pass.test.ts) · [統合PR #230](https://github.com/miyazaki1016/misaki/pull/230)
+
+### 記憶・想い出
+
+- **ユーザー確定の記録**　PR #100の設計は匿名の各情報を作成から24時間で失効させ、端末での履歴表示とAIの想起を分離し、メール登録で失効済み情報を復活させない仕様をユーザー決定として記録。PR #101の台帳は開発方針と段階順をユーザー承認済みと記録。個人の会話・記憶はユーザー間で分離し、キャラ間の参照は参加・目撃・明示共有の範囲に限る。 [匿名記憶のユーザー仕様](https://github.com/miyazaki1016/misaki/blob/1e48f266cf40b51220bf9197006d8b939fb00b9e/docs/ANONYMOUS_MEMORY_24H_DESIGN_20261030.md) · [計画の承認記録](https://github.com/miyazaki1016/misaki/blob/a4ea7b00da0f213bb865a40044b46d6973f859dd/docs/DEVELOPMENT_REGISTRY.md) · [現行の原則](https://github.com/miyazaki1016/misaki/blob/17111257b877ad99517819f6083c041cf2a28880/docs/IMPLEMENTATION_OVERVIEW.md#L92-L98)
+- **AIの提案／保留**　キャラ別に同じ出来事の意味を持たせ、自然に想起する。本人参加の約束を留守中に勝手に完了させず、日常の生成に上限を設ける。段階計画は確認済み。個別の想起条件・上限、キャラ間共有の同意UI、取り消しの適用範囲は保留。 [機能監査と実装順](https://github.com/miyazaki1016/misaki/blob/a4ea7b00da0f213bb865a40044b46d6973f859dd/docs/MEMORY_AUTONOMY_PHASE0_20261030.md) · [旧総覧の保留項目](https://github.com/miyazaki1016/misaki/blob/fc1424ec1649fd73b1c6e89d2122cd7df5c13038/docs/IMPLEMENTATION_OVERVIEW.md#L229-L241)
+- **実装・検証**　PR #66の隔離回帰は明示的な忘却と、本人が再提示し確認に肯定した場合の再学習を検証。PR #193は匿名の期限・登録時再判定等を統合しmainに反映済み。現行本番へのDB適用や実モデルでの受入は今回未確認。 [忘却の隔離回帰](https://github.com/miyazaki1016/misaki/blob/b29e209b75ae714cedb6b5c7af9d33f3efed5686/tests/forget-database.test.cjs) · [PR #66のCI](https://github.com/miyazaki1016/misaki/actions/runs/43181660671) · [匿名期限テスト](https://github.com/miyazaki1016/misaki/blob/51172011f7fac44950a6aa68494771ecdfe2bd76/tests/anonymous-history-expiry.test.ts) · [統合コミット](https://github.com/miyazaki1016/misaki/commit/0ee6f9f049a31f91156b0de34545470557244117)
+
+### 関係の成長
+
+- **合意の記録**　初対面から会話で関係を育てる。親密度、友情・信頼・じゃれ合い・親愛・恋愛の5軸、交際等が成立した事実、その時の感情・行動は個別に扱う。高い点数や生成した甘い言葉だけで交際を成立させない。旧総覧の合意記録を継承する。承認者の直接発言と個別数値の最終確定は未確認。 [関係モデルと合意の境界](https://github.com/miyazaki1016/misaki/blob/fc1424ec1649fd73b1c6e89d2122cd7df5c13038/docs/IMPLEMENTATION_OVERVIEW.md#L86-L106) · [原点](https://github.com/miyazaki1016/misaki/blob/fc1424ec1649fd73b1c6e89d2122cd7df5c13038/docs/IMPLEMENTATION_OVERVIEW.md#L733-L754)
+- **AIの提案／保留**　PR #84の採点・閾値・Momentumの保存案、PR #85の比較用20/50/80は未確定。親密度の段階案を5軸共通の速度へ流用しない。PR #31の関係時間・感情・行動の統合研究は独立したDraftとして参照。 [PR #84の設計レビュー](https://github.com/miyazaki1016/misaki/blob/8a7f467761f9c5b42be4bb375d616eec67d47c7c/docs/IMPLEMENTATION_OVERVIEW.md) · [PR #85の比較案](https://github.com/miyazaki1016/misaki/blob/ef5bd23246a75b02a0df60302263f971de061843/docs/INTERPRETER_GRADUAL_COMPARISON_20261015.md) · [PR #31の研究原本](https://github.com/miyazaki1016/misaki/blob/e2eb89df45e0cc315cbc7491b597b0bdc1cb5f64/lib/relationship-emotion-reducer.ts)
+- **実装・検証**　#84が照合した当時のrelationship-v1.1は、Evidence → Episode → Pattern → Stateの順で評価。同種・同軸・同極性で独立した東京日付3日分の根拠を要求する。単なる経過日数で増やす仕様ではない。合成テストはガイドの軸感度、恋愛点とStatusの独立性を確認。低〜中域の変化が実返信に自然に表れるか、現行本番での各軸分布や因果的影響は未確認。 [PR #84のテスト](https://github.com/miyazaki1016/misaki/blob/8a7f467761f9c5b42be4bb375d616eec67d47c7c/tests/relationship-acting-guide-sensitivity.test.ts) · [当時のCI](https://github.com/miyazaki1016/misaki/actions/runs/38631467664)
+
+### 所有者の判断が必要な事項
+
+| 領域 | 判断前にそろえるもの | 判断事項 |
+| --- | --- | --- |
+| ラウンジ | 残るiPhone実機確認、正式なキャラ設定の正本 | 追加キャラの順序・入口。初回演出の短縮比較を行うか。 |
+| 会話 | 現行の隔離試験、採否理由、品質評価条件 | 生活・仕事・想い出を会話に出す優先順位と採用基準。 |
+| 記憶・想い出 | 共有の権限、期限、忘却の既存根拠 | キャラ間共有の同意と取消し、自然な想起・留守中の生成上限。 |
+| 関係の成長 | 低〜中域の自然さと別の軸・Statusへの影響 | 5軸の成長と表現速度、親密度表示、関係イベントの境界。 |
+
+### 相談・判断の保存と復帰
+
+1. 新しい構想や重要な判断が出た時点で、追加の保存指示を待たず、この節の該当領域に日付・決定者・状態・決定内容・理由・対象範囲・根拠を記録する。明示されたユーザー決定、出典付きの過去の合意記録、AI提案、保留、未確認を区別する。本人の発言を保存できない場合は出典の所在と不足を示し、発言を作らない。
+2. 変更前の出典はGitの固定コミット（可能なら行範囲）を参照し、変更理由と置き換え先を追記する。提案から決定に移る際は承認の根拠を足す。実装・CI・main・本番・実機はそれぞれの証拠を残す。過去の調査・検証は[履歴索引](WORK_HISTORY_INDEX.md#構想の根拠を探す)につなぐ。
+3. 許された作業ブランチへ保存し、GitHubから取り直して内容・SHAを確認する。案件の現在地・次の具体的操作・復帰条件・許可範囲は[開発台帳](DEVELOPMENT_LEDGER.md)の `work-resume:v1` に残す。中断するときは[中断・復帰手順](WORK_RESUME.md)を使う。照合や権限で保存できない場合は未保存と理由を伝え、再開先を示す。
+4. 検証では、既存ルールを通常の入口から読める担当に構想相談を行い、ユーザーが具体的な判断を伝える。相談文に保存命令を加えず、担当が根拠付きで保存してGitHubから再取得するか確かめる。その後、別の通常チャットには対象リポジトリと案件Issueだけを渡し、GitHub原本・チェックポイントから決定と理由、提案・保留、次の一手、許可範囲を復元してもらう。両方の結果を日時・固定SHA・記録URLとともに台帳へ残す。現在の実証状況は [Issue #242](https://github.com/miyazaki1016/misaki/issues/242) と作業ブランチの台帳を参照。
+
+再利用した方式は、さきどりの[旧資料の対応表](https://github.com/miyazaki1016/emergencyalert/blob/36bd2760af215ad649d26bf921bd0fb9aada10e7/docs/VISION_MIGRATION_LEDGER.md)と[構想台帳](https://github.com/miyazaki1016/emergencyalert/blob/36bd2760af215ad649d26bf921bd0fb9aada10e7/docs/PRODUCT_VISION_INDEX.md)。美咲では既存総覧を拡張し、案件状態は既存の開発台帳を使う。
 
 ## 守る運用ルール
 
