@@ -58,6 +58,7 @@
     "pr-254",
     "pr-256",
     "pr-26",
+    "pr-260",
     "pr-27",
     "pr-29",
     "pr-30",
@@ -257,6 +258,7 @@
     "pr-190",
     "pr-193",
     "pr-206",
+    "pr-260",
     "pr-29",
     "pr-32",
     "pr-47",
@@ -487,6 +489,7 @@
   ],
   "lib/gemini-usage-telemetry-server.ts": [
     "branch-8c1c252f0c53fa36",
+    "pr-260",
     "pr-61"
   ],
   "lib/gemini-usage-telemetry.ts": [
@@ -514,6 +517,7 @@
   "lib/persona/persona-store.ts": [
     "pr-131",
     "pr-193",
+    "pr-260",
     "pr-29",
     "pr-32",
     "pr-66"

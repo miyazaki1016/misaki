@@ -1,0 +1,21 @@
+{
+  "id": "branch-4f417c6e23c7d4c1",
+  "title": "fix/246-chat-save-auth-lock",
+  "head": "5672d5ddb92bbe5fac693b9924288e7799631773",
+  "head_ref": "fix/246-chat-save-auth-lock",
+  "linked_prs": [
+    247
+  ],
+  "files": [],
+  "commits": "",
+  "topics": [
+    "記憶・会話",
+    "認証・安全性"
+  ],
+  "state": "ブランチ差分（PR関連あり）",
+  "production": "未確認",
+  "implementation": "mainとの差分を収録。差分ゼロも記録",
+  "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
+  "fingerprint": "39fcf7faa04260a15fa2aa64bda9d33f184d770da916ef45dcad8ac256380452",
+  "collected_at": "2026-12-09T11:56:47.308128+00:00"
+}

@@ -1,0 +1,56 @@
+{
+  "id": "branch-8a335017063fa96f",
+  "title": "feat/integrated-inventory-20261209",
+  "head": "416e782d342378c006010de6b295da9fdc69b775",
+  "head_ref": "feat/integrated-inventory-20261209",
+  "linked_prs": [
+    259
+  ],
+  "files": [
+    {
+      "path": "docs/DEVELOPMENT_LEDGER.md",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/416e782d342378c006010de6b295da9fdc69b775/docs/DEVELOPMENT_LEDGER.md"
+    },
+    {
+      "path": "docs/WORK_HISTORY_INDEX.md",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/416e782d342378c006010de6b295da9fdc69b775/docs/WORK_HISTORY_INDEX.md"
+    },
+    {
+      "path": "docs/approval-dashboard/history.html",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/416e782d342378c006010de6b295da9fdc69b775/docs/approval-dashboard/history.html"
+    },
+    {
+      "path": "scripts/development_history_evidence.py",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/416e782d342378c006010de6b295da9fdc69b775/scripts/development_history_evidence.py"
+    },
+    {
+      "path": "tests/test_development_history_evidence.py",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/416e782d342378c006010de6b295da9fdc69b775/tests/test_development_history_evidence.py"
+    }
+  ],
+  "commits": "416e782d342378c006010de6b295da9fdc69b775 Integrate vision, research and resume evidence into existing inventory",
+  "topics": [
+    "開発管理"
+  ],
+  "state": "ブランチ差分（PR関連あり）",
+  "production": "未確認",
+  "implementation": "mainとの差分を収録。差分ゼロも記録",
+  "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
+  "fingerprint": "32b7a070227ddb5823f7ecf5a6061bee6af843edf9fd13e91a4b795670407309",
+  "collected_at": "2026-12-09T11:56:47.308128+00:00"
+}

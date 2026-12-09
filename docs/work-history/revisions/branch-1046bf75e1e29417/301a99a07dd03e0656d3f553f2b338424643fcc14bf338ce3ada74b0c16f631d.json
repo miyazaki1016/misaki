@@ -1,0 +1,20 @@
+{
+  "id": "branch-1046bf75e1e29417",
+  "title": "feat/252-persona-session-pin",
+  "head": "5ed02242b4053773aa1fa93840273d86141328c1",
+  "head_ref": "feat/252-persona-session-pin",
+  "linked_prs": [
+    260
+  ],
+  "files": [],
+  "commits": "",
+  "topics": [
+    "その他の開発"
+  ],
+  "state": "ブランチ差分（PR関連あり）",
+  "production": "未確認",
+  "implementation": "mainとの差分を収録。差分ゼロも記録",
+  "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
+  "fingerprint": "61925742990fa125cf354a577dfff7b0807a5b9efc04e0451ed36e7318ad50f8",
+  "collected_at": "2026-12-09T11:56:47.308128+00:00"
+}
