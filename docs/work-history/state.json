@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "repository": "miyazaki1016/misaki",
-  "generated_at": "2026-12-09T11:56:47.308128+00:00",
+  "generated_at": "2026-12-09T12:45:32.558589+00:00",
   "cases": {
     "pr-260": {
       "id": "pr-260",
@@ -547,16 +547,6 @@
       "reviews": [],
       "runs": [
         {
-          "name": "Existing work preflight (read-only)",
-          "head_sha": "5ed02242b4053773aa1fa93840273d86141328c1",
-          "conclusion": "success",
-          "status": "completed",
-          "url": "https://github.com/miyazaki1016/misaki/actions/runs/48296455159",
-          "id": 48296455159,
-          "updated_at": "2026-12-09T11:56:47Z",
-          "event": "pull_request"
-        },
-        {
           "name": "PR promotion classification (review only)",
           "head_sha": "5ed02242b4053773aa1fa93840273d86141328c1",
           "conclusion": "success",
@@ -564,6 +554,16 @@
           "url": "https://github.com/miyazaki1016/misaki/actions/runs/48296454884",
           "id": 48296454884,
           "updated_at": "2026-12-09T11:56:36Z",
+          "event": "pull_request"
+        },
+        {
+          "name": "Existing work preflight (read-only)",
+          "head_sha": "5ed02242b4053773aa1fa93840273d86141328c1",
+          "conclusion": "success",
+          "status": "completed",
+          "url": "https://github.com/miyazaki1016/misaki/actions/runs/48296455159",
+          "id": 48296455159,
+          "updated_at": "2026-12-09T11:56:47Z",
           "event": "pull_request"
         },
         {
@@ -617,6 +617,26 @@
           "event": "pull_request"
         },
         {
+          "name": "Development inventory (read-only)",
+          "head_sha": "b28ba3cb38474098370668e6ea100dcae714585d",
+          "conclusion": null,
+          "status": "in_progress",
+          "url": "https://github.com/miyazaki1016/misaki/actions/runs/48304883145",
+          "id": 48304883145,
+          "updated_at": "2026-12-09T12:45:22Z",
+          "event": "schedule"
+        },
+        {
+          "name": "Development inventory (read-only)",
+          "head_sha": "b28ba3cb38474098370668e6ea100dcae714585d",
+          "conclusion": "success",
+          "status": "completed",
+          "url": "https://github.com/miyazaki1016/misaki/actions/runs/48296476315",
+          "id": 48296476315,
+          "updated_at": "2026-12-09T11:58:38Z",
+          "event": "push"
+        },
+        {
           "name": "Ledger facts proposal PR (review required)",
           "head_sha": "b28ba3cb38474098370668e6ea100dcae714585d",
           "conclusion": "success",
@@ -624,16 +644,6 @@
           "url": "https://github.com/miyazaki1016/misaki/actions/runs/48296476086",
           "id": 48296476086,
           "updated_at": "2026-12-09T11:56:47Z",
-          "event": "push"
-        },
-        {
-          "name": "Development inventory (read-only)",
-          "head_sha": "b28ba3cb38474098370668e6ea100dcae714585d",
-          "conclusion": null,
-          "status": "in_progress",
-          "url": "https://github.com/miyazaki1016/misaki/actions/runs/48296476315",
-          "id": 48296476315,
-          "updated_at": "2026-12-09T11:56:35Z",
           "event": "push"
         }
       ],
@@ -749,9 +759,9 @@
       "production": "未確認（main統合／Vercelプレビューから推定しない）",
       "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
       "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
-      "fingerprint": "0e680287afb56b387f0a76cf4f85291b8b148b10834c6aa331344f27bacab192",
-      "ci_digest": "3dd1fcc8e6dc7a264101b06384160bc1d0526e69711699783a29d09664f5d696",
-      "collected_at": "2026-12-09T11:56:47.308128+00:00",
+      "fingerprint": "228589db80ce7c8c0ac7e829b2cfa10ecc563b4fb873d0331eef6283acb50050",
+      "ci_digest": "0f415f2859952828b82176d59ad52817994341ab26283e1e15fb89024b9251c7",
+      "collected_at": "2026-12-09T12:45:32.558589+00:00",
       "decisions": [
         {
           "kind": "test",
@@ -109541,7 +109551,7 @@
     "pr_cases": 214,
     "branches": 57,
     "errors": [],
-    "api_calls": 13
+    "api_calls": 5
   },
   "visions": [
     {
