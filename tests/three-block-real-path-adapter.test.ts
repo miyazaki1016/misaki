@@ -55,3 +55,27 @@ test('rejects expiry during material loading and invalid server clock', async ()
   }), /Expired preparation/);
   await assert.rejects(createRealPathAdapter(verify, () => NaN).prepare(session, async () => material()), /Invalid server clock/);
 });
+
+test('binds execution to the prepared object and consumes a request only once', async () => {
+  const adapter = createRealPathAdapter(verify, () => start);
+  const first = await adapter.prepare(session, async () => material(), 'request-1');
+  const second = await adapter.prepare(session, async () => material(), 'request-1');
+  const other = await adapter.prepare(session, async () => material(), 'request-2');
+
+  assert.throws(() => first.execute('request-2'), /request identity/);
+  assert.throws(() => first.execute('request-1', second.prepared), /preparation identity/);
+  assert.equal(first.execute('request-1').result, 'sent');
+  assert.throws(() => first.execute('request-1'), /already consumed/);
+  assert.throws(() => second.execute('request-1'), /already consumed/);
+  assert.equal(other.execute('request-2').result, 'sent');
+});
+
+test('rejects mutated preparations without consuming the request', async () => {
+  const adapter = createRealPathAdapter(verify, () => start);
+  const first = await adapter.prepare(session, async () => material(), 'request-1');
+  first.prepared.userInput = 'changed';
+  assert.throws(() => first.execute('request-1'), /modified isolated preparation/);
+
+  const second = await adapter.prepare(session, async () => material(), 'request-1');
+  assert.equal(second.execute('request-1').result, 'sent');
+});

@@ -2,6 +2,7 @@ import { anonymousUserSources, evidenceMetadata, verifyAnonymousMemory } from ".
 import { advanceAnonymousMemory, anonymousInferenceState } from "../../../supabase/functions/_shared/anonymous-memory-expiry";
 import { USER_REPLY_CONTEXT } from "../../../lib/conversation-turn-context";
 import { after } from "next/server";
+import { scheduleChatShadow } from "../../../lib/three-block/chat-shadow";
 import { createForgetJudge, prepareForgetTurn, forgetContext, maskForgetRows, forgetVersion } from "../../../supabase/functions/_shared/forget-control";
 import { engineEnabled } from "../../../lib/relationship-engine-v1";
 import { enqueueTemporaryTurn, resumeRelationshipProcessing, pendingRelationshipGuide } from "../../../lib/relationship-runtime-v1";
@@ -2915,6 +2916,7 @@ relationshipSignals は最初の判定をやり直さず、同じ意味を保っ
       }
     );
 
+    scheduleChatShadow(process.env.MISAKI_THREE_BLOCK_SHADOW === "1", userData.user.id, usageRequestId, after);
     return Response.json(publicChatResult(completedResult));
   } catch (error) {
     console.error(

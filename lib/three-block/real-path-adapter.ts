@@ -1,5 +1,6 @@
-// Stage 4-1: server-side boundary only; no route, model or delivery wiring.
+// Server-side preparation and single-use synthetic execution.
 import { assertIsolatedAuthorization } from './isolated-authorization.ts';
+import { runPreparedIsolatedTurn } from './isolated-runtime.ts';
 import { assertPreparedIntegrity, prepareIsolatedTurn } from './isolated-prepare.ts';
 
 type Turn = Parameters<typeof prepareIsolatedTurn>[0];
@@ -12,8 +13,9 @@ const TTL_MS = 60_000;
 
 // The verifier must be supplied by trusted server code, never by a request body.
 export function createRealPathAdapter(verify: () => Promise<VerifiedContext | null>, clock: () => number = Date.now) {
+  const consumedRequestIds = new Set<string>();
   return {
-    async prepare(session: Session, load: (scope: Scope) => Promise<MaterialInput>) {
+    async prepare(session: Session, load: (scope: Scope) => Promise<MaterialInput>, boundRequestId?: string) {
       const principal = await verify();
       if (!principal?.userId || !principal.characterId || principal.characterId !== session.characterId || !session.tuningVersion) {
         throw new Error('Unauthorized preparation');
@@ -38,7 +40,19 @@ export function createRealPathAdapter(verify: () => Promise<VerifiedContext | nu
         return grant;
       }
       authorize();
-      return { prepared, authorize };
+      return {
+        prepared,
+        authorize,
+        execute(usageRequestId: string, candidate: Prepared = prepared) {
+          if (!usageRequestId || usageRequestId !== boundRequestId) {
+            throw new Error('Unauthorized request identity');
+          }
+          const authorization = authorize(candidate);
+          if (consumedRequestIds.has(usageRequestId)) throw new Error('Request already consumed');
+          consumedRequestIds.add(usageRequestId);
+          return runPreparedIsolatedTurn(candidate, { authorization });
+        },
+      };
     },
   };
 }

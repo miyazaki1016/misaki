@@ -332,3 +332,10 @@ PR #193 のDB変更5本が未適用。旧RPC撤去と登録確認時の期限切
 - 観測対象HEAD: `72660cd4140f148a40a8c50df93aabd62bfd5b28`。CI観測: [{"name":"classify","status":"in_progress","conclusion":null},{"name":"preflight","status":"in_progress","conclusion":null},{"name":"regression","status":"queued","conclusion":null},{"name":"test","status":"in_progress","conclusion":null}]。Actions: [{"name":"Canonical relationship integration tests","status":"in_progress","conclusion":null,"url":"https://github.com/miyazaki1016/misaki/actions/runs/47127800045"},{"name":"PR promotion classification (review only)","status":"in_progress","conclusion":null,"url":"https://github.com/miyazaki1016/misaki/actions/runs/47127800008"}]。
 - 台帳更新後のHEADは別途CI確認が必要。未実行・実行中・失敗は合格扱いしない。
 - 残件: 最新HEADのCI、PR追加候補照合、Museレビュー、4-2・4-3。mainマージ、本番有効化、実Gemini、DB・権限変更は別承認。
+
+### 2026-12-09 全エンジン完成の再開地点
+
+- 親目的は [#102](https://github.com/miyazaki1016/misaki/issues/102)。人格 → 記憶 → 想い出 → 関係性 → 感情 → 生活情報 → 体内時計 → 自律行動 → 検証の順で、本番稼働と所有者の実機評価まで一つずつ進める。
+- [#250](https://github.com/miyazaki1016/misaki/issues/250) の A分類6件は [#251](https://github.com/miyazaki1016/misaki/pull/251) までに main に反映済み。[Muse独立検証 PASS](https://github.com/miyazaki1016/misaki/issues/239#issuecomment-7408470452) を再利用する。
+- 人格の [#252](https://github.com/miyazaki1016/misaki/issues/252) は [#237](https://github.com/miyazaki1016/misaki/issues/237) の4-3がmainに入ってから着手。今回の [Draft PR #238](https://github.com/miyazaki1016/misaki/pull/238) では4-2の準備済みターン一回消費と4-3の既定無効の影実行接続点を追加した。影実行は合成材料、隔離識別子、スタブ生成を使い、応答確定後に結果コードだけを記録する。ローカルの対象テスト20件成功。
+- 次は最新PR HEADの必要CIとMuseの独立検証。同じHEADの検証完了後、main反映の承認を確認する。本番での影実行有効化、実Gemini、DB・権限・外部設定の変更は別承認。人格の本番DB適用は所有者レーン。
