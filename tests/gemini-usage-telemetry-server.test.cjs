@@ -59,3 +59,18 @@ test('write and scheduling failures are best effort and never log provider conte
     assert.ok(h.logs.every(args => JSON.stringify(args) === '["GEMINI TELEMETRY WRITE FAILED"]'));
   }
 });
+
+test('normal reply telemetry persists fallback without a version or persona text', async () => {
+  const h = harness();
+  h.createGeminiTelemetrySink('normal_reply', 'trusted-user', 'opaque-id', {
+    source: 'fallback', versionCode: 'discard', text: 'PRIVATE PERSONA',
+  })(attempt);
+  h.createGeminiTelemetrySink('normal_reply', 'trusted-user', 'opaque-id', {
+    source: 'database', versionCode: 'v1', text: 'PRIVATE PERSONA',
+  })(attempt);
+  await Promise.all(h.tasks.map(task => task()));
+  assert.deepEqual(h.inserts.map(row => [row.persona_source, row.persona_version_code]), [
+    ['fallback', null], ['database', 'v1'],
+  ]);
+  assert.doesNotMatch(JSON.stringify(h.inserts), /PRIVATE PERSONA|discard/);
+});

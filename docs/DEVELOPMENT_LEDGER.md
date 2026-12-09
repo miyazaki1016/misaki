@@ -392,3 +392,9 @@ PR #193 のDB変更5本が未適用。旧RPC撤去と登録確認時の期限切
 - [#250](https://github.com/miyazaki1016/misaki/issues/250) の A分類6件は [#251](https://github.com/miyazaki1016/misaki/pull/251) までに main に反映済み。[Muse独立検証 PASS](https://github.com/miyazaki1016/misaki/issues/239#issuecomment-7408470452) を再利用する。
 - 人格の [#252](https://github.com/miyazaki1016/misaki/issues/252) は [#237](https://github.com/miyazaki1016/misaki/issues/237) の4-3がmainに入ってから着手。今回の [Draft PR #238](https://github.com/miyazaki1016/misaki/pull/238) では4-2の準備済みターン一回消費と4-3の既定無効の影実行接続点を追加した。影実行は合成材料、隔離識別子、スタブ生成を使い、応答確定後に結果コードだけを記録する。ローカルの対象テスト20件成功。
 - 次は最新PR HEADの必要CIとMuseの独立検証。同じHEADの検証完了後、main反映の承認を確認する。本番での影実行有効化、実Gemini、DB・権限・外部設定の変更は別承認。人格の本番DB適用は所有者レーン。
+
+## 人格エンジンの版固定とフォールバック記録（2026-12-09）
+
+- [#252](https://github.com/miyazaki1016/misaki/issues/252) ／ `feat/252-persona-session-pin`。3ブロック [#238](https://github.com/miyazaki1016/misaki/pull/238) を `eb1db96` でmain統合し、[着手前再照合](https://github.com/miyazaki1016/misaki/actions/runs/48293709623) がREVIEW_RECORDED・公開確定・本文SHA-256一致。
+- 通常チャットで最終のやり取りから3時間の人格版を固定。登録は会話状態、匿名は既存の認証付き暗号化一時状態を使用。通常返答の実Gemini試行に人格の取得元と版を記録する。既存の人格本文とユーザー別進化は別工程。
+- 次はDraftの最新HEADのCIとMuseの独立検証。本番DB適用は所有者レーン。適用後のDB実測と所有者の実機評価を経て人格の受入を判定する。

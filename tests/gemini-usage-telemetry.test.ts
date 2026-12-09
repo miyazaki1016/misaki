@@ -116,7 +116,7 @@ test("Analyzer and critical validator results remain identical with failing tele
 test("runtime call classifications and verified server identity cover all three paths without future runtimes", () => {
   const chat = readFileSync(new URL("../app/api/chat/route.ts", import.meta.url), "utf8");
   const runtime = readFileSync(new URL("../lib/relationship-runtime-v1.ts", import.meta.url), "utf8");
-  assert.match(chat, /createGeminiTelemetrySink\("normal_reply", userData.user.id, usageRequestId\)/);
+  assert.match(chat, /createGeminiTelemetrySink\("normal_reply", userData.user.id, usageRequestId, loadedPersona\)/);
   for (const kind of ["relationship_analyzer", "critical_validator"]) assert.match(runtime, new RegExp(`createGeminiTelemetrySink\\("${kind}"`));
   assert.doesNotMatch(chat + runtime, /createGeminiTelemetrySink\("(proactive_reply|body_clock|image_generation)"/);
 });

@@ -18,6 +18,8 @@ export type RootState = {
   relationshipEvidenceAt?: number;
   updatedAt?: string | null;
   temporaryRevision?: string | null;
+  personaVersionCode?: string | null;
+  personaLastTurnAt?: number;
   relationshipEngine?: Snapshot;
   relationshipActingState?: RelationshipActingState;
   relationshipCriticalPending?: boolean;
