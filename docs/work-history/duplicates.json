@@ -53,6 +53,7 @@
     "pr-191",
     "pr-193",
     "pr-20",
+    "pr-238",
     "pr-25",
     "pr-254",
     "pr-256",
@@ -659,10 +660,6 @@
     "pr-131",
     "pr-215"
   ],
-  "lib/three-block/real-path-adapter.ts": [
-    "branch-b4b12de3a816ba6e",
-    "pr-238"
-  ],
   "lib/tokyo-life-events.ts": [
     "pr-34",
     "pr-35"
@@ -803,13 +800,15 @@
     "branch-25d8098e6a33cdc6",
     "branch-3299e830fba85cfb",
     "branch-412ffa2ddbe80074",
+    "branch-8a335017063fa96f",
     "branch-bbf5a2c293af40b5",
     "pr-167",
     "pr-168",
     "pr-169",
     "pr-196",
     "pr-225",
-    "pr-245"
+    "pr-245",
+    "pr-259"
   ],
   "scripts/development_index_proposal.py": [
     "branch-436bd6babf91e34f",

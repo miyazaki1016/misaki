@@ -18,17 +18,13 @@
 
 関連PR：[#238](https://github.com/miyazaki1016/misaki/pull/238)
 
-根拠取得日時 (UTC)：2026-12-08T01:44:29.602982+00:00
+根拠取得日時 (UTC)：2026-12-09T11:40:09.382733+00:00
 
 
 ## 実際の変更処理（コードから抽出）
 
 差分・ソースを参照
 
-- [docs/DEVELOPMENT_LEDGER.md](https://github.com/miyazaki1016/misaki/blob/d82aef77f2fe261ca7e3d7140b1847a20e2c8aca/docs/DEVELOPMENT_LEDGER.md)：同一HEADのPR案件に原文収録
-- [docs/tool-execution-probe.md](https://github.com/miyazaki1016/misaki/blob/d82aef77f2fe261ca7e3d7140b1847a20e2c8aca/docs/tool-execution-probe.md)：同一HEADのPR案件に原文収録
-- [lib/three-block/real-path-adapter.ts](https://github.com/miyazaki1016/misaki/blob/d82aef77f2fe261ca7e3d7140b1847a20e2c8aca/lib/three-block/real-path-adapter.ts)：同一HEADのPR案件に原文収録
-- [tests/three-block-real-path-adapter.test.ts](https://github.com/miyazaki1016/misaki/blob/d82aef77f2fe261ca7e3d7140b1847a20e2c8aca/tests/three-block-real-path-adapter.test.ts)：同一HEADのPR案件に原文収録
 
 ## 検証実行の事実
 
