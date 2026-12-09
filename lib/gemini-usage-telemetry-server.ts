@@ -10,7 +10,9 @@ import { telemetryRow, telemetryFailure, type GeminiCallKind, type GeminiTelemet
  * canonical account/subscription information for the call time.
  * No browser/API write endpoint exists.
  */
-export function createGeminiTelemetrySink(callKind: GeminiCallKind, userId: string | null, requestId: string | null): GeminiTelemetrySink {
+export function createGeminiTelemetrySink(callKind: GeminiCallKind, userId: string | null, requestId: string | null,
+  persona?: { source: "database" | "fallback"; versionCode: string | null },
+): GeminiTelemetrySink {
   return (attempt, usage) => {
     const row = telemetryRow(attempt, { callKind, userId, requestId });
     // Register while inside the request/after lifecycle; do no DB work on the model path.
@@ -23,8 +25,17 @@ export function createGeminiTelemetrySink(callKind: GeminiCallKind, userId: stri
           auth: { persistSession: false, autoRefreshToken: false },
           global: { fetch: (input, init) => fetch(input, { ...init, signal: AbortSignal.timeout(2_000) }) },
         });
-        const { error } = await db.from("misaki_gemini_usage_telemetry").insert(row);
-        if (error) telemetryFailure();
+        const table = db.from("misaki_gemini_usage_telemetry");
+        const observed = persona ? {
+          ...row,
+          persona_source: persona.source,
+          persona_version_code: persona.source === "fallback" ? null : persona.versionCode,
+        } : row;
+        const { error } = await table.insert(observed);
+        if (persona && error?.code === "PGRST204") {
+          // The app may deploy before the owner applies the additive migration.
+          if ((await table.insert(row)).error) telemetryFailure();
+        } else if (error) telemetryFailure();
       } catch { telemetryFailure(); }
     });
   };

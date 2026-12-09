@@ -47,6 +47,8 @@ let globalCache:
   PersonaCacheEntry | null =
     null;
 
+const modulesByVersion = new Map<string, PersonaCacheEntry>();
+
 function moduleSupportsChannel(
   module: PromptModuleRow,
   channel: PersonaChannel
@@ -65,12 +67,13 @@ function moduleSupportsChannel(
 }
 
 async function loadActiveGlobalModules(
-  supabase: SupabaseClient
+  supabase: SupabaseClient,
+  fresh = false,
 ) {
   const now = Date.now();
 
   if (
-    globalCache &&
+    !fresh && globalCache &&
     globalCache.expiresAt > now
   ) {
     return globalCache;
@@ -104,15 +107,38 @@ async function loadActiveGlobalModules(
     throw versionError;
   }
 
-  const version =
-    versions?.[0];
+  const version = versions?.[0];
+  if (!version) throw new Error("No active Misaki persona version");
 
-  if (!version) {
-    throw new Error(
-      "No active Misaki persona version"
-    );
+  globalCache = await loadVersionModules(supabase, version, now);
+  return globalCache;
+}
+
+async function loadPinnedGlobalModules(supabase: SupabaseClient, versionCode: string) {
+  const now = Date.now();
+  const cached = modulesByVersion.get(versionCode);
+  if (cached && cached.expiresAt > now) return cached;
+
+  const { data, error } = await supabase
+    .from("misaki_persona_versions")
+    .select("id, version_code")
+    .eq("version_code", versionCode)
+    .limit(1);
+  if (error) throw error;
+  if (!data?.[0]) {
+    console.warn("PERSONA PIN VERSION MISSING");
+    return loadActiveGlobalModules(supabase, true);
   }
+  return loadVersionModules(supabase, data[0], now);
+}
 
+async function loadVersionModules(
+  supabase: SupabaseClient,
+  version: { id: string; version_code: string },
+  now: number,
+) {
+  const cached = modulesByVersion.get(version.version_code);
+  if (cached && cached.expiresAt > now) return cached;
   const {
     data: modules,
     error: modulesError,
@@ -150,7 +176,10 @@ async function loadActiveGlobalModules(
         PromptModuleRow[],
   };
 
-  globalCache = entry;
+  for (const [code, cached] of modulesByVersion) {
+    if (cached.expiresAt <= now) modulesByVersion.delete(code);
+  }
+  modulesByVersion.set(version.version_code, entry);
 
   return entry;
 }
@@ -236,7 +265,8 @@ export async function loadPersonaPrompt(
   userId: string,
   channel: PersonaChannel,
   relationshipTimeContext: RelationshipTimeContext | null = null,
-  forgetControls: ForgetControl[] = []
+  forgetControls: ForgetControl[] = [],
+  session?: { database: SupabaseClient; versionCode: string | null },
 ): Promise<LoadedPersonaPrompt> {
   try {
     const [
@@ -245,9 +275,9 @@ export async function loadPersonaPrompt(
       relationshipContinuityGuide,
     ] =
       await Promise.all([
-        loadActiveGlobalModules(
-          supabase
-        ),
+        session?.versionCode
+          ? loadPinnedGlobalModules(session.database, session.versionCode)
+          : loadActiveGlobalModules(session?.database ?? supabase, Boolean(session)),
         loadUserRelationshipTraits(
           supabase,
           userId,
@@ -314,4 +344,5 @@ export async function loadPersonaPrompt(
 
 export function clearPersonaPromptCache() {
   globalCache = null;
+  modulesByVersion.clear();
 }

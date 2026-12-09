@@ -17,6 +17,8 @@ before(async()=>{
  await db.exec(`
  create function misaki_operations.guard_root_write() returns trigger language plpgsql as $$begin
  if current_setting('misaki.freeze',true)='on' then raise exception 'writes frozen';end if;return null;end$$;
+ create table public.misaki_persona_versions(version_code text primary key,status text not null,activated_at timestamptz);
+ create table public.misaki_gemini_usage_telemetry(id bigint generated always as identity);
  create table public.misaki_user_conversation_state(user_id uuid primary key,history jsonb default '[]',memory jsonb default '[]',today_memory jsonb default '{"date":"","items":[]}',message_count int default 0,user_message_count int default 0,updated_at timestamptz default clock_timestamp());
  create table public.misaki_relationship_state(user_id uuid primary key,intimacy_points int default 0,intimacy_level text,intimacy_migrated_at timestamptz,state_updated_at timestamptz,last_user_message_at timestamptz,last_misaki_message_at timestamptz,last_interaction_at timestamptz,silence_started_at timestamptz,emotion_state jsonb,action_state text);
  create table public.background_push_state(user_id uuid primary key,recent_history jsonb,long_term_memory jsonb,today_memory jsonb,updated_at timestamptz);
@@ -42,6 +44,7 @@ before(async()=>{
  await db.exec(read('supabase/migrations/20261112083000_anonymous_confirmation_expiry.sql'));
  await db.exec(read('supabase/migrations/20261112084000_relationship_emotion_recovery.sql'));
  await db.exec(read('supabase/migrations/20261204013000_lock_permanent_chat_account.sql'));
+ await db.exec(read('supabase/migrations/20261209000000_persona_session_pin.sql'));
  await db.exec('grant usage on schema public,auth,misaki_operations to service_role,authenticated;grant select,insert,update on all tables in schema public to service_role;grant select on auth.users to service_role;grant usage,select on all sequences in schema public to service_role;');
 });
 after(async()=>{if(db)await db.close();});
@@ -296,4 +299,32 @@ test('registered chat saves and applies emotion without direct Auth table access
     await assert.rejects(save(invalidId), /permanent account required/);
     await db.exec('rollback to rejected_account');
   }
+}));
+
+test('persona pin survives active-version changes until a three-hour chat gap', () => isolated(async () => {
+  const user = await seed();
+  const anonymous = await seed(true);
+  await db.exec("insert into misaki_persona_versions values ('v1','active',now())");
+  const claim = async (id = user) => (await db.query('select pin_misaki_chat_persona($1) as pin', [id])).rows[0].pin;
+
+  await db.exec('set local role service_role');
+  const first = await claim();
+  assert.equal(first.versionCode, 'v1');
+  assert.ok(first.createdRootRevision);
+  await db.exec('reset role');
+  await db.exec("update misaki_persona_versions set status='retired'; insert into misaki_persona_versions values ('v2','active',now())");
+
+  assert.deepEqual(await claim(), { versionCode: 'v1' });
+  await db.query("update misaki_user_conversation_state set persona_pinned_at=now()-interval '4 hours', updated_at=now()-interval '1 hour' where user_id=$1", [user]);
+  assert.deepEqual(await claim(), { versionCode: 'v1' });
+  await db.query("update misaki_user_conversation_state set updated_at=now()-interval '3 hours' where user_id=$1", [user]);
+  const before = await state(user);
+  assert.deepEqual(await claim(), { versionCode: 'v2', createdRootRevision: null });
+  assert.deepEqual((await state(user)).updated_at, before.updated_at);
+
+  await db.exec('savepoint anonymous_pin');
+  await assert.rejects(claim(anonymous), /permanent account required/);
+  await db.exec('rollback to anonymous_pin');
+  assert.equal(await state(anonymous), undefined);
+  assert.equal((await db.query("select has_function_privilege('authenticated','pin_misaki_chat_persona(uuid)','execute') as allowed")).rows[0].allowed, false);
 }));

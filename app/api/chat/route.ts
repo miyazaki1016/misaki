@@ -49,6 +49,7 @@ import {
 import { loadRelationshipHistory, deriveRelationshipPatterns, deriveRelationshipStory } from "../../../lib/relationship-patterns";
 import { deriveRelationshipPointDelta } from "../../../lib/relationship-points";
 import { generateGeminiJson } from "../../../lib/gemini-json-generator";
+import { activeTemporaryPersonaVersion, pinPermanentPersona } from "../../../lib/persona/persona-session";
 import { createGeminiTelemetrySink } from "../../../lib/gemini-usage-telemetry-server";
 import {
   createLegacyRelationshipActingState,
@@ -2115,6 +2116,14 @@ export async function POST(
         userProfile
       );
 
+    const personaDatabase = relationshipSupabase ?? createServerSupabase();
+    const personaPin = isAnonymous
+      ? { versionCode: activeTemporaryPersonaVersion(rootState, Date.parse(userMessageAt)) }
+      : await pinPermanentPersona(personaDatabase, userData.user.id);
+    if (!rootState.updatedAt && "createdRootRevision" in personaPin && personaPin.createdRootRevision) {
+      rootState.updatedAt = personaPin.createdRootRevision;
+    }
+
     const loadedPersona =
       await measureStage(
         "persona-load",
@@ -2124,7 +2133,8 @@ export async function POST(
             userData.user.id,
             "chat",
             relationshipTimeContext,
-            forgetTurn.controls
+            forgetTurn.controls,
+            { database: personaDatabase, versionCode: personaPin.versionCode }
           )
       );
 
@@ -2497,7 +2507,7 @@ ${retryProblems
 
       try {
         const result = await generateGeminiJson({
-          telemetrySink: createGeminiTelemetrySink("normal_reply", userData.user.id, usageRequestId),
+          telemetrySink: createGeminiTelemetrySink("normal_reply", userData.user.id, usageRequestId, loadedPersona),
           apiKey,
           systemInstruction:
             baseSystemPrompt +
@@ -2874,6 +2884,8 @@ relationshipSignals は最初の判定をやり直さず、同じ意味を保っ
       completedResult = { ...generatedResult, memory: memorySnapshot.items, misakiTodayMemory: todayMemory, relationshipPoints: Math.max(0, canonicalRelationshipPoints + relationshipPointDelta),
         memorySynced: false, relationshipTimeSynced: false, ephemeral: true };
       const token = sealTemporaryState({ memory: memorySnapshot.items, memoryTimes: memorySnapshot.times, todayMemory, todayMemoryTimes: todaySnapshot.times, relationshipEvidenceAt: inferenceRoot.relationshipEvidenceAt ?? Date.parse(userMessageAt), forgetControls: forgetTurn.controls,
+        personaVersionCode: personaPin.versionCode ?? loadedPersona.versionCode,
+        personaLastTurnAt: now,
         relationshipEngine: enqueueTemporaryTurn(inferenceRoot, { requestId: usageRequestId, message: message.slice(0, 2000), reply: reply.slice(0, 2000), savedAt: new Date().toISOString() }),
         relationshipPoints: Math.max(0, canonicalRelationshipPoints + relationshipPointDelta),
         temporaryRelationship: {
