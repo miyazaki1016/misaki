@@ -68,6 +68,7 @@ export default function GroqVoiceCheckPage() {
       scenario: String(form.get("scenario")),
       variant: String(form.get("variant")),
       prompt: String(form.get("prompt")),
+      load: String(form.get("load")),
     });
 
     running.current = true;
@@ -124,6 +125,12 @@ export default function GroqVoiceCheckPage() {
                   <option value="standard">標準版</option>
                 </select>
               </label>
+              <label>履歴と記憶
+                <select name="load" defaultValue="long">
+                  <option value="long">長い履歴（60件）・記憶30件</option>
+                  <option value="short">短い履歴と記憶</option>
+                </select>
+              </label>
               <button type="submit">{busy ? "返答を待っています…" : "試験を実行"}</button>
             </fieldset>
           </form>
@@ -131,7 +138,7 @@ export default function GroqVoiceCheckPage() {
           {result && (
             <section className={styles.result} aria-live="polite">
               <h2>試験結果</h2>
-              {result.fixtureVersion === "structured-v1" && <p>{result.prompt === "compact" ? "軽量版" : "標準版"}・合成データ</p>}
+              {result.fixtureVersion && <p>{result.prompt === "compact" ? "軽量版" : "標準版"}・{result.fixtureVersion === "structured-long-v1" ? "長い履歴と記憶" : "短い履歴と記憶"}</p>}
               <dl>
                 <dt>合成入力</dt><dd>{result.input}</dd>
                 <dt>返答</dt><dd>{result.reply}</dd>
