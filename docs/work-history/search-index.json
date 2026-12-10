@@ -1,14 +1,30 @@
 {
   "repository": "miyazaki1016/misaki",
-  "generated_at": "2026-12-10T17:25:42.763370+00:00",
+  "generated_at": "2026-12-10T17:38:20.408402+00:00",
   "coverage": {
-    "prs": 215,
-    "pr_cases": 215,
-    "branches": 58,
+    "prs": 216,
+    "pr_cases": 216,
+    "branches": 59,
     "errors": [],
-    "api_calls": 5
+    "api_calls": 13
   },
   "cases": [
+    {
+      "id": "pr-263",
+      "title": "所有者向けにGroq合成試験の実行画面を追加",
+      "summary": "開発資産の把握・引継ぎ・レビューを支援する変更／画面表示や操作に関する変更",
+      "state": "merged",
+      "main_status": "mainに祖先コミットとして存在（機能受入・本番は別）",
+      "topics": [
+        "開発管理",
+        "画面・表示"
+      ],
+      "conclusion": "未確認",
+      "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
+      "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
+      "production": "未確認（main統合／Vercelプレビューから推定しない）",
+      "search_text": "所有者向けにGroq合成試験の実行画面を追加 開発資産の把握・引継ぎ・レビューを支援する変更／画面表示や操作に関する変更  {} Issue #261、先行PR #262。\n\nスマホから `/internal/groq-voice-check` を開き、既存の美咲セッションで認可された所有者にだけ固定の合成試験フォームを表示。候補はA/B表記。返答とトークン数を表示。GETによる認可確認はGroqを呼ばない。\n\nローカル型検査とテスト473件成功。画面からの本番実測は未実施。\n\n<!-- history-preflight\n{\"decisions\":[{\"id\":\"pr-262\",\"decision\":\"extend\",\"reason\":\"既存の所有者認可、固定合成シナリオ、Groqの生成経路を再利用し、スマホ画面とモデルを呼ばない認可確認を追加する\",\"evidence\":\"https://github.com/miyazaki1016/misaki/pull/262\"},{\"id\":\"pr-140\",\"decision\":\"distinct\",\"reason\":\"スマホ向けラウンジや通常チャットの文脈は変更せず、所有者限定の独立した合成試験画面を追加する\",\"evidence\":\"https://github.com/miyazaki1016/misaki/pull/140\"},{\"id\":\"pr-103\",\"decision\":\"distinct\",\"reason\":\"今回の変更は合成会話を実行する所有者向け画面で、追跡や棚卸しの既存実装に変更を加えない\",\"evidence\":\"https://github.com/miyazaki1016/misaki/pull/103\"}]}\n--> GET GroqVoiceCheckPage POST access apiKey authorize bearer checkAccess controller data endpoint expired form headers input json maxDuration models observed ownerId persona raw response run running runtime scenario scenarioName scenarios sessionHeaders token usage usageLabels variant version [{\"file\": \"app/api/internal/groq-voice-check/route.ts\", \"kind\": \"関数・クラス定義\", \"expression\": \"async function authorize(request: Request) {\", \"url\": \"https://github.com/miyazaki1016/misaki/blob/994a71d3a712690a342a6e6e67ad1fa22967ab65/app/api/internal/groq-voice-check/route.ts\"}, {\"file\": \"app/api/internal/groq-voice-check/route.ts\", \"kind\": \"関数・クラス定義\", \"expression\": \"export async function GET(request: Request) {\", \"url\": \"https://github.com/miyazaki1016/misaki/blob/994a71d3a712690a342a6e6e67ad1fa22967ab65/app/api/internal/groq-voice-check/route.ts\"}, {\"file\": \"app/api/internal/groq-voice-check/route.ts\", \"kind\": \"関数・クラス定義\", \"expression\": \"export async function POST(request: Request) {\", \"url\": \"https://github.com/miyazaki1016/misaki/blob/994a71d3a712690a342a6e6e67ad1fa22967ab65/app/api/internal/groq-voice-check/route.ts\"}, {\"file\": \"app/api/internal/groq-voice-check/route.ts\", \"kind\": \"条件分岐・閾値\", \"expression\": \"if (access instanceof Response) return access;\", \"url\": \"https://github.com/miyazaki1016/misaki/blob/994a71d3a712690a342a6e6e67ad1fa22967ab65/app/api/internal/groq-voice-check/route.ts\"}, {\"file\": \"app/internal/groq-voice-check/page.tsx\", \"kind\": \"関数・クラス定義\", \"expression\": \"async function sessionHeaders(): Promise<HeadersInit | null> {\", \"url\": \"https://github.com/miyazaki1016/misaki/blob/994a71d3a712690a342a6e6e67ad1fa22967ab65/app/internal/groq-voice-check/page.tsx\"}, {\"file\": \"app/internal/groq-voice-check/page.tsx\", \"kind\": \"関数・クラス定義\", \"expression\": \"export default function GroqVoiceCheckPage() {\", \"url\": \"https://github.com/miyazaki1016/misaki/blob/994a71d3a712690a342a6e6e67ad1fa22967ab65/app/internal/groq-voice-check/page.tsx\"}, {\"file\": \"app/internal/groq-voice-check/page.tsx\", \"kind\": \"関数・クラス定義\", \"expression\": \"async function checkAccess() {\", \"url\": \"https://github.com/miyazaki1016/misaki/blob/994a71d3a712690a342a6e6e67ad1fa22967ab65/app/internal/groq-voice-check/page.tsx\"}, {\"file\": \"app/internal/groq-voice-check/page.tsx\", \"kind\": \"条件分岐・閾値\", \"expression\": \"if (controller.signal.aborted) return;\", \"url\": \"https://github.com/miyazaki1016/misaki/blob/994a71d3a712690a342a6e6e67ad1fa22967ab65/app/internal/groq-voice-check/page.tsx\"}, {\"file\": \"app/internal/groq-voice-check/page.tsx\", \"kind\": \"条件分岐・閾値\", \"expression\": \"if (!headers) { setAccess(\\\"denied\\\"); return; }\", \"url\": \"https://github.com/miyazaki1016/misaki/blob/994a71d3a712690a342a6e6e67ad1fa22967ab65/app/internal/groq-voice-check/page.tsx\"}, {\"file\": \"app/internal/groq-voice-check/page.tsx\", \"kind\": \"HTTP要求\", \"expression\": \"const response = await fetch(endpoint, { headers, signal: controller.signal, cache: \\\"no-store\\\" });\", \"url\": \"https://github.com/miyazaki1016/misaki/blob/994a71d3a712690a342a6e6e67ad1fa22967ab65/app/internal/groq-voice-check/page.tsx\"}, {\"file\": \"app/internal/groq-voice-check/page.tsx\", \"kind\": \"条件分岐・閾値\", \"expression\": \"if (!controller.signal.aborted) setAccess(\\\"unavailable\\\");\", \"url\": \"https://github.com/miyazaki1016/misaki/blob/994a71d3a712690a342a6e6e67ad1fa22967ab65/app/internal/groq-voice-check/page.tsx\"}, {\"file\": \"app/internal/groq-voice-check/page.tsx\", \"kind\": \"関数・クラス定義\", \"expression\": \"async function run(event: FormEvent<HTMLFormElement>) {\", \"url\": \"https://github.com/miyazaki1016/misaki/blob/994a71d3a712690a342a6e6e67ad1fa22967ab65/app/internal/groq-voice-check/page.tsx\"}, {\"file\": \"app/internal/groq-voice-check/page.tsx\", \"kind\": \"条件分岐・閾値\", \"expression\": \"if (running.current || access !== \\\"allowed\\\") return;\", \"url\": \"https://github.com/miyazaki1016/misaki/blob/994a71d3a712690a342a6e6e67ad1fa22967ab65/app/internal/groq-voice-check/page.tsx\"}, {\"file\": \"app/internal/groq-voice-check/page.tsx\", \"kind\": \"条件分岐・閾値\", \"expression\": \"if (!headers) { setAccess(\\\"denied\\\"); return; }\", \"url\": \"https://github.com/miyazaki1016/misaki/blob/994a71d3a712690a342a6e6e67ad1fa22967ab65/app/internal/groq-voice-check/page.tsx\"}, {\"file\": \"app/internal/groq-voice-check/page.tsx\", \"kind\": \"HTTP要求\", \"expression\": \"const response = await fetch(`${endpoint}?${input}`, {\", \"url\": \"https://github.com/miyazaki1016/misaki/blob/994a71d3a712690a342a6e6e67ad1fa22967ab65/app/internal/groq-voice-check/page.tsx\"}, {\"file\": \"app/internal/groq-voice-check/page.tsx\", \"kind\": \"条件分岐・閾値\", \"expression\": \"if (response.status === 401) { setAccess(\\\"denied\\\"); return; }\", \"url\": \"https://github.com/miyazaki1016/misaki/blob/994a71d3a712690a342a6e6e67ad1fa22967ab65/app/internal/groq-voice-check/page.tsx\"}] app/api/internal/groq-voice-check/route.ts app/internal/groq-voice-check/page.module.css app/internal/groq-voice-check/page.tsx docs/DEVELOPMENT_LEDGER.md # 美咲 自動棚卸し用の運用索引\n\n> **人が更新する案件の状態・担当・次の一手は [開発台帳](DEVELOPMENT_LEDGER.md) に集約。** この索引は既存の自動棚卸しが参照する案件ID・照合名・パスと、GitHubから取得した事実を保持する。\n\n| ID | 照合名 | 照合用の所在 |\n| --- | --- | --- |\n| M-01 | ラウンジ→オープニング→チャット | `docs/DEVELOPMENT_LEDGER.md` / `experiment/transparent-lounge-20261027` |\n| M-02 | 旧会話入力・性能計測 | `docs/audits/CHAT_METRICS_PATH_20261101.md` |\n| M-03 | 会話コンテキスト圧縮・旧migration | `docs/audits/LEGACY_CODE_DIFF_20261101.md` |\n| M-04 | 外部AIレビュー用Preview | `docs/audits/FEATURE_RECONCILIATION_20261101.md` |\n| M-05 | 旧監査証拠 | `docs/audits/LEGACY_AUDIT_FOLLOWUP_20261101.md` |\n| M-06 | 旧Safari・関係性診断ブランチ2件 | `docs/audits/BRANCH_TRIAGE_20261101.md` |\n\n自動取得は確認候補。案件の進捗・本番状態を自動確定しない。旧運用手順と状態は[整理前の運用索引](https://github.com/miyazaki1016/misaki/blob/fc1424ec1649fd73b1c6e89d2122cd7df5c13038/docs/DEVELOPMENT_OPERATIONS_INDEX.md)で確認できる。\n\n<!-- OPERATIONS_INVENTORY_START -->\n## GitHub Open PR一覧（2026-11-05取得スナップショット）\n\n> PRの状態のみ。開発完了・本番反映の認定ではありません。最新の状態は [GitHub Open PR](https://github.com/miyazaki1016/misaki/pulls) と Actions で再確認してください。自動棚卸しが次回更新する場合があります。\n\n| Open PR | タイトル | Head branch |\n|---|---|---|\n| #30 | 旧schema互換の先行maintenance/drain設備を独立追加 | `codex/legacy-maintenance-drain` |\n| #31 | 関係時間v2: 内容理解から感情・行動・自発性まで統合 | `sora/relationship-time-v2-design` |\n| #60 | Document Relationship Engine v1.2 Stage and growth principles | `docs/relationship-v1-2-stage-growth-principles` |\n| #66 | Forget Control v1: canonical忘却と確認付き再学習 | `work/forget-control-v1` |\n| #67 | Relationship Identity v1: canonical persistence, continuity and migration audit | `work/relationship-identity-v1` |\n| #78 | Test isolated conversation replay adapter | `work/context-no-duplicate-replies-ab` |\n| #79 | docs: multi-character data scope inventory | `docs/multi-character-data-scope-inventory` |\n| #80 | docs: audit multi-character RPC callers | `docs/multi-character-rpc-caller-audit` |\n| #81 | docs: reconcile production source-of-truth and management drift | `docs/production-source-of-truth-reconciliation` |\n| #83 | test: compare canonical relationship acting instructions | `test/relationship-acting-state-comparison` |\n| #84 | docs: 5軸成長速度とRelationship Engine思想の照合を総覧へ追記 | `docs/relationship-five-axis-design-review-20261015` |\n| #85 | experiment: 5軸の中間成長を表現するInterpreter比較案（本番未接続） | `experiment/interpreter-gradual-acting-20261015` |\n| #86 | experiment: offline multi-turn conversation lab foundation (no Gemini/DB) | `experiment/conversation-lab-offline-v1-20261015` |\n| #87 | design: shared Misaki conversation engine for production and tuning lab | `design/shared-conversation-engine-contract-20261015` |\n| #88 | refactor: pure conversation history adapter (first shared engine seam) | `experiment/shared-conversation-history-v1-20261015` |\n| #100 | 設計: 匿名の情報別24時間記憶とGemini軽量化の安全な実装順序 | `design/anonymous-per-item-24h-memory-20261030` |\n| #146 | docs: review GitHub facts in development ledger and operations index | `automation/ledger-facts-41483251398-1` |\n| #151 | WIP: チャット初期スクロールの追従制御（読み込み遅延調査・検証は未完了） | `fix/chat-scroll-and-load-diagnostics-20261104` |\n\n全ブランチのmain差分と滞留候補はGitHub Actionsのdevelopment-inventory成果物を参照。\n既存案件ID・判断欄は変更しません。\n\n<!-- OPERATIONS_INVENTORY_END -->\n "
+    },
     {
       "id": "pr-262",
       "title": "通常返信のGemini障害に備えるGroq予備経路と再送",
@@ -4016,6 +4032,22 @@
       "search_text": "feat/252-persona-session-pin ブランチ差分を収録  {}   []  "
     },
     {
+      "id": "branch-b3bf2aad8810c919",
+      "title": "feat/261-groq-check-page",
+      "summary": "ブランチ差分を収録",
+      "state": "ブランチ差分（PR関連あり）",
+      "main_status": "未確認",
+      "topics": [
+        "開発管理",
+        "画面・表示"
+      ],
+      "conclusion": "未確認",
+      "remaining": "原本の受入条件・未解決事項を照合",
+      "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
+      "production": "未確認",
+      "search_text": "feat/261-groq-check-page ブランチ差分を収録  {}   [] app/api/internal/groq-voice-check/route.ts app/internal/groq-voice-check/page.module.css app/internal/groq-voice-check/page.tsx docs/DEVELOPMENT_LEDGER.md "
+    },
+    {
       "id": "branch-67a01f4587c98c98",
       "title": "feat/261-groq-reply-fallback",
       "summary": "ブランチ差分を収録",
@@ -7060,7 +7092,7 @@
     }
   ],
   "inventory": {
-    "main_sha": "e5881ca705b4d975dc031bea55c663efc0919a90",
+    "main_sha": "edf28625e60724362836eb79fadb9e009f2a5d8d",
     "vision_status": "observed",
     "vision_audit": {
       "unknown_ids": [],
