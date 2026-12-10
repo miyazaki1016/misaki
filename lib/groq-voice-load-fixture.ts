@@ -31,3 +31,21 @@ export function expandGroqVoiceFixture(history: readonly string[], memory: strin
     memory: [...memories.slice(0, 30 - anchorMemories.length), ...anchorMemories].map(text => `・${text}`).join("\n"),
   };
 }
+
+/** Keep the scenario evidence and latest six exchanges. Remove only exact, older pairs. */
+export function deduplicateGroqVoiceHistory(
+  history: readonly string[],
+  protectedPrefix: number,
+): readonly string[] {
+  const recentStart = Math.max(protectedPrefix, history.length - 12);
+  const kept: string[][] = [];
+  const seen = new Set<string>();
+  for (let end = history.length; end > protectedPrefix; end -= 2) {
+    const start = end - 2;
+    const exchange = history.slice(start, end);
+    const key = JSON.stringify(exchange);
+    if (start >= recentStart || !seen.has(key)) kept.push(exchange);
+    seen.add(key);
+  }
+  return [...history.slice(0, protectedPrefix), ...kept.reverse().flat()];
+}

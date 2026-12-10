@@ -15,7 +15,8 @@ const usageLabels = { input: "入力", output: "出力", reasoning: "推論", to
 
 type Result = {
   fixtureVersion?: string;
-  prompt?: "standard" | "compact";
+  prompt?: "standard" | "compact" | "deduplicated";
+  historyCount?: number;
   input: string;
   reply: string;
   usage: Record<keyof typeof usageLabels, number | null>;
@@ -122,6 +123,7 @@ export default function GroqVoiceCheckPage() {
               <label>プロンプト
                 <select name="prompt" defaultValue="compact">
                   <option value="compact">軽量版</option>
+                  <option value="deduplicated">軽量版＋履歴の重複を除く</option>
                   <option value="standard">標準版</option>
                 </select>
               </label>
@@ -138,7 +140,8 @@ export default function GroqVoiceCheckPage() {
           {result && (
             <section className={styles.result} aria-live="polite">
               <h2>試験結果</h2>
-              {result.fixtureVersion && <p>{result.prompt === "compact" ? "軽量版" : "標準版"}・{result.fixtureVersion === "structured-long-v1" ? "長い履歴と記憶" : "短い履歴と記憶"}</p>}
+              {result.fixtureVersion && <p>{result.prompt === "deduplicated" ? "軽量版＋履歴の重複を除く" : result.prompt === "compact" ? "軽量版" : "標準版"}・{result.fixtureVersion === "structured-long-v1" ? "長い履歴と記憶" : "短い履歴と記憶"}</p>}
+              {typeof result.historyCount === "number" && <p>送信した履歴：{result.historyCount}通</p>}
               <dl>
                 <dt>合成入力</dt><dd>{result.input}</dd>
                 <dt>返答</dt><dd>{result.reply}</dd>
