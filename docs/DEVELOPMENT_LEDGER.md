@@ -149,6 +149,19 @@
         "https://github.com/miyazaki1016/misaki/pull/243",
         "https://github.com/miyazaki1016/misaki/pull/245"
       ]
+    },
+    {
+      "issue": 258,
+      "goal": "既存ダッシュボードの開発・構想・思想・研究の統合棚卸し",
+      "status": "active",
+      "updated": "2026-12-09",
+      "blocked_by": [],
+      "next": "Draft PRの最新HEADで必要CI・独立レビュー・受入試験を確認し、合格後に既存ダッシュボードと朝8時同期を検証する。",
+      "completion": "両mainの反映、共有検索・ダッシュボード・朝8時同期の動作確認と証拠記録。",
+      "evidence": [
+        "https://github.com/miyazaki1016/misaki/issues/258",
+        "https://github.com/miyazaki1016/misaki/actions/runs/48207208499"
+      ]
     }
   ]
 }
@@ -416,7 +429,7 @@ PR #193 のDB変更5本が未適用。旧RPC撤去と登録確認時の期限切
 | #251 | 美咲エンジン仕様精査 A分類の文書修正（全6件） | merged | `0e8863aa493b29ea0f21fc03ab50cacee1fe0584` | 2026-12-04T10:12:21Z |
 | #254 | Gemini過負荷時にチャット返信を再試行し別モデルへ切り替える | merged | `12aa676553a8d80bb6477dd95dc0af2181670e49` | 2026-12-07T13:40:29Z |
 | #256 | Geminiモデル切替を外して同一モデルのリトライを維持 | merged | `a7f550167ce4eecfecc87204d9078c7a3b6c1592` | 2026-12-07T13:51:39Z |
-| #259 | 既存の棚卸しと履歴検索に構想・研究・中断案件を統合 | open | `416e782d342378c006010de6b295da9fdc69b775` | 2026-12-09T01:49:44Z |
+| #259 | 既存の棚卸しと履歴検索に構想・研究・中断案件を統合 | merged | `416e782d342378c006010de6b295da9fdc69b775` | 2026-12-10T01:38:37Z |
 | #260 | #252 人格版のセッション固定とフォールバック記録 | merged | `5ed02242b4053773aa1fa93840273d86141328c1` | 2026-12-09T11:56:29Z |
 <!-- INVENTORY_FACTS_END -->
 

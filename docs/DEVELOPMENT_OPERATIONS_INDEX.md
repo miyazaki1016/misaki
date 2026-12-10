@@ -45,7 +45,6 @@
 | #221 | [Draft] #220 会話チューニングアプリ：プレビュー・最小契約・安全な反映設計 | feature/conversation-tuning-220 |
 | #235 | #234 通常チャット自身による着手前SHA-256一致確認の標準化 | feat/preflight-fingerprint-234 |
 | #243 | 美咲の構想・思想継承を既存の総覧と開発台帳につなぐ | docs/misaki-vision-continuity-242 |
-| #259 | 既存の棚卸しと履歴検索に構想・研究・中断案件を統合 | feat/integrated-inventory-20261209 |
 
 全ブランチのmain差分と滞留候補はGitHub Actionsのdevelopment-inventory成果物を参照。
 既存案件ID・判断欄は変更しません。
