@@ -1,0 +1,20 @@
+{
+  "id": "branch-b4b12de3a816ba6e",
+  "title": "feat/237-three-block-real-path-adapter",
+  "head": "1a90b3c7787e391adbbbe8f6f73b08862fd46ca3",
+  "head_ref": "feat/237-three-block-real-path-adapter",
+  "linked_prs": [
+    238
+  ],
+  "files": [],
+  "commits": "",
+  "topics": [
+    "その他の開発"
+  ],
+  "state": "ブランチ差分（PR関連あり）",
+  "production": "未確認",
+  "implementation": "mainとの差分を収録。差分ゼロも記録",
+  "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
+  "fingerprint": "010c366fd26c18d699dcc8dc0a6d031554518128a8a0ab1ad4aed8cbfe35402f",
+  "collected_at": "2026-12-10T18:37:20.628267+00:00"
+}
