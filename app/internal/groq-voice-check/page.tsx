@@ -128,7 +128,8 @@ export default function GroqVoiceCheckPage() {
                 </select>
               </label>
               <label>履歴と記憶
-                <select name="load" defaultValue="long">
+                <select name="load" defaultValue="diverse">
+                  <option value="diverse">長い履歴・反復なし（60通）と記憶30件</option>
                   <option value="long">長い履歴（60件）・記憶30件</option>
                   <option value="short">短い履歴と記憶</option>
                 </select>
@@ -140,7 +141,7 @@ export default function GroqVoiceCheckPage() {
           {result && (
             <section className={styles.result} aria-live="polite">
               <h2>試験結果</h2>
-              {result.fixtureVersion && <p>{result.prompt === "deduplicated" ? "軽量版＋履歴の重複を除く" : result.prompt === "compact" ? "軽量版" : "標準版"}・{result.fixtureVersion === "structured-long-v1" ? "長い履歴と記憶" : "短い履歴と記憶"}</p>}
+              {result.fixtureVersion && <p>{result.prompt === "deduplicated" ? "軽量版＋履歴の重複を除く" : result.prompt === "compact" ? "軽量版" : "標準版"}・{result.fixtureVersion === "structured-diverse-v1" ? "長い履歴・反復なし" : result.fixtureVersion === "structured-long-v1" ? "長い履歴と記憶" : "短い履歴と記憶"}</p>}
               {typeof result.historyCount === "number" && <p>送信した履歴：{result.historyCount}通</p>}
               <dl>
                 <dt>合成入力</dt><dd>{result.input}</dd>
