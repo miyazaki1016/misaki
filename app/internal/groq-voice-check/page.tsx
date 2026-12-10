@@ -14,6 +14,7 @@ const scenarios = [
 const usageLabels = { input: "入力", output: "出力", reasoning: "推論", total: "合計" } as const;
 
 type Result = {
+  fixtureVersion?: string;
   input: string;
   reply: string;
   usage: Record<keyof typeof usageLabels, number | null>;
@@ -122,6 +123,7 @@ export default function GroqVoiceCheckPage() {
           {result && (
             <section className={styles.result} aria-live="polite">
               <h2>試験結果</h2>
+              {result.fixtureVersion === "structured-v1" && <p>通常返信の形式・合成データ</p>}
               <dl>
                 <dt>合成入力</dt><dd>{result.input}</dd>
                 <dt>返答</dt><dd>{result.reply}</dd>

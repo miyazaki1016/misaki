@@ -8,7 +8,9 @@ import { createFallbackPersonaPrompt } from '../lib/persona/fallback-persona.ts'
 for (const message of ['はじめまして', 'こっちは仕事中😮‍💨']) {
   test(`normal reply supplies turn context for ${message}`, () => {
     const route = fs.readFileSync('app/api/chat/route.ts', 'utf8');
-    assert.match(route, /\$\{personaPrompt\}\s*\$\{USER_REPLY_CONTEXT\}/);
+    assert.match(route, /buildChatReplyPrompt\(\{/);
+    const prompt = fs.readFileSync('lib/chat-reply-prompt.ts', 'utf8');
+    assert.match(prompt, /\$\{personaPrompt\}\s*\$\{USER_REPLY_CONTEXT\}/);
     assert.match(USER_REPLY_CONTEXT, /ユーザーが送った最新メッセージに返答/);
     assert.match(USER_REPLY_CONTEXT, /「仕事中」は現在勤務している意味/);
     assert.match(USER_REPLY_CONTEXT, /実際の履歴に美咲からの自発的な連絡がある場合だけ/);

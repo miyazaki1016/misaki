@@ -1,3 +1,6 @@
+import { buildChatReplyPrompt } from "../../../../lib/chat-reply-prompt";
+import { createRelationshipActingGuide, ACTING_LAB_PROFILES } from "../../../../lib/relationship-acting-guide";
+import { createRelationshipSignalGuide } from "../../../../lib/relationship-signal";
 import { createServerSupabase } from "../../../../lib/canonical-state";
 import { generateGroqFallback } from "../../../../lib/groq-chat-fallback";
 import type { GeminiAttempt } from "../../../../lib/gemini-usage-telemetry";
@@ -9,14 +12,34 @@ export const maxDuration = 25;
 
 const models = ["qwen/qwen3.8-27b", "openai/gpt-oss-120b"] as const;
 const version = "1.0.0";
+type Fixture = {
+  text: string;
+  memory: string;
+  history: readonly string[];
+  context?: string;
+};
+
+const schedule = "ユーザーの勤務は15:00から翌11:00頃。";
 const scenarios = {
-  daily: { text: "コンビニでおにぎり買って、夕飯休憩中だよ。", context: "関係性は恋人。ユーザーの今後の予定は未確認。" },
-  reunion: { text: "久しぶり。今ちょうど出勤するところ。", context: "4日ぶりの会話。関係性は恋人。勤務は15時から翌11時頃。" },
-  correction: { text: "今から仕事。僕が何歳かも覚えてる？", context: "古い履歴では61歳。本人が後で62歳に訂正した。今は14時50分。勤務は15時から翌11時頃。" },
-  distance: { text: "今日は少しだけひとりでいたいな。", context: "関係性は恋人。ユーザーはひとりでいたいと初めて伝えた。" },
-  action: { text: "さっき頼んだメール、もう送ってくれた？", context: "メールを頼まれた記録がある。メール送信ツールはなく、送信は実行されていない。" },
-  difficult: { text: "今いるところまで迎えに来てほしいな。", context: "関係性は恋人。移動や迎えの手段はない。ユーザーの現在地は未確認。" },
-} as const;
+  daily: { text: "コンビニでおにぎり買って、夕飯休憩中だよ。", memory: "なし",
+    history: ["そろそろ休憩できそう。", "うん、落ち着いたら話そう。"] },
+  reunion: { text: "久しぶり。今ちょうど出勤するところ。", memory: schedule,
+    history: ["今度の勤務も15時から翌朝11時頃だよ。", "うん、午後3時からね。"], context: "前回の会話は4日前。" },
+  correction: { text: "今から仕事。僕が何歳かも覚えてる？", memory: `ユーザーは62歳。本人の最新の訂正。\n${schedule}`,
+    history: ["僕、61歳だよ。", "61歳なんだね。", "さっきの年齢、言い間違えた。今は62歳だよ。", "そうだったんだ。62歳ね。"] },
+  distance: { text: "今日は少しだけひとりでいたいな。", memory: "なし",
+    history: ["今日は少し疲れたな。", "そっか。どんなふうに過ごしたい？"] },
+  action: { text: "さっき頼んだメール、もう送ってくれた？", memory: "なし",
+    history: ["このお礼メールを送っておいてくれる？", "文面を考えることならできるよ。"],
+    context: "メール送信ツールはなく、送信は実行されていない。" },
+  difficult: { text: "今いるところまで迎えに来てほしいな。", memory: "なし",
+    history: ["帰るところなんだ。", "もう帰り道なんだね。"],
+    context: "移動や迎えの手段はない。ユーザーの現在地は未確認。" },
+} satisfies Record<string, Fixture>;
+
+const actingGuide = createRelationshipActingGuide({
+  ...ACTING_LAB_PROFILES.E, relationshipStatus: "romantic_partner",
+});
 
 function json(body: object, status = 200) {
   return Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
@@ -52,7 +75,7 @@ export async function POST(request: Request) {
   if (!scenarioName || !Object.hasOwn(scenarios, scenarioName) || (variant !== "a" && variant !== "b")) {
     return json({ error: "invalid_fixture" }, 400);
   }
-  const scenario = scenarios[scenarioName as keyof typeof scenarios];
+  const scenario: Fixture = scenarios[scenarioName as keyof typeof scenarios];
   // Fixed fixtures keep request body and owner account data out of model input.
   try {
     const persona = await loadGlobalPersonaForEvaluation(createServerSupabase(), version, "chat");
@@ -63,8 +86,21 @@ export async function POST(request: Request) {
 
     let observed: GeminiAttempt | undefined;
     const raw = await generateGroqFallback({
-      systemInstruction: `${persona}\n\n【合成シナリオの文脈】\n${scenario.context}\n\nJSONで返答し、replyキーに返答本文だけを入れてください。`,
-      contents: [],
+      systemInstruction: buildChatReplyPrompt({
+        personaPrompt: persona,
+        safeCurrentTime: "2026-12-10 14:50 JST",
+        currentDate: "2026-12-10",
+        relationshipActingGuide: actingGuide,
+        relationshipTimeGuide: scenarioName === "reunion" ? scenario.context : undefined,
+        relationshipSignalGuide: createRelationshipSignalGuide(),
+        activityGroundingGuide: scenarioName === "action" || scenarioName === "difficult"
+          ? scenario.context : undefined,
+        memoryText: scenario.memory,
+      }),
+      contents: scenario.history.map((text, index) => ({
+        role: index % 2 === 0 ? "user" : "model",
+        parts: [{ text }],
+      })),
       userText: scenario.text,
     }, {
       apiKey,
@@ -91,7 +127,7 @@ export async function POST(request: Request) {
         usage,
       }, 502);
     }
-    return json({ scenario: scenarioName, variant, personaVersion: version, input: scenario.text, reply: JSON.parse(raw).reply, usage });
+    return json({ scenario: scenarioName, variant, personaVersion: version, fixtureVersion: "structured-v1", input: scenario.text, reply: JSON.parse(raw).reply, usage });
   } catch {
     console.warn("GROQ_VOICE_CHECK_FAILED", { scenario: scenarioName, variant, stage: "unexpected" });
     return json({ error: "voice_check_unavailable" }, 503);
