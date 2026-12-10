@@ -4,6 +4,13 @@
 
 **案件の状態・担当・次の一手を更新する場所はここ。** 状態を変える際は、確認日・PRやブランチ・該当ファイル・検証証拠を残す。main、本番、実機は別々に判定する。
 
+## 通常返信のトークン最適化とGroq予備（2026-12-10）
+
+- [Issue #261](https://github.com/miyazaki1016/misaki/issues/261) ／ `feat/261-groq-reply-fallback`。着手前照合は [REVIEW_RECORDED・confirmed・success](https://github.com/miyazaki1016/misaki/actions/runs/48570221743)。起点mainは `7be8181ec8e6f6475e7e01cc80c1a33f1456b286`。
+- #100の直近発言二重掲載の削減案と、#260の人格版固定を再利用。#194の合成会話評価を複数モデル比較へ拡張する。通常返信のみ、Geminiの対象障害でGroqを最大1回呼ぶ。発話履歴内の直近発言と人格核を保持する。
+- Nodeの模擬テストで、環境変数や外部サービスを使わずGeminiの503を連続3回、Groqの200・429・timeout・空応答・思考タグを再現できる。実機検証は別環境で行う。本番で有効化する前に追加SQL、採用モデル、キー、フラグの設定が必要。
+- 残件は人格1.0.0の合成会話による盲検比較、プロンプト構成別と最適化前後のトークン実測、無料枠内に収まるかの確認、テストアカウントでの保存・利用枠の検証。実測後に追加短縮と採用モデルを判断する。
+
 ## エンジン仕様精査 A分類の文書修正（2026-12-04）
 
 - [Issue #250](https://github.com/miyazaki1016/misaki/issues/250) ／ `docs/250-engine-review-a`。着手前照合は [REVIEW_RECORDED・confirmed・success](https://github.com/miyazaki1016/misaki/actions/runs/47312917183)。

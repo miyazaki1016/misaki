@@ -50,7 +50,7 @@ for (const reuse of [false, true]) test(`client maintenance keeps history and dr
   const values = new Map();
   if (reuse) values.set('misaki-pending-chat-turn', JSON.stringify({ requestId: id, message: 'draft', owner: h.user.id, temporaryState: null }));
   let messages = [...history], draft = 'draft', error = '', usage = 0;
-  const context = vm.createContext({ message: draft, loading: false, loaded: true, accountLoaded: true, isPremium: false,
+  const context = vm.createContext({ message: draft, loading: false, sendInFlight: { current: false }, loaded: true, accountLoaded: true, isPremium: false,
     usageCountToday: 0, FREE_DAILY_LIMIT: 20, MAX_MESSAGES: 60, TEMPORARY_STATE_KEY: 'temporary', misakiTodayMemory: { date: '', items: [] }, memory: [],
     getJapanDateKey: () => 'today', getJapanCurrentTime: () => '', getAccessToken: async () => 'token',
     supabase: { auth: { getSession: async () => ({ data: { session: { user: h.user } } }) } },

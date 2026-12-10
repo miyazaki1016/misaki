@@ -12,6 +12,7 @@ import { telemetryRow, telemetryFailure, type GeminiCallKind, type GeminiTelemet
  */
 export function createGeminiTelemetrySink(callKind: GeminiCallKind, userId: string | null, requestId: string | null,
   persona?: { source: "database" | "fallback"; versionCode: string | null },
+  fallbackReason?: string,
 ): GeminiTelemetrySink {
   return (attempt, usage) => {
     const row = telemetryRow(attempt, { callKind, userId, requestId });
@@ -31,8 +32,14 @@ export function createGeminiTelemetrySink(callKind: GeminiCallKind, userId: stri
           persona_source: persona.source,
           persona_version_code: persona.source === "fallback" ? null : persona.versionCode,
         } : row;
-        const { error } = await table.insert(observed);
-        if (persona && error?.code === "PGRST204") {
+        const providerRow = fallbackReason ? {
+          ...observed,
+          provider: "groq",
+          fallback_reason: fallbackReason,
+          retry_after: attempt.retry_after ?? null,
+        } : observed;
+        const { error } = await table.insert(providerRow);
+        if (persona && !fallbackReason && error?.code === "PGRST204") {
           // The app may deploy before the owner applies the additive migration.
           if ((await table.insert(row)).error) telemetryFailure();
         } else if (error) telemetryFailure();

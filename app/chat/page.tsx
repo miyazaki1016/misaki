@@ -9,6 +9,7 @@ import { maintenanceMessage } from "../../lib/maintenance-result";
 import { TEMPORARY_STATE_KEY, DEVICE_USER_KEY } from "../../lib/device-conversation";
 import {
   useEffect,
+  useRef,
   useState,
 } from "react";
 
@@ -1244,6 +1245,8 @@ export default function ChatPage() {
     });
   }
 
+  const sendInFlight = useRef(false);
+
   async function sendMessage() {
     const text =
       message
@@ -1251,6 +1254,7 @@ export default function ChatPage() {
 
     if (
       !text ||
+      sendInFlight.current ||
       loading ||
       !accountLoaded || !loaded
     ) {
@@ -1272,6 +1276,7 @@ export default function ChatPage() {
       return;
     }
 
+    sendInFlight.current = true;
     setLoading(
       true
     );
@@ -1497,6 +1502,11 @@ export default function ChatPage() {
         error
       );
 
+      if (activeRequestId) {
+        setMessage(text);
+        if (receivedResponse) setMessages(prev => prev.filter(item => item.requestId !== activeRequestId));
+      }
+
       setSendError(
         error instanceof Error &&
         error.message
@@ -1507,6 +1517,7 @@ export default function ChatPage() {
       if (receivedResponse && JSON.parse(sessionStorage.getItem("misaki-pending-chat-turn") || "null")?.requestId === activeRequestId) sessionStorage.removeItem("misaki-pending-chat-turn");
       if (sessionStorage.getItem("misaki-chat-sending") === activeRequestId) sessionStorage.removeItem("misaki-chat-sending");
       
+      sendInFlight.current = false;
       setWaitingOnReply(false);
       setLoading(
         false
@@ -2081,6 +2092,9 @@ export default function ChatPage() {
           >
             {sendError}
           </div>
+        )}
+        {sendError && message.trim() && loaded && accountLoaded && !loading && !freeLimitReached && (
+          <button type="button" onClick={sendMessage}>もう一度送る</button>
         )}
         {recoveryCode === "TEMPORARY_STATE_UNVERIFIABLE" && <button type="button" disabled={recoveryStarting} onClick={beginIndependentConversation}>
           古い状態を残して、独立した新しい会話を始める

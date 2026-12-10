@@ -14,6 +14,7 @@ export type GeminiJsonRequest = {
   totalTimeoutMs?: number;
   responseSchema?: Record<string, unknown>;
   telemetrySink?: GeminiTelemetrySink;
+  classifyTransportFailures?: boolean;
 };
 
 export type GeminiJsonResponse = {
@@ -22,6 +23,8 @@ export type GeminiJsonResponse = {
   text: string | null;
   data: unknown;
   model: string;
+  transportFailure?: "timeout" | "network";
+  quotaFailure?: boolean;
 };
 
 const MODEL = "gemini-3.1-flash-lite";
@@ -88,6 +91,7 @@ export async function generateGeminiJson(
   let transientAttempt = 0;
   let timeoutAttempt = 0;
   let physicalAttempt = 0;
+  let quotaFailure = false;
   const deadline = request.totalTimeoutMs === undefined ? Infinity : performance.now() + request.totalTimeoutMs;
 
   while (true) {
@@ -132,10 +136,16 @@ export async function generateGeminiJson(
         await new Promise((resolve) => setTimeout(resolve, delayMs));
         continue;
       }
+      const transportFailure = controller.signal.aborted ? "timeout" : error instanceof TypeError ? "network" : null;
+      if (request.classifyTransportFailures && transportFailure) {
+        return { ok: false, status: 0, text: null, data: null, model: MODEL, transportFailure, quotaFailure };
+      }
       throw error;
     }
 
-    const retryable = [429, 502, 503, 504].includes(response.status);
+    if (response.status === 429) quotaFailure = true;
+    const retryable = [429, 502, 503, 504].includes(response.status) ||
+      (request.classifyTransportFailures && response.status >= 500 && response.status <= 599);
     if (
       retryable &&
       transientAttempt < transientRetryDelaysMs.length &&
@@ -151,7 +161,16 @@ export async function generateGeminiJson(
     if (request.totalTimeoutMs === undefined) clearTimeout(timeout);
     let data: any;
     try { data = await response.json(); }
-    catch (error) { observe(response.status, response.ok); throw error; }
+    catch (error) {
+      observe(response.status, response.ok);
+      if (request.classifyTransportFailures && !response.ok) {
+        return { ok: false, status: response.status, text: null, data: null, model: MODEL, quotaFailure };
+      }
+      if (request.classifyTransportFailures && controller.signal.aborted) {
+        return { ok: false, status: 0, text: null, data: null, model: MODEL, transportFailure: "timeout", quotaFailure };
+      }
+      throw error;
+    }
     finally { clearTimeout(timeout); }
     observe(response.status, response.ok, data?.usageMetadata);
     const text =
@@ -165,6 +184,7 @@ export async function generateGeminiJson(
       text,
       data,
       model: MODEL,
+      ...(request.classifyTransportFailures && quotaFailure ? { quotaFailure } : {}),
     };
   }
 }
