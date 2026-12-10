@@ -4,6 +4,17 @@
 
 **案件の状態・担当・次の一手を更新する場所はここ。** 状態を変える際は、確認日・PRやブランチ・該当ファイル・検証証拠を残す。main、本番、実機は別々に判定する。
 
+## 通常返信のトークン最適化とGroq予備（2026-12-10）
+
+- [Issue #261](https://github.com/miyazaki1016/misaki/issues/261) ／ `feat/261-groq-reply-fallback`。着手前照合は [REVIEW_RECORDED・confirmed・success](https://github.com/miyazaki1016/misaki/actions/runs/48570221743)。起点mainは `7be8181ec8e6f6475e7e01cc80c1a33f1456b286`。
+- #100の直近発言二重掲載の削減案と、#260の人格版固定を再利用。#194の合成会話評価を複数モデル比較へ拡張する。通常返信のみ、Geminiの対象障害でGroqを最大1回呼ぶ。発話履歴内の直近発言と人格核を保持する。
+- Nodeの模擬テストで、環境変数や外部サービスを使わずGeminiの503を連続3回、Groqの200・429・timeout・空応答・思考タグを再現できる。実機検証は別環境で行う。本番で有効化する前に追加SQL、採用モデル、キー、フラグの設定が必要。
+- 残件は人格1.0.0の合成会話による盲検比較、プロンプト構成別と最適化前後のトークン実測、無料枠内に収まるかの確認、テストアカウントでの保存・利用枠の検証。実測後に追加短縮と採用モデルを判断する。
+- 本番キーを用いる合成試験ルートを追加。登録済み・非匿名の所有者IDを `MISAKI_GROQ_VOICE_CHECK_OWNER_UID` で指定した場合のみ利用できる。固定された6場面と2モデルから1回ずつ呼び出し、個人データや会話保存には接続しない。人格1.0.0のDB共通モジュールを利用し、返答と使用トークンを返す。この試験経路は合成文脈を使うため、通常返信そのもののトークン合格判定には使わない。
+- 追加範囲の[着手前照合](https://github.com/miyazaki1016/misaki/actions/runs/48597701695)はREVIEW_RECORDED・confirmed・success。本番でのルート稼働、候補モデルの生成、独立レビューは未確認。
+- [Museの条件付きPASS](https://github.com/miyazaki1016/misaki/issues/239#issuecomment-7594130707)を受け、通常チャットの経路を使う隔離試験を追加。通信とDBを模擬し、Gemini 503×3からGroq成功までの同一プロンプト、保存、利用回数、再送時の重複防止、テレメトリと人格版を検証。Groq 429、キー未設定、フラグOFF、安全性ブロック、Gemini成功時も比較。実サービスと本番テストアカウントでの試験は未完了。
+- 通常返信を有効化する前に、所有者が `20261210000000_groq_reply_telemetry.sql` を本番Supabaseへ適用し、`provider`、`fallback_reason`、`retry_after` が揃うことを読み取りで確認する。その後に採用モデルを設定し、`MISAKI_GROQ_FALLBACK_ENABLED=1` を設定する。SQL未適用時はGroq行の記録ができないため有効化しない。停止時はフラグをOFFにして反映する。
+
 ## エンジン仕様精査 A分類の文書修正（2026-12-04）
 
 - [Issue #250](https://github.com/miyazaki1016/misaki/issues/250) ／ `docs/250-engine-review-a`。着手前照合は [REVIEW_RECORDED・confirmed・success](https://github.com/miyazaki1016/misaki/actions/runs/47312917183)。
@@ -431,6 +442,7 @@ PR #193 のDB変更5本が未適用。旧RPC撤去と登録確認時の期限切
 | #256 | Geminiモデル切替を外して同一モデルのリトライを維持 | merged | `a7f550167ce4eecfecc87204d9078c7a3b6c1592` | 2026-12-07T13:51:39Z |
 | #259 | 既存の棚卸しと履歴検索に構想・研究・中断案件を統合 | merged | `416e782d342378c006010de6b295da9fdc69b775` | 2026-12-10T01:38:37Z |
 | #260 | #252 人格版のセッション固定とフォールバック記録 | merged | `5ed02242b4053773aa1fa93840273d86141328c1` | 2026-12-09T11:56:29Z |
+| #262 | 通常返信のGemini障害に備えるGroq予備経路と再送 | merged | `90520aed579b29773372fc310d73518818e71f00` | 2026-12-10T17:25:20Z |
 <!-- INVENTORY_FACTS_END -->
 
 
