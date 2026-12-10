@@ -4,7 +4,7 @@
 
 実装の存在、検証の成功、main統合、本番反映を別々に扱います。未確認を完成扱いしません。
 
-更新 (UTC): 2026-12-10T17:38:20.408402+00:00
+更新 (UTC): 2026-12-10T17:45:39.743548+00:00
 
 ## 全案件
 
@@ -45,6 +45,7 @@
 | [work/ab-long-fixture-dispatch](cases/branch-2481cf5a1a0046dd.md) | その他の開発：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [fix/first-chat-welcome](cases/branch-25687bc1ec63df34.md) | 記憶・会話・画面・表示：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [feat/history-decision-evidence-20261114](cases/branch-25d8098e6a33cdc6.md) | 開発管理：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
+| [fix/261-groq-check-diagnostics](cases/branch-27d9168394535ea3.md) | 画面・表示：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [feat/development-approval-dashboard-20261104](cases/branch-284e2dc6d0c96cbb.md) | 開発管理・画面・表示：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [fix/inventory-actions-read-permission-20261101](cases/branch-28fc3c410f8d2108.md) | 開発管理：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [docs/inventory-delta-review-rule-20261101](cases/branch-2998075cfb7f66d5.md) | 開発管理：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
@@ -385,6 +386,7 @@
 | [#252 人格版のセッション固定とフォールバック記録](cases/pr-260.md) | 記憶・会話・開発管理：会話や記憶・関係性を扱う処理の変更／開発資産の把握・引継ぎ・レビューを支援する変更 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [通常返信のGemini障害に備えるGroq予備経路と再送](cases/pr-262.md) | 記憶・会話・開発管理・画面・表示：会話や記憶・関係性を扱う処理の変更／開発資産の把握・引継ぎ・レビューを支援する変更／画面表示や操作に関する変更 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [所有者向けにGroq合成試験の実行画面を追加](cases/pr-263.md) | 開発管理・画面・表示：開発資産の把握・引継ぎ・レビューを支援する変更／画面表示や操作に関する変更 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
+| [Groq合成試験の失敗原因を所有者画面で区別する](cases/pr-264.md) | 画面・表示：画面表示や操作に関する変更 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [初対面から関係を育てる設定に切り替える](cases/pr-27.md) | 記憶・会話：初対面から関係を育てる設定に切り替える | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [総覧を関係成長・応答診断の最新状態へ更新する](cases/pr-28.md) | その他の開発：総覧を関係成長・応答診断の最新状態へ更新する | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [美咲の根本状態をサーバー正本化する基礎工事](cases/pr-29.md) | 記憶・会話・通知・配信・開発管理・画面・表示：美咲の根本状態をサーバー正本化する基礎工事 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
@@ -482,7 +484,7 @@
 - app/api/experiments/replay-ab/route.ts：[branch-8fb3e7f76aab269c](cases/branch-8fb3e7f76aab269c.md), [branch-f2dba8e26e4c9402](cases/branch-f2dba8e26e4c9402.md), [pr-78](cases/pr-78.md)
 - app/api/experiments/synthetic-quality-run/route.ts：[branch-8fb3e7f76aab269c](cases/branch-8fb3e7f76aab269c.md), [branch-f2dba8e26e4c9402](cases/branch-f2dba8e26e4c9402.md), [pr-78](cases/pr-78.md)
 - app/api/feedback/reply/route.ts：[pr-29](cases/pr-29.md), [pr-32](cases/pr-32.md)
-- app/api/internal/groq-voice-check/route.ts：[branch-67a01f4587c98c98](cases/branch-67a01f4587c98c98.md), [branch-b3bf2aad8810c919](cases/branch-b3bf2aad8810c919.md), [pr-262](cases/pr-262.md), [pr-263](cases/pr-263.md)
+- app/api/internal/groq-voice-check/route.ts：[branch-27d9168394535ea3](cases/branch-27d9168394535ea3.md), [branch-67a01f4587c98c98](cases/branch-67a01f4587c98c98.md), [branch-b3bf2aad8810c919](cases/branch-b3bf2aad8810c919.md), [pr-262](cases/pr-262.md), [pr-263](cases/pr-263.md), [pr-264](cases/pr-264.md)
 - app/api/persona/evolution/analyze/route.ts：[branch-c9e11b1515cb305d](cases/branch-c9e11b1515cb305d.md), [pr-193](cases/pr-193.md), [pr-29](cases/pr-29.md), [pr-30](cases/pr-30.md), [pr-66](cases/pr-66.md)
 - app/api/persona/history/route.ts：[branch-2fb9170c6f164861](cases/branch-2fb9170c6f164861.md), [branch-3a1e2cf011e9082f](cases/branch-3a1e2cf011e9082f.md), [branch-b9ec7a2266a17fe2](cases/branch-b9ec7a2266a17fe2.md), [branch-c9e11b1515cb305d](cases/branch-c9e11b1515cb305d.md), [branch-d4bd494d2ca8e9db](cases/branch-d4bd494d2ca8e9db.md), [pr-1](cases/pr-1.md), [pr-131](cases/pr-131.md), [pr-151](cases/pr-151.md), [pr-182](cases/pr-182.md), [pr-193](cases/pr-193.md), [pr-206](cases/pr-206.md), [pr-29](cases/pr-29.md), [pr-30](cases/pr-30.md), [pr-32](cases/pr-32.md), [pr-33](cases/pr-33.md), [pr-66](cases/pr-66.md)
 - app/api/proactive/route.ts：[branch-1a583769a497875d](cases/branch-1a583769a497875d.md), [pr-23](cases/pr-23.md)
@@ -498,7 +500,7 @@
 - app/experiments/replay-self-check/page.tsx：[branch-8fb3e7f76aab269c](cases/branch-8fb3e7f76aab269c.md), [branch-f2dba8e26e4c9402](cases/branch-f2dba8e26e4c9402.md), [pr-78](cases/pr-78.md)
 - app/globals.css：[branch-79d346175e1f882e](cases/branch-79d346175e1f882e.md), [pr-213](cases/pr-213.md), [pr-41](cases/pr-41.md)
 - app/internal/groq-voice-check/page.module.css：[branch-b3bf2aad8810c919](cases/branch-b3bf2aad8810c919.md), [pr-263](cases/pr-263.md)
-- app/internal/groq-voice-check/page.tsx：[branch-b3bf2aad8810c919](cases/branch-b3bf2aad8810c919.md), [pr-263](cases/pr-263.md)
+- app/internal/groq-voice-check/page.tsx：[branch-27d9168394535ea3](cases/branch-27d9168394535ea3.md), [branch-b3bf2aad8810c919](cases/branch-b3bf2aad8810c919.md), [pr-263](cases/pr-263.md), [pr-264](cases/pr-264.md)
 - app/page.tsx：[branch-2db397ec82c28320](cases/branch-2db397ec82c28320.md), [branch-52e23902d6b56398](cases/branch-52e23902d6b56398.md), [pr-130](cases/pr-130.md), [pr-205](cases/pr-205.md), [pr-241](cases/pr-241.md), [pr-62](cases/pr-62.md), [pr-63](cases/pr-63.md)
 - components/ConversationTuningPreview.tsx：[branch-66447993dde0631a](cases/branch-66447993dde0631a.md), [pr-221](cases/pr-221.md)
 - lib/canonical-state.ts：[branch-2fb9170c6f164861](cases/branch-2fb9170c6f164861.md), [branch-5b98ae5ac6b68600](cases/branch-5b98ae5ac6b68600.md), [branch-8fb3e7f76aab269c](cases/branch-8fb3e7f76aab269c.md), [branch-a5961576a6beffe1](cases/branch-a5961576a6beffe1.md), [branch-b9ec7a2266a17fe2](cases/branch-b9ec7a2266a17fe2.md), [branch-f2dba8e26e4c9402](cases/branch-f2dba8e26e4c9402.md), [pr-131](cases/pr-131.md), [pr-182](cases/pr-182.md), [pr-190](cases/pr-190.md), [pr-193](cases/pr-193.md), [pr-206](cases/pr-206.md), [pr-260](cases/pr-260.md), [pr-29](cases/pr-29.md), [pr-32](cases/pr-32.md), [pr-47](cases/pr-47.md), [pr-66](cases/pr-66.md), [pr-67](cases/pr-67.md)

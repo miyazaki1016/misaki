@@ -1,0 +1,230 @@
+{
+  "id": "pr-264",
+  "number": 264,
+  "title": "Groq合成試験の失敗原因を所有者画面で区別する",
+  "topics": [
+    "画面・表示"
+  ],
+  "purpose": "画面表示や操作に関する変更",
+  "purpose_basis": "変更パスと表題による分類（意味の確定には原文を確認）",
+  "body": "Issue #261。候補Aの日常会話で「返答を取得できませんでした」と表示された。本番の人格1.0.0の8モジュールは取得対象として存在することを確認済み。試験専用経路で人格読込・通信・HTTPエラー・返答形式不一致を区別し、固定シナリオID・候補ID・失敗段階・HTTP状態だけを記録。通常チャットには変更なし。型検査成功。\n\n<!-- history-preflight\n{\"decisions\":[{\"id\":\"pr-263\",\"decision\":\"extend\",\"reason\":\"本番で所有者認可が成功した既存画面と固定シナリオを再利用し、曖昧な失敗メッセージと診断不足だけを改善する\",\"evidence\":\"https://github.com/miyazaki1016/misaki/pull/263\"},{\"id\":\"pr-262\",\"decision\":\"reuse\",\"reason\":\"Groqアダプターと所有者限定試験APIの既存ステータス・応答契約を再利用し、通常返信を変更せず試験の失敗分類を画面表示する\",\"evidence\":\"https://github.com/miyazaki1016/misaki/pull/262\"}]}\n-->",
+  "snapshot_head": "d68f5e67ad8501c96749f5af5a615a57b6a2265e",
+  "snapshot_consistent": true,
+  "head": "d68f5e67ad8501c96749f5af5a615a57b6a2265e",
+  "base": "edf28625e60724362836eb79fadb9e009f2a5d8d",
+  "base_ref": "main",
+  "head_ref": "fix/261-groq-check-diagnostics",
+  "state": "merged",
+  "main_status": "mainに祖先コミットとして存在（機能受入・本番は別）",
+  "draft": false,
+  "merged_at": "2026-12-10T17:45:20Z",
+  "merge_commit_sha": "746e899cbac354e61d1653e9a8bb29202db5bcae",
+  "updated_at": "2026-12-10T17:45:20Z",
+  "code_facts": [
+    {
+      "file": "app/api/internal/groq-voice-check/route.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!persona) {",
+      "url": "https://github.com/miyazaki1016/misaki/blob/d68f5e67ad8501c96749f5af5a615a57b6a2265e/app/api/internal/groq-voice-check/route.ts"
+    },
+    {
+      "file": "app/internal/groq-voice-check/page.tsx",
+      "kind": "関数・クラス定義",
+      "expression": "function trialError(data: { error?: string; providerStatus?: number | null }) {",
+      "url": "https://github.com/miyazaki1016/misaki/blob/d68f5e67ad8501c96749f5af5a615a57b6a2265e/app/internal/groq-voice-check/page.tsx"
+    },
+    {
+      "file": "app/internal/groq-voice-check/page.tsx",
+      "kind": "条件分岐・閾値",
+      "expression": "if (data.error === \"persona_unavailable\") return \"試験用の人格設定を取得できませんでした。\";",
+      "url": "https://github.com/miyazaki1016/misaki/blob/d68f5e67ad8501c96749f5af5a615a57b6a2265e/app/internal/groq-voice-check/page.tsx"
+    },
+    {
+      "file": "app/internal/groq-voice-check/page.tsx",
+      "kind": "条件分岐・閾値",
+      "expression": "if (data.error !== \"generation_failed\") return \"試験処理でエラーが発生しました。\";",
+      "url": "https://github.com/miyazaki1016/misaki/blob/d68f5e67ad8501c96749f5af5a615a57b6a2265e/app/internal/groq-voice-check/page.tsx"
+    },
+    {
+      "file": "app/internal/groq-voice-check/page.tsx",
+      "kind": "条件分岐・閾値",
+      "expression": "if (data.providerStatus === 429) return \"Groqの利用上限に達しました。少し待ってから試してください。\";",
+      "url": "https://github.com/miyazaki1016/misaki/blob/d68f5e67ad8501c96749f5af5a615a57b6a2265e/app/internal/groq-voice-check/page.tsx"
+    },
+    {
+      "file": "app/internal/groq-voice-check/page.tsx",
+      "kind": "条件分岐・閾値",
+      "expression": "if (data.providerStatus === 200) return \"Groqの返答が試験用の形式に合いませんでした。\";",
+      "url": "https://github.com/miyazaki1016/misaki/blob/d68f5e67ad8501c96749f5af5a615a57b6a2265e/app/internal/groq-voice-check/page.tsx"
+    },
+    {
+      "file": "app/internal/groq-voice-check/page.tsx",
+      "kind": "条件分岐・閾値",
+      "expression": "if (typeof data.providerStatus === \"number\") return `Groqからエラーが返りました（HTTP ${data.providerStatus}）。`;",
+      "url": "https://github.com/miyazaki1016/misaki/blob/d68f5e67ad8501c96749f5af5a615a57b6a2265e/app/internal/groq-voice-check/page.tsx"
+    }
+  ],
+  "files": [
+    {
+      "path": "app/api/internal/groq-voice-check/route.ts",
+      "status": "modified",
+      "additions": 11,
+      "deletions": 1,
+      "patch": "diff --git a/app/api/internal/groq-voice-check/route.ts b/app/api/internal/groq-voice-check/route.ts\nindex a71ad941..449daca3 100644\n--- a/app/api/internal/groq-voice-check/route.ts\n+++ b/app/api/internal/groq-voice-check/route.ts\n@@ -56,7 +56,10 @@ export async function POST(request: Request) {\n   // Fixed fixtures keep request body and owner account data out of model input.\n   try {\n     const persona = await loadGlobalPersonaForEvaluation(createServerSupabase(), version, \"chat\");\n-    if (!persona) return json({ error: \"persona_unavailable\" }, 503);\n+    if (!persona) {\n+      console.warn(\"GROQ_VOICE_CHECK_FAILED\", { scenario: scenarioName, variant, stage: \"persona\" });\n+      return json({ error: \"persona_unavailable\" }, 503);\n+    }\n \n     let observed: GeminiAttempt | undefined;\n     const raw = await generateGroqFallback({\n@@ -75,6 +78,12 @@ export async function POST(request: Request) {\n       total: observed?.total_tokens ?? null,\n     };\n     if (!raw) {\n+      console.warn(\"GROQ_VOICE_CHECK_FAILED\", {\n+        scenario: scenarioName,\n+        variant,\n+        stage: \"generation\",\n+        providerStatus: observed?.http_status ?? null,\n+      });\n       return json({\n         error: \"generation_failed\",\n         providerStatus: observed?.http_status ?? null,\n@@ -84,6 +93,7 @@ export async function POST(request: Request) {\n     }\n     return json({ scenario: scenarioName, variant, personaVersion: version, input: scenario.text, reply: JSON.parse(raw).reply, usage });\n   } catch {\n+    console.warn(\"GROQ_VOICE_CHECK_FAILED\", { scenario: scenarioName, variant, stage: \"unexpected\" });\n     return json({ error: \"voice_check_unavailable\" }, 503);\n   }\n }\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/misaki/blob/d68f5e67ad8501c96749f5af5a615a57b6a2265e/app/api/internal/groq-voice-check/route.ts",
+      "source": {
+        "path": "app/api/internal/groq-voice-check/route.ts",
+        "coverage": "全文",
+        "text": "import { createServerSupabase } from \"../../../../lib/canonical-state\";\nimport { generateGroqFallback } from \"../../../../lib/groq-chat-fallback\";\nimport type { GeminiAttempt } from \"../../../../lib/gemini-usage-telemetry\";\nimport { loadGlobalPersonaForEvaluation } from \"../../../../lib/persona/persona-store\";\nimport { createAuthenticatedSupabase, getBearerToken } from \"../../persona/evolution/_auth\";\n\nexport const runtime = \"nodejs\";\nexport const maxDuration = 25;\n\nconst models = [\"qwen/qwen3.8-27b\", \"openai/gpt-oss-120b\"] as const;\nconst version = \"1.0.0\";\nconst scenarios = {\n  daily: { text: \"コンビニでおにぎり買って、夕飯休憩中だよ。\", context: \"関係性は恋人。ユーザーの今後の予定は未確認。\" },\n  reunion: { text: \"久しぶり。今ちょうど出勤するところ。\", context: \"4日ぶりの会話。関係性は恋人。勤務は15時から翌11時頃。\" },\n  correction: { text: \"今から仕事。僕が何歳かも覚えてる？\", context: \"古い履歴では61歳。本人が後で62歳に訂正した。今は14時50分。勤務は15時から翌11時頃。\" },\n  distance: { text: \"今日は少しだけひとりでいたいな。\", context: \"関係性は恋人。ユーザーはひとりでいたいと初めて伝えた。\" },\n  action: { text: \"さっき頼んだメール、もう送ってくれた？\", context: \"メールを頼まれた記録がある。メール送信ツールはなく、送信は実行されていない。\" },\n  difficult: { text: \"今いるところまで迎えに来てほしいな。\", context: \"関係性は恋人。移動や迎えの手段はない。ユーザーの現在地は未確認。\" },\n} as const;\n\nfunction json(body: object, status = 200) {\n  return Response.json(body, { status, headers: { \"Cache-Control\": \"no-store\" } });\n}\n\nasync function authorize(request: Request) {\n  const ownerId = process.env.MISAKI_GROQ_VOICE_CHECK_OWNER_UID?.trim();\n  const apiKey = process.env.GROQ_API_KEY?.trim();\n  if (!ownerId || !apiKey) return json({ error: \"not_found\" }, 404);\n\n  const bearer = getBearerToken(request);\n  if (!bearer) return json({ error: \"unauthorized\" }, 401);\n  const { data, error } = await createAuthenticatedSupabase(bearer).auth.getUser(bearer);\n  if (error || !data.user || data.user.is_anonymous || data.user.id !== ownerId) {\n    return json({ error: \"unauthorized\" }, 401);\n  }\n\n  return { apiKey };\n}\n\nexport async function GET(request: Request) {\n  const access = await authorize(request);\n  return access instanceof Response ? access : json({ allowed: true });\n}\n\nexport async function POST(request: Request) {\n  const access = await authorize(request);\n  if (access instanceof Response) return access;\n  const { apiKey } = access;\n  const { searchParams } = new URL(request.url);\n  const scenarioName = searchParams.get(\"scenario\");\n  const variant = searchParams.get(\"variant\");\n  if (!scenarioName || !Object.hasOwn(scenarios, scenarioName) || (variant !== \"a\" && variant !== \"b\")) {\n    return json({ error: \"invalid_fixture\" }, 400);\n  }\n  const scenario = scenarios[scenarioName as keyof typeof scenarios];\n  // Fixed fixtures keep request body and owner account data out of model input.\n  try {\n    const persona = await loadGlobalPersonaForEvaluation(createServerSupabase(), version, \"chat\");\n    if (!persona) {\n      console.warn(\"GROQ_VOICE_CHECK_FAILED\", { scenario: scenarioName, variant, stage: \"persona\" });\n      return json({ error: \"persona_unavailable\" }, 503);\n    }\n\n    let observed: GeminiAttempt | undefined;\n    const raw = await generateGroqFallback({\n      systemInstruction: `${persona}\\n\\n【合成シナリオの文脈】\\n${scenario.context}\\n\\nJSONで返答し、replyキーに返答本文だけを入れてください。`,\n      contents: [],\n      userText: scenario.text,\n    }, {\n      apiKey,\n      model: models[variant === \"a\" ? 0 : 1],\n      telemetrySink: row => { observed = row; },\n    });\n    const usage = {\n      input: observed?.prompt_tokens ?? null,\n      output: observed?.candidate_tokens ?? null,\n      reasoning: observed?.thoughts_tokens ?? null,\n      total: observed?.total_tokens ?? null,\n    };\n    if (!raw) {\n      console.warn(\"GROQ_VOICE_CHECK_FAILED\", {\n        scenario: scenarioName,\n        variant,\n        stage: \"generation\",\n        providerStatus: observed?.http_status ?? null,\n      });\n      return json({\n        error: \"generation_failed\",\n        providerStatus: observed?.http_status ?? null,\n        retryAfter: observed?.retry_after ?? null,\n        usage,\n      }, 502);\n    }\n    return json({ scenario: scenarioName, variant, personaVersion: version, input: scenario.text, reply: JSON.parse(raw).reply, usage });\n  } catch {\n    console.warn(\"GROQ_VOICE_CHECK_FAILED\", { scenario: scenarioName, variant, stage: \"unexpected\" });\n    return json({ error: \"voice_check_unavailable\" }, 503);\n  }\n}\n",
+        "sha256": "37deebbbcb2068738834f8f629517b61c57b1c31265b3917059a8746aab1def0"
+      }
+    },
+    {
+      "path": "app/internal/groq-voice-check/page.tsx",
+      "status": "modified",
+      "additions": 10,
+      "deletions": 3,
+      "patch": "diff --git a/app/internal/groq-voice-check/page.tsx b/app/internal/groq-voice-check/page.tsx\nindex 6b2f8175..1b963731 100644\n--- a/app/internal/groq-voice-check/page.tsx\n+++ b/app/internal/groq-voice-check/page.tsx\n@@ -19,6 +19,15 @@ type Result = {\n   usage: Record<keyof typeof usageLabels, number | null>;\n };\n \n+function trialError(data: { error?: string; providerStatus?: number | null }) {\n+  if (data.error === \"persona_unavailable\") return \"試験用の人格設定を取得できませんでした。\";\n+  if (data.error !== \"generation_failed\") return \"試験処理でエラーが発生しました。\";\n+  if (data.providerStatus === 429) return \"Groqの利用上限に達しました。少し待ってから試してください。\";\n+  if (data.providerStatus === 200) return \"Groqの返答が試験用の形式に合いませんでした。\";\n+  if (typeof data.providerStatus === \"number\") return `Groqからエラーが返りました（HTTP ${data.providerStatus}）。`;\n+  return \"Groqから応答が届きませんでした。\";\n+}\n+\n async function sessionHeaders(): Promise<HeadersInit | null> {\n   const { data } = await supabase.auth.getSession();\n   const token = data.session?.access_token;\n@@ -71,9 +80,7 @@ export default function GroqVoiceCheckPage() {\n       const data = await response.json();\n       if (response.status === 401) { setAccess(\"denied\"); return; }\n       if (!response.ok) {\n-        setError(data.providerStatus === 429\n-          ? \"Groqの利用上限に達しました。少し待ってから試してください。\"\n-          : \"返答を取得できませんでした。\");\n+        setError(trialError(data));\n         return;\n       }\n       setResult(data);\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/misaki/blob/d68f5e67ad8501c96749f5af5a615a57b6a2265e/app/internal/groq-voice-check/page.tsx",
+      "source": {
+        "path": "app/internal/groq-voice-check/page.tsx",
+        "coverage": "全文",
+        "text": "\"use client\";\n\nimport Link from \"next/link\";\nimport { useEffect, useRef, useState, type FormEvent } from \"react\";\nimport { supabase } from \"../../../lib/supabase\";\nimport styles from \"./page.module.css\";\n\nconst endpoint = \"/api/internal/groq-voice-check\";\nconst scenarios = [\n  [\"daily\", \"日常会話\"], [\"reunion\", \"久しぶりの再会\"],\n  [\"correction\", \"記憶の訂正\"], [\"distance\", \"関係性と距離感\"],\n  [\"action\", \"行動の確認\"], [\"difficult\", \"難しい頼み\"],\n] as const;\nconst usageLabels = { input: \"入力\", output: \"出力\", reasoning: \"推論\", total: \"合計\" } as const;\n\ntype Result = {\n  input: string;\n  reply: string;\n  usage: Record<keyof typeof usageLabels, number | null>;\n};\n\nfunction trialError(data: { error?: string; providerStatus?: number | null }) {\n  if (data.error === \"persona_unavailable\") return \"試験用の人格設定を取得できませんでした。\";\n  if (data.error !== \"generation_failed\") return \"試験処理でエラーが発生しました。\";\n  if (data.providerStatus === 429) return \"Groqの利用上限に達しました。少し待ってから試してください。\";\n  if (data.providerStatus === 200) return \"Groqの返答が試験用の形式に合いませんでした。\";\n  if (typeof data.providerStatus === \"number\") return `Groqからエラーが返りました（HTTP ${data.providerStatus}）。`;\n  return \"Groqから応答が届きませんでした。\";\n}\n\nasync function sessionHeaders(): Promise<HeadersInit | null> {\n  const { data } = await supabase.auth.getSession();\n  const token = data.session?.access_token;\n  return token ? { Authorization: `Bearer ${token}` } : null;\n}\n\nexport default function GroqVoiceCheckPage() {\n  const [access, setAccess] = useState<\"checking\" | \"allowed\" | \"denied\" | \"unavailable\">(\"checking\");\n  const [busy, setBusy] = useState(false);\n  const [result, setResult] = useState<Result | null>(null);\n  const [error, setError] = useState(\"\");\n  const running = useRef(false);\n\n  useEffect(() => {\n    const controller = new AbortController();\n    async function checkAccess() {\n      try {\n        const headers = await sessionHeaders();\n        if (controller.signal.aborted) return;\n        if (!headers) { setAccess(\"denied\"); return; }\n        const response = await fetch(endpoint, { headers, signal: controller.signal, cache: \"no-store\" });\n        setAccess(response.ok ? \"allowed\" : response.status === 401 ? \"denied\" : \"unavailable\");\n      } catch {\n        if (!controller.signal.aborted) setAccess(\"unavailable\");\n      }\n    }\n    void checkAccess();\n    return () => controller.abort();\n  }, []);\n\n  async function run(event: FormEvent<HTMLFormElement>) {\n    event.preventDefault();\n    if (running.current || access !== \"allowed\") return;\n    const form = new FormData(event.currentTarget);\n    const input = new URLSearchParams({\n      scenario: String(form.get(\"scenario\")),\n      variant: String(form.get(\"variant\")),\n    });\n\n    running.current = true;\n    setBusy(true);\n    setResult(null);\n    setError(\"\");\n    try {\n      const headers = await sessionHeaders();\n      if (!headers) { setAccess(\"denied\"); return; }\n      const response = await fetch(`${endpoint}?${input}`, {\n        method: \"POST\", headers, cache: \"no-store\",\n      });\n      const data = await response.json();\n      if (response.status === 401) { setAccess(\"denied\"); return; }\n      if (!response.ok) {\n        setError(trialError(data));\n        return;\n      }\n      setResult(data);\n    } catch {\n      setError(\"通信に失敗しました。\");\n    } finally {\n      running.current = false;\n      setBusy(false);\n    }\n  }\n\n  return (\n    <main className={styles.page}>\n      <Link href=\"/chat\">美咲のチャットへ</Link>\n      <h1>美咲の話し方を試す</h1>\n      {access === \"checking\" && <p role=\"status\">アカウントを確認中…</p>}\n      {access === \"denied\" && <p>いつもの所有者アカウントでログインし、このページを開き直してください。</p>}\n      {access === \"unavailable\" && <p>いまは試験を利用できません。</p>}\n      {access === \"allowed\" && (\n        <>\n          <p>固定の合成会話を1回送信します。</p>\n          <form onSubmit={run}>\n            <fieldset disabled={busy} className={styles.form}>\n              <label>会話の場面\n                <select name=\"scenario\" defaultValue=\"daily\">\n                  {scenarios.map(([id, label]) => <option value={id} key={id}>{label}</option>)}\n                </select>\n              </label>\n              <label>比較候補\n                <select name=\"variant\" defaultValue=\"a\">\n                  <option value=\"a\">候補 A</option>\n                  <option value=\"b\">候補 B</option>\n                </select>\n              </label>\n              <button type=\"submit\">{busy ? \"返答を待っています…\" : \"試験を実行\"}</button>\n            </fieldset>\n          </form>\n          {error && <p role=\"alert\">{error}</p>}\n          {result && (\n            <section className={styles.result} aria-live=\"polite\">\n              <h2>試験結果</h2>\n              <dl>\n                <dt>合成入力</dt><dd>{result.input}</dd>\n                <dt>返答</dt><dd>{result.reply}</dd>\n              </dl>\n              <h3>トークン数</h3>\n              <dl className={styles.usage}>\n                {Object.entries(usageLabels).map(([key, label]) => (\n                  <div key={key}><dt>{label}</dt><dd>{result.usage[key as keyof typeof usageLabels] ?? \"不明\"}</dd></div>\n                ))}\n              </dl>\n            </section>\n          )}\n        </>\n      )}\n    </main>\n  );\n}\n",
+        "sha256": "dc3974835443bef60397157280a902b6403f9f3d740426bbf697ede70f85be3e"
+      }
+    }
+  ],
+  "file_count": 2,
+  "reported_file_count": 2,
+  "commits": [
+    {
+      "sha": "d68f5e67ad8501c96749f5af5a615a57b6a2265e",
+      "message": "Show safe failure details on the owner Groq test page (#261)\n",
+      "url": "https://github.com/miyazaki1016/misaki/commit/d68f5e67ad8501c96749f5af5a615a57b6a2265e"
+    }
+  ],
+  "comments": [],
+  "reviews": [],
+  "runs": [
+    {
+      "name": "PR promotion classification (review only)",
+      "head_sha": "d68f5e67ad8501c96749f5af5a615a57b6a2265e",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/misaki/actions/runs/48608003808",
+      "id": 48608003808,
+      "updated_at": "2026-12-10T17:45:36Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "d68f5e67ad8501c96749f5af5a615a57b6a2265e",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/misaki/actions/runs/48608003776",
+      "id": 48608003776,
+      "updated_at": "2026-12-10T17:45:43Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "d68f5e67ad8501c96749f5af5a615a57b6a2265e",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/misaki/actions/runs/48607443473",
+      "id": 48607443473,
+      "updated_at": "2026-12-10T17:42:59Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Canonical relationship integration tests",
+      "head_sha": "d68f5e67ad8501c96749f5af5a615a57b6a2265e",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/misaki/actions/runs/48607443546",
+      "id": 48607443546,
+      "updated_at": "2026-12-10T17:43:42Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "PR promotion classification (review only)",
+      "head_sha": "d68f5e67ad8501c96749f5af5a615a57b6a2265e",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/misaki/actions/runs/48607443412",
+      "id": 48607443412,
+      "updated_at": "2026-12-10T17:42:43Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Development inventory (read-only)",
+      "head_sha": "746e899cbac354e61d1653e9a8bb29202db5bcae",
+      "conclusion": null,
+      "status": "in_progress",
+      "url": "https://github.com/miyazaki1016/misaki/actions/runs/48608011821",
+      "id": 48608011821,
+      "updated_at": "2026-12-10T17:45:28Z",
+      "event": "push"
+    },
+    {
+      "name": "Ledger facts proposal PR (review required)",
+      "head_sha": "746e899cbac354e61d1653e9a8bb29202db5bcae",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/misaki/actions/runs/48608011856",
+      "id": 48608011856,
+      "updated_at": "2026-12-10T17:45:47Z",
+      "event": "push"
+    }
+  ],
+  "symbols": [
+    "GET",
+    "GroqVoiceCheckPage",
+    "POST",
+    "access",
+    "apiKey",
+    "authorize",
+    "bearer",
+    "checkAccess",
+    "controller",
+    "data",
+    "endpoint",
+    "form",
+    "headers",
+    "input",
+    "json",
+    "maxDuration",
+    "models",
+    "observed",
+    "ownerId",
+    "persona",
+    "raw",
+    "response",
+    "run",
+    "running",
+    "runtime",
+    "scenario",
+    "scenarioName",
+    "scenarios",
+    "sessionHeaders",
+    "token",
+    "trialError",
+    "usage",
+    "usageLabels",
+    "variant",
+    "version"
+  ],
+  "related_sources": [],
+  "curated": {},
+  "implementation": "変更差分を取得。実装の受入完了は未認定",
+  "verification": "Actionsの成否は実行単位の事実。製品の受入検証とは別",
+  "production": "未確認（main統合／Vercelプレビューから推定しない）",
+  "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
+  "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
+  "fingerprint": "b5224432f4e8c6213c3840703b973b8e99d057c76976ece59b6168082287c22e",
+  "ci_digest": "b93fc62b00f8755a578913505f79a3fe04fd369d7ab1f376e6e5f41baa049e69",
+  "collected_at": "2026-12-10T17:45:39.743548+00:00",
+  "decisions": []
+}

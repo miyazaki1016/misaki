@@ -1,14 +1,29 @@
 {
   "repository": "miyazaki1016/misaki",
-  "generated_at": "2026-12-10T17:38:20.408402+00:00",
+  "generated_at": "2026-12-10T17:45:39.743548+00:00",
   "coverage": {
-    "prs": 216,
-    "pr_cases": 216,
-    "branches": 59,
+    "prs": 217,
+    "pr_cases": 217,
+    "branches": 60,
     "errors": [],
-    "api_calls": 13
+    "api_calls": 9
   },
   "cases": [
+    {
+      "id": "pr-264",
+      "title": "Groq合成試験の失敗原因を所有者画面で区別する",
+      "summary": "画面表示や操作に関する変更",
+      "state": "merged",
+      "main_status": "mainに祖先コミットとして存在（機能受入・本番は別）",
+      "topics": [
+        "画面・表示"
+      ],
+      "conclusion": "未確認",
+      "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
+      "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
+      "production": "未確認（main統合／Vercelプレビューから推定しない）",
+      "search_text": "Groq合成試験の失敗原因を所有者画面で区別する 画面表示や操作に関する変更  {} Issue #261。候補Aの日常会話で「返答を取得できませんでした」と表示された。本番の人格1.0.0の8モジュールは取得対象として存在することを確認済み。試験専用経路で人格読込・通信・HTTPエラー・返答形式不一致を区別し、固定シナリオID・候補ID・失敗段階・HTTP状態だけを記録。通常チャットには変更なし。型検査成功。\n\n<!-- history-preflight\n{\"decisions\":[{\"id\":\"pr-263\",\"decision\":\"extend\",\"reason\":\"本番で所有者認可が成功した既存画面と固定シナリオを再利用し、曖昧な失敗メッセージと診断不足だけを改善する\",\"evidence\":\"https://github.com/miyazaki1016/misaki/pull/263\"},{\"id\":\"pr-262\",\"decision\":\"reuse\",\"reason\":\"Groqアダプターと所有者限定試験APIの既存ステータス・応答契約を再利用し、通常返信を変更せず試験の失敗分類を画面表示する\",\"evidence\":\"https://github.com/miyazaki1016/misaki/pull/262\"}]}\n--> GET GroqVoiceCheckPage POST access apiKey authorize bearer checkAccess controller data endpoint form headers input json maxDuration models observed ownerId persona raw response run running runtime scenario scenarioName scenarios sessionHeaders token trialError usage usageLabels variant version [{\"file\": \"app/api/internal/groq-voice-check/route.ts\", \"kind\": \"条件分岐・閾値\", \"expression\": \"if (!persona) {\", \"url\": \"https://github.com/miyazaki1016/misaki/blob/d68f5e67ad8501c96749f5af5a615a57b6a2265e/app/api/internal/groq-voice-check/route.ts\"}, {\"file\": \"app/internal/groq-voice-check/page.tsx\", \"kind\": \"関数・クラス定義\", \"expression\": \"function trialError(data: { error?: string; providerStatus?: number | null }) {\", \"url\": \"https://github.com/miyazaki1016/misaki/blob/d68f5e67ad8501c96749f5af5a615a57b6a2265e/app/internal/groq-voice-check/page.tsx\"}, {\"file\": \"app/internal/groq-voice-check/page.tsx\", \"kind\": \"条件分岐・閾値\", \"expression\": \"if (data.error === \\\"persona_unavailable\\\") return \\\"試験用の人格設定を取得できませんでした。\\\";\", \"url\": \"https://github.com/miyazaki1016/misaki/blob/d68f5e67ad8501c96749f5af5a615a57b6a2265e/app/internal/groq-voice-check/page.tsx\"}, {\"file\": \"app/internal/groq-voice-check/page.tsx\", \"kind\": \"条件分岐・閾値\", \"expression\": \"if (data.error !== \\\"generation_failed\\\") return \\\"試験処理でエラーが発生しました。\\\";\", \"url\": \"https://github.com/miyazaki1016/misaki/blob/d68f5e67ad8501c96749f5af5a615a57b6a2265e/app/internal/groq-voice-check/page.tsx\"}, {\"file\": \"app/internal/groq-voice-check/page.tsx\", \"kind\": \"条件分岐・閾値\", \"expression\": \"if (data.providerStatus === 429) return \\\"Groqの利用上限に達しました。少し待ってから試してください。\\\";\", \"url\": \"https://github.com/miyazaki1016/misaki/blob/d68f5e67ad8501c96749f5af5a615a57b6a2265e/app/internal/groq-voice-check/page.tsx\"}, {\"file\": \"app/internal/groq-voice-check/page.tsx\", \"kind\": \"条件分岐・閾値\", \"expression\": \"if (data.providerStatus === 200) return \\\"Groqの返答が試験用の形式に合いませんでした。\\\";\", \"url\": \"https://github.com/miyazaki1016/misaki/blob/d68f5e67ad8501c96749f5af5a615a57b6a2265e/app/internal/groq-voice-check/page.tsx\"}, {\"file\": \"app/internal/groq-voice-check/page.tsx\", \"kind\": \"条件分岐・閾値\", \"expression\": \"if (typeof data.providerStatus === \\\"number\\\") return `Groqからエラーが返りました（HTTP ${data.providerStatus}）。`;\", \"url\": \"https://github.com/miyazaki1016/misaki/blob/d68f5e67ad8501c96749f5af5a615a57b6a2265e/app/internal/groq-voice-check/page.tsx\"}] app/api/internal/groq-voice-check/route.ts app/internal/groq-voice-check/page.tsx "
+    },
     {
       "id": "pr-263",
       "title": "所有者向けにGroq合成試験の実行画面を追加",
@@ -4142,6 +4157,21 @@
       "search_text": "fix/255-remove-gemini-model-fallback ブランチ差分を収録  {}   []  "
     },
     {
+      "id": "branch-27d9168394535ea3",
+      "title": "fix/261-groq-check-diagnostics",
+      "summary": "ブランチ差分を収録",
+      "state": "ブランチ差分（PR関連あり）",
+      "main_status": "未確認",
+      "topics": [
+        "画面・表示"
+      ],
+      "conclusion": "未確認",
+      "remaining": "原本の受入条件・未解決事項を照合",
+      "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
+      "production": "未確認",
+      "search_text": "fix/261-groq-check-diagnostics ブランチ差分を収録  {}   [] app/api/internal/groq-voice-check/route.ts app/internal/groq-voice-check/page.tsx "
+    },
+    {
       "id": "branch-d62bb5c53690d8c6",
       "title": "preview/external-ai-review-20261028",
       "summary": "ブランチ差分を収録",
@@ -7092,7 +7122,7 @@
     }
   ],
   "inventory": {
-    "main_sha": "edf28625e60724362836eb79fadb9e009f2a5d8d",
+    "main_sha": "746e899cbac354e61d1653e9a8bb29202db5bcae",
     "vision_status": "observed",
     "vision_audit": {
       "unknown_ids": [],
