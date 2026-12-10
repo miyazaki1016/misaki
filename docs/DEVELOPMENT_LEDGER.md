@@ -14,6 +14,7 @@
 - 追加範囲の[着手前照合](https://github.com/miyazaki1016/misaki/actions/runs/48597701695)はREVIEW_RECORDED・confirmed・success。本番でのルート稼働、候補モデルの生成、独立レビューは未確認。
 - [Museの条件付きPASS](https://github.com/miyazaki1016/misaki/issues/239#issuecomment-7594130707)を受け、通常チャットの経路を使う隔離試験を追加。通信とDBを模擬し、Gemini 503×3からGroq成功までの同一プロンプト、保存、利用回数、再送時の重複防止、テレメトリと人格版を検証。Groq 429、キー未設定、フラグOFF、安全性ブロック、Gemini成功時も比較。実サービスと本番テストアカウントでの試験は未完了。
 - 通常返信を有効化する前に、所有者が `20261210000000_groq_reply_telemetry.sql` を本番Supabaseへ適用し、`provider`、`fallback_reason`、`retry_after` が揃うことを読み取りで確認する。その後に採用モデルを設定し、`MISAKI_GROQ_FALLBACK_ENABLED=1` を設定する。SQL未適用時はGroq行の記録ができないため有効化しない。停止時はフラグをOFFにして反映する。
+- 所有者がスマホから試せる画面を `/internal/groq-voice-check` に追加。既存セッションを使い、サーバーが所有者を確認した場合だけフォームを表示する。認可チェック自体はモデルを呼ばない。固定シナリオの返答とトークン数を表示し、通常チャットにはリンクを追加しない。
 
 ## エンジン仕様精査 A分類の文書修正（2026-12-04）
 
