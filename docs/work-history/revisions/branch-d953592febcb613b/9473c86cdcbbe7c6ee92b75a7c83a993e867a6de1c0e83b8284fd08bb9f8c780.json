@@ -1,0 +1,20 @@
+{
+  "id": "branch-d953592febcb613b",
+  "title": "fix/255-remove-gemini-model-fallback",
+  "head": "a7f550167ce4eecfecc87204d9078c7a3b6c1592",
+  "head_ref": "fix/255-remove-gemini-model-fallback",
+  "linked_prs": [
+    256
+  ],
+  "files": [],
+  "commits": "",
+  "topics": [
+    "その他の開発"
+  ],
+  "state": "ブランチ差分（PR関連あり）",
+  "production": "未確認",
+  "implementation": "mainとの差分を収録。差分ゼロも記録",
+  "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
+  "fingerprint": "f0e8a68a2504161d5bc06fa30f688e488693711cccf58742ed4d18c0907633d0",
+  "collected_at": "2026-12-10T17:25:42.763370+00:00"
+}

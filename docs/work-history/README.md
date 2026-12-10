@@ -4,7 +4,7 @@
 
 実装の存在、検証の成功、main統合、本番反映を別々に扱います。未確認を完成扱いしません。
 
-更新 (UTC): 2026-12-10T15:22:35.773039+00:00
+更新 (UTC): 2026-12-10T17:25:42.763370+00:00
 
 ## 全案件
 
@@ -382,7 +382,7 @@
 | [既存の棚卸しと履歴検索に構想・研究・中断案件を統合](cases/pr-259.md) | 開発管理：開発資産の把握・引継ぎ・レビューを支援する変更 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [チャット応答の工程別タイミングを計測する](cases/pr-26.md) | 記憶・会話：チャット応答の工程別タイミングを計測する | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [#252 人格版のセッション固定とフォールバック記録](cases/pr-260.md) | 記憶・会話・開発管理：会話や記憶・関係性を扱う処理の変更／開発資産の把握・引継ぎ・レビューを支援する変更 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
-| [通常返信のGemini障害に備えるGroq予備経路と再送](cases/pr-262.md) | 記憶・会話・開発管理・画面・表示：会話や記憶・関係性を扱う処理の変更／開発資産の把握・引継ぎ・レビューを支援する変更／画面表示や操作に関する変更 | main祖先として未確認（squash・同等実装は別途照合） | 未確認 |
+| [通常返信のGemini障害に備えるGroq予備経路と再送](cases/pr-262.md) | 記憶・会話・開発管理・画面・表示：会話や記憶・関係性を扱う処理の変更／開発資産の把握・引継ぎ・レビューを支援する変更／画面表示や操作に関する変更 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [初対面から関係を育てる設定に切り替える](cases/pr-27.md) | 記憶・会話：初対面から関係を育てる設定に切り替える | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [総覧を関係成長・応答診断の最新状態へ更新する](cases/pr-28.md) | その他の開発：総覧を関係成長・応答診断の最新状態へ更新する | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [美咲の根本状態をサーバー正本化する基礎工事](cases/pr-29.md) | 記憶・会話・通知・配信・開発管理・画面・表示：美咲の根本状態をサーバー正本化する基礎工事 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
@@ -480,6 +480,7 @@
 - app/api/experiments/replay-ab/route.ts：[branch-8fb3e7f76aab269c](cases/branch-8fb3e7f76aab269c.md), [branch-f2dba8e26e4c9402](cases/branch-f2dba8e26e4c9402.md), [pr-78](cases/pr-78.md)
 - app/api/experiments/synthetic-quality-run/route.ts：[branch-8fb3e7f76aab269c](cases/branch-8fb3e7f76aab269c.md), [branch-f2dba8e26e4c9402](cases/branch-f2dba8e26e4c9402.md), [pr-78](cases/pr-78.md)
 - app/api/feedback/reply/route.ts：[pr-29](cases/pr-29.md), [pr-32](cases/pr-32.md)
+- app/api/internal/groq-voice-check/route.ts：[branch-67a01f4587c98c98](cases/branch-67a01f4587c98c98.md), [pr-262](cases/pr-262.md)
 - app/api/persona/evolution/analyze/route.ts：[branch-c9e11b1515cb305d](cases/branch-c9e11b1515cb305d.md), [pr-193](cases/pr-193.md), [pr-29](cases/pr-29.md), [pr-30](cases/pr-30.md), [pr-66](cases/pr-66.md)
 - app/api/persona/history/route.ts：[branch-2fb9170c6f164861](cases/branch-2fb9170c6f164861.md), [branch-3a1e2cf011e9082f](cases/branch-3a1e2cf011e9082f.md), [branch-b9ec7a2266a17fe2](cases/branch-b9ec7a2266a17fe2.md), [branch-c9e11b1515cb305d](cases/branch-c9e11b1515cb305d.md), [branch-d4bd494d2ca8e9db](cases/branch-d4bd494d2ca8e9db.md), [pr-1](cases/pr-1.md), [pr-131](cases/pr-131.md), [pr-151](cases/pr-151.md), [pr-182](cases/pr-182.md), [pr-193](cases/pr-193.md), [pr-206](cases/pr-206.md), [pr-29](cases/pr-29.md), [pr-30](cases/pr-30.md), [pr-32](cases/pr-32.md), [pr-33](cases/pr-33.md), [pr-66](cases/pr-66.md)
 - app/api/proactive/route.ts：[branch-1a583769a497875d](cases/branch-1a583769a497875d.md), [pr-23](cases/pr-23.md)
@@ -554,7 +555,7 @@
 - lib/legacy-drain.ts：[branch-c9e11b1515cb305d](cases/branch-c9e11b1515cb305d.md), [pr-30](cases/pr-30.md)
 - lib/persona/evolution-runner.ts：[pr-193](cases/pr-193.md), [pr-66](cases/pr-66.md)
 - lib/persona/fallback-persona.ts：[branch-c1c09c8589ffaf5e](cases/branch-c1c09c8589ffaf5e.md), [branch-e2b90b4f0cd4a282](cases/branch-e2b90b4f0cd4a282.md), [pr-27](cases/pr-27.md), [pr-31](cases/pr-31.md)
-- lib/persona/persona-store.ts：[pr-131](cases/pr-131.md), [pr-193](cases/pr-193.md), [pr-260](cases/pr-260.md), [pr-29](cases/pr-29.md), [pr-32](cases/pr-32.md), [pr-66](cases/pr-66.md)
+- lib/persona/persona-store.ts：[branch-67a01f4587c98c98](cases/branch-67a01f4587c98c98.md), [pr-131](cases/pr-131.md), [pr-193](cases/pr-193.md), [pr-260](cases/pr-260.md), [pr-262](cases/pr-262.md), [pr-29](cases/pr-29.md), [pr-32](cases/pr-32.md), [pr-66](cases/pr-66.md)
 - lib/proactive-photo.ts：[branch-1a583769a497875d](cases/branch-1a583769a497875d.md), [branch-5e09e6de95bfa770](cases/branch-5e09e6de95bfa770.md), [pr-13](cases/pr-13.md), [pr-23](cases/pr-23.md)
 - lib/relationship-acting-guide-gradual-experiment.ts：[branch-a9c94bbd54224765](cases/branch-a9c94bbd54224765.md), [pr-85](cases/pr-85.md)
 - lib/relationship-acting-guide.ts：[branch-5b98ae5ac6b68600](cases/branch-5b98ae5ac6b68600.md), [branch-8fb3e7f76aab269c](cases/branch-8fb3e7f76aab269c.md), [branch-a5961576a6beffe1](cases/branch-a5961576a6beffe1.md), [branch-f2dba8e26e4c9402](cases/branch-f2dba8e26e4c9402.md), [pr-45](cases/pr-45.md), [pr-47](cases/pr-47.md), [pr-67](cases/pr-67.md)
