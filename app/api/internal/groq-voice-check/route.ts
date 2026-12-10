@@ -56,7 +56,10 @@ export async function POST(request: Request) {
   // Fixed fixtures keep request body and owner account data out of model input.
   try {
     const persona = await loadGlobalPersonaForEvaluation(createServerSupabase(), version, "chat");
-    if (!persona) return json({ error: "persona_unavailable" }, 503);
+    if (!persona) {
+      console.warn("GROQ_VOICE_CHECK_FAILED", { scenario: scenarioName, variant, stage: "persona" });
+      return json({ error: "persona_unavailable" }, 503);
+    }
 
     let observed: GeminiAttempt | undefined;
     const raw = await generateGroqFallback({
@@ -75,6 +78,12 @@ export async function POST(request: Request) {
       total: observed?.total_tokens ?? null,
     };
     if (!raw) {
+      console.warn("GROQ_VOICE_CHECK_FAILED", {
+        scenario: scenarioName,
+        variant,
+        stage: "generation",
+        providerStatus: observed?.http_status ?? null,
+      });
       return json({
         error: "generation_failed",
         providerStatus: observed?.http_status ?? null,
@@ -84,6 +93,7 @@ export async function POST(request: Request) {
     }
     return json({ scenario: scenarioName, variant, personaVersion: version, input: scenario.text, reply: JSON.parse(raw).reply, usage });
   } catch {
+    console.warn("GROQ_VOICE_CHECK_FAILED", { scenario: scenarioName, variant, stage: "unexpected" });
     return json({ error: "voice_check_unavailable" }, 503);
   }
 }
