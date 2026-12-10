@@ -36,6 +36,7 @@
   "app/api/chat/route.ts": [
     "branch-48ad449fb30cd746",
     "branch-5b98ae5ac6b68600",
+    "branch-67a01f4587c98c98",
     "branch-70e44503429abc0f",
     "branch-7e7349e1c0857db1",
     "branch-80302ec778694c1b",
@@ -59,6 +60,7 @@
     "pr-256",
     "pr-26",
     "pr-260",
+    "pr-262",
     "pr-27",
     "pr-29",
     "pr-30",
@@ -186,6 +188,7 @@
     "branch-25687bc1ec63df34",
     "branch-2a59b8d0ebd1a336",
     "branch-637f3c0ed7eca805",
+    "branch-67a01f4587c98c98",
     "branch-79d346175e1f882e",
     "branch-7e7349e1c0857db1",
     "branch-b9ec7a2266a17fe2",
@@ -206,6 +209,7 @@
     "pr-213",
     "pr-215",
     "pr-23",
+    "pr-262",
     "pr-29",
     "pr-30",
     "pr-32",
@@ -480,21 +484,31 @@
     "pr-29"
   ],
   "lib/gemini-json-generator.ts": [
+    "branch-67a01f4587c98c98",
     "branch-8c1c252f0c53fa36",
     "pr-254",
     "pr-256",
+    "pr-262",
     "pr-45",
     "pr-48",
     "pr-61"
   ],
   "lib/gemini-usage-telemetry-server.ts": [
+    "branch-67a01f4587c98c98",
     "branch-8c1c252f0c53fa36",
     "pr-260",
+    "pr-262",
     "pr-61"
   ],
   "lib/gemini-usage-telemetry.ts": [
+    "branch-67a01f4587c98c98",
     "branch-8c1c252f0c53fa36",
+    "pr-262",
     "pr-61"
+  ],
+  "lib/groq-chat-fallback.ts": [
+    "branch-67a01f4587c98c98",
+    "pr-262"
   ],
   "lib/legacy-browser-drain.ts": [
     "branch-c9e11b1515cb305d",
@@ -1157,5 +1171,9 @@
     "branch-d0d7c835a1dbc03b",
     "pr-193",
     "pr-203"
+  ],
+  "supabase/migrations/20261210000000_groq_reply_telemetry.sql": [
+    "branch-67a01f4587c98c98",
+    "pr-262"
   ]
 }

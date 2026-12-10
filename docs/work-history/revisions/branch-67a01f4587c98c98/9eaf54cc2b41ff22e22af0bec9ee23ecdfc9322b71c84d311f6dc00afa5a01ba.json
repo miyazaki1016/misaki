@@ -1,0 +1,107 @@
+{
+  "id": "branch-67a01f4587c98c98",
+  "title": "feat/261-groq-reply-fallback",
+  "head": "3048f97c90c05676fca4c42208db6268484c54e8",
+  "head_ref": "feat/261-groq-reply-fallback",
+  "linked_prs": [
+    262
+  ],
+  "files": [
+    {
+      "path": "app/api/chat/route.ts",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/3048f97c90c05676fca4c42208db6268484c54e8/app/api/chat/route.ts"
+    },
+    {
+      "path": "app/chat/page.tsx",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/3048f97c90c05676fca4c42208db6268484c54e8/app/chat/page.tsx"
+    },
+    {
+      "path": "docs/DEVELOPMENT_LEDGER.md",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/3048f97c90c05676fca4c42208db6268484c54e8/docs/DEVELOPMENT_LEDGER.md"
+    },
+    {
+      "path": "lib/gemini-json-generator.ts",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/3048f97c90c05676fca4c42208db6268484c54e8/lib/gemini-json-generator.ts"
+    },
+    {
+      "path": "lib/gemini-usage-telemetry-server.ts",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/3048f97c90c05676fca4c42208db6268484c54e8/lib/gemini-usage-telemetry-server.ts"
+    },
+    {
+      "path": "lib/gemini-usage-telemetry.ts",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/3048f97c90c05676fca4c42208db6268484c54e8/lib/gemini-usage-telemetry.ts"
+    },
+    {
+      "path": "lib/groq-chat-fallback.ts",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/3048f97c90c05676fca4c42208db6268484c54e8/lib/groq-chat-fallback.ts"
+    },
+    {
+      "path": "supabase/migrations/20261210000000_groq_reply_telemetry.sql",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/3048f97c90c05676fca4c42208db6268484c54e8/supabase/migrations/20261210000000_groq_reply_telemetry.sql"
+    },
+    {
+      "path": "tests/account-conversation.test.cjs",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/3048f97c90c05676fca4c42208db6268484c54e8/tests/account-conversation.test.cjs"
+    },
+    {
+      "path": "tests/groq-chat-fallback.test.ts",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/3048f97c90c05676fca4c42208db6268484c54e8/tests/groq-chat-fallback.test.ts"
+    },
+    {
+      "path": "tests/maintenance.test.cjs",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/3048f97c90c05676fca4c42208db6268484c54e8/tests/maintenance.test.cjs"
+    },
+    {
+      "path": "tests/server-canonical.test.cjs",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/3048f97c90c05676fca4c42208db6268484c54e8/tests/server-canonical.test.cjs"
+    }
+  ],
+  "commits": "3048f97c90c05676fca4c42208db6268484c54e8 Keep retry identity when save outcome is unknown (#261)\n691185b22db21349a4f9b8bab54c96d78b9f609a Add opt-in Groq recovery for normal replies (#261)",
+  "topics": [
+    "記憶・会話",
+    "開発管理",
+    "画面・表示"
+  ],
+  "state": "ブランチ差分（PR関連あり）",
+  "production": "未確認",
+  "implementation": "mainとの差分を収録。差分ゼロも記録",
+  "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
+  "fingerprint": "9c56ed60942fc41e59c9aafbc0a7fac6d98bae4813111a03ef701d8ec44b9d2b",
+  "collected_at": "2026-12-10T15:22:35.773039+00:00"
+}
