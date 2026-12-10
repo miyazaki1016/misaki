@@ -2,6 +2,7 @@ import { buildChatReplyPrompt } from "../../../../lib/chat-reply-prompt";
 import { createRelationshipActingGuide, ACTING_LAB_PROFILES } from "../../../../lib/relationship-acting-guide";
 import { createRelationshipSignalGuide } from "../../../../lib/relationship-signal";
 import { createServerSupabase } from "../../../../lib/canonical-state";
+import { expandGroqVoiceFixture } from "../../../../lib/groq-voice-load-fixture";
 import { generateGroqFallback } from "../../../../lib/groq-chat-fallback";
 import type { GeminiAttempt } from "../../../../lib/gemini-usage-telemetry";
 import { loadGlobalPersonaForEvaluation } from "../../../../lib/persona/persona-store";
@@ -73,10 +74,12 @@ export async function POST(request: Request) {
   const scenarioName = searchParams.get("scenario");
   const variant = searchParams.get("variant");
   const prompt = searchParams.get("prompt") ?? "standard";
-  if (!scenarioName || !Object.hasOwn(scenarios, scenarioName) || (variant !== "a" && variant !== "b") || (prompt !== "standard" && prompt !== "compact")) {
+  const load = searchParams.get("load") ?? "short";
+  if (!scenarioName || !Object.hasOwn(scenarios, scenarioName) || (variant !== "a" && variant !== "b") || (prompt !== "standard" && prompt !== "compact") || (load !== "short" && load !== "long")) {
     return json({ error: "invalid_fixture" }, 400);
   }
   const scenario: Fixture = scenarios[scenarioName as keyof typeof scenarios];
+  const fixture = load === "long" ? expandGroqVoiceFixture(scenario.history, scenario.memory) : scenario;
   // Fixed fixtures keep request body and owner account data out of model input.
   try {
     const persona = await loadGlobalPersonaForEvaluation(createServerSupabase(), version, "chat");
@@ -97,9 +100,9 @@ export async function POST(request: Request) {
         relationshipSignalGuide: createRelationshipSignalGuide(),
         activityGroundingGuide: scenarioName === "action" || scenarioName === "difficult"
           ? scenario.context : undefined,
-        memoryText: scenario.memory,
+        memoryText: fixture.memory,
       }),
-      contents: scenario.history.map((text, index) => ({
+      contents: fixture.history.map((text, index) => ({
         role: index % 2 === 0 ? "user" : "model",
         parts: [{ text }],
       })),
@@ -129,7 +132,7 @@ export async function POST(request: Request) {
         usage,
       }, 502);
     }
-    return json({ scenario: scenarioName, variant, personaVersion: version, fixtureVersion: "structured-v1", prompt, input: scenario.text, reply: JSON.parse(raw).reply, usage });
+    return json({ scenario: scenarioName, variant, personaVersion: version, fixtureVersion: load === "long" ? "structured-long-v1" : "structured-v1", prompt, input: scenario.text, reply: JSON.parse(raw).reply, usage });
   } catch {
     console.warn("GROQ_VOICE_CHECK_FAILED", { scenario: scenarioName, variant, stage: "unexpected" });
     return json({ error: "voice_check_unavailable" }, 503);
