@@ -22,7 +22,7 @@ function json(body: object, status = 200) {
   return Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 }
 
-export async function POST(request: Request) {
+async function authorize(request: Request) {
   const ownerId = process.env.MISAKI_GROQ_VOICE_CHECK_OWNER_UID?.trim();
   const apiKey = process.env.GROQ_API_KEY?.trim();
   if (!ownerId || !apiKey) return json({ error: "not_found" }, 404);
@@ -34,6 +34,18 @@ export async function POST(request: Request) {
     return json({ error: "unauthorized" }, 401);
   }
 
+  return { apiKey };
+}
+
+export async function GET(request: Request) {
+  const access = await authorize(request);
+  return access instanceof Response ? access : json({ allowed: true });
+}
+
+export async function POST(request: Request) {
+  const access = await authorize(request);
+  if (access instanceof Response) return access;
+  const { apiKey } = access;
   const { searchParams } = new URL(request.url);
   const scenarioName = searchParams.get("scenario");
   const variant = searchParams.get("variant");
