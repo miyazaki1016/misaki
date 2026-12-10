@@ -19,6 +19,15 @@ type Result = {
   usage: Record<keyof typeof usageLabels, number | null>;
 };
 
+function trialError(data: { error?: string; providerStatus?: number | null }) {
+  if (data.error === "persona_unavailable") return "試験用の人格設定を取得できませんでした。";
+  if (data.error !== "generation_failed") return "試験処理でエラーが発生しました。";
+  if (data.providerStatus === 429) return "Groqの利用上限に達しました。少し待ってから試してください。";
+  if (data.providerStatus === 200) return "Groqの返答が試験用の形式に合いませんでした。";
+  if (typeof data.providerStatus === "number") return `Groqからエラーが返りました（HTTP ${data.providerStatus}）。`;
+  return "Groqから応答が届きませんでした。";
+}
+
 async function sessionHeaders(): Promise<HeadersInit | null> {
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token;
@@ -71,9 +80,7 @@ export default function GroqVoiceCheckPage() {
       const data = await response.json();
       if (response.status === 401) { setAccess("denied"); return; }
       if (!response.ok) {
-        setError(data.providerStatus === 429
-          ? "Groqの利用上限に達しました。少し待ってから試してください。"
-          : "返答を取得できませんでした。");
+        setError(trialError(data));
         return;
       }
       setResult(data);
