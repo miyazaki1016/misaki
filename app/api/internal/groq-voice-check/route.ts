@@ -72,7 +72,8 @@ export async function POST(request: Request) {
   const { searchParams } = new URL(request.url);
   const scenarioName = searchParams.get("scenario");
   const variant = searchParams.get("variant");
-  if (!scenarioName || !Object.hasOwn(scenarios, scenarioName) || (variant !== "a" && variant !== "b")) {
+  const prompt = searchParams.get("prompt") ?? "standard";
+  if (!scenarioName || !Object.hasOwn(scenarios, scenarioName) || (variant !== "a" && variant !== "b") || (prompt !== "standard" && prompt !== "compact")) {
     return json({ error: "invalid_fixture" }, 400);
   }
   const scenario: Fixture = scenarios[scenarioName as keyof typeof scenarios];
@@ -88,6 +89,7 @@ export async function POST(request: Request) {
     const raw = await generateGroqFallback({
       systemInstruction: buildChatReplyPrompt({
         personaPrompt: persona,
+        compact: prompt === "compact",
         safeCurrentTime: "2026-12-10 14:50 JST",
         currentDate: "2026-12-10",
         relationshipActingGuide: actingGuide,
@@ -127,7 +129,7 @@ export async function POST(request: Request) {
         usage,
       }, 502);
     }
-    return json({ scenario: scenarioName, variant, personaVersion: version, fixtureVersion: "structured-v1", input: scenario.text, reply: JSON.parse(raw).reply, usage });
+    return json({ scenario: scenarioName, variant, personaVersion: version, fixtureVersion: "structured-v1", prompt, input: scenario.text, reply: JSON.parse(raw).reply, usage });
   } catch {
     console.warn("GROQ_VOICE_CHECK_FAILED", { scenario: scenarioName, variant, stage: "unexpected" });
     return json({ error: "voice_check_unavailable" }, 503);
