@@ -2566,11 +2566,12 @@ ${retryProblems
       await generateReply();
 
     if (!parsed) {
-      const refunded =
-        await refundIfCharged();
+      const hadCharge = chargedRequestId !== null;
+      const refunded = await refundIfCharged();
 
       return Response.json(
         {
+          ...(refunded || !hadCharge ? { code: "REPLY_NOT_SAVED" } : {}),
           error:
             "今、美咲の返事が届きにくくなってるみたい。少し待って、もう一度送ってみてね。",
           ...(refunded
@@ -2599,11 +2600,12 @@ ${retryProblems
         : "";
 
     if (!reply) {
-      const refunded =
-        await refundIfCharged();
+      const hadCharge = chargedRequestId !== null;
+      const refunded = await refundIfCharged();
 
       return Response.json(
         {
+          ...(refunded || !hadCharge ? { code: "REPLY_NOT_SAVED" } : {}),
           error:
             "今、美咲の返事が届きにくくなってるみたい。少し待って、もう一度送ってみてね。",
           ...(refunded

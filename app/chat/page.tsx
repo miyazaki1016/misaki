@@ -1398,7 +1398,9 @@ export default function ChatPage() {
         setMessage(text);
         return;
       }
-      sessionStorage.removeItem("misaki-pending-chat-turn");
+      // A gateway or transport failure can arrive after the turn was saved.
+      if (res.status >= 500 && data?.code !== "REPLY_NOT_SAVED") receivedResponse = false;
+      if (receivedResponse) sessionStorage.removeItem("misaki-pending-chat-turn");
 
       applyApiUsage(
         data?.usage
