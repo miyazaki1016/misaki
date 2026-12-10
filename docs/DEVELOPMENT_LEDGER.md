@@ -149,6 +149,19 @@
         "https://github.com/miyazaki1016/misaki/pull/243",
         "https://github.com/miyazaki1016/misaki/pull/245"
       ]
+    },
+    {
+      "issue": 258,
+      "goal": "既存ダッシュボードの開発・構想・思想・研究の統合棚卸し",
+      "status": "active",
+      "updated": "2026-12-09",
+      "blocked_by": [],
+      "next": "Draft PRの最新HEADで必要CI・独立レビュー・受入試験を確認し、合格後に既存ダッシュボードと朝8時同期を検証する。",
+      "completion": "両mainの反映、共有検索・ダッシュボード・朝8時同期の動作確認と証拠記録。",
+      "evidence": [
+        "https://github.com/miyazaki1016/misaki/issues/258",
+        "https://github.com/miyazaki1016/misaki/actions/runs/48207208499"
+      ]
     }
   ]
 }
