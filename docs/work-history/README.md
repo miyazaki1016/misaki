@@ -4,7 +4,7 @@
 
 実装の存在、検証の成功、main統合、本番反映を別々に扱います。未確認を完成扱いしません。
 
-更新 (UTC): 2026-12-09T12:45:32.558589+00:00
+更新 (UTC): 2026-12-10T01:38:58.023124+00:00
 
 ## 全案件
 
@@ -378,7 +378,7 @@
 | [美咲エンジン仕様精査 A分類の文書修正（全6件）](cases/pr-251.md) | 記憶・会話・開発管理：会話や記憶・関係性を扱う処理の変更／開発資産の把握・引継ぎ・レビューを支援する変更 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [Gemini過負荷時にチャット返信を再試行し別モデルへ切り替える](cases/pr-254.md) | 記憶・会話・開発管理：会話や記憶・関係性を扱う処理の変更／開発資産の把握・引継ぎ・レビューを支援する変更 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [Geminiモデル切替を外して同一モデルのリトライを維持](cases/pr-256.md) | 記憶・会話・開発管理：会話や記憶・関係性を扱う処理の変更／開発資産の把握・引継ぎ・レビューを支援する変更 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
-| [既存の棚卸しと履歴検索に構想・研究・中断案件を統合](cases/pr-259.md) | 開発管理：開発資産の把握・引継ぎ・レビューを支援する変更 | main祖先として未確認（squash・同等実装は別途照合） | 未確認 |
+| [既存の棚卸しと履歴検索に構想・研究・中断案件を統合](cases/pr-259.md) | 開発管理：開発資産の把握・引継ぎ・レビューを支援する変更 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [チャット応答の工程別タイミングを計測する](cases/pr-26.md) | 記憶・会話：チャット応答の工程別タイミングを計測する | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [#252 人格版のセッション固定とフォールバック記録](cases/pr-260.md) | 記憶・会話・開発管理：会話や記憶・関係性を扱う処理の変更／開発資産の把握・引継ぎ・レビューを支援する変更 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [初対面から関係を育てる設定に切り替える](cases/pr-27.md) | 記憶・会話：初対面から関係を育てる設定に切り替える | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
@@ -594,7 +594,7 @@
 - scripts/development_branch_case_handoff.py：[branch-38e6283b99123cd5](cases/branch-38e6283b99123cd5.md), [pr-147](cases/pr-147.md)
 - scripts/development_branch_compare.py：[branch-35677a391b35c95c](cases/branch-35677a391b35c95c.md), [branch-b23be022a75304ba](cases/branch-b23be022a75304ba.md), [branch-ed894c05ef854553](cases/branch-ed894c05ef854553.md), [pr-139](cases/pr-139.md), [pr-145](cases/pr-145.md), [pr-148](cases/pr-148.md)
 - scripts/development_branch_review_queue.py：[branch-2f842ea0ac1d18a4](cases/branch-2f842ea0ac1d18a4.md), [pr-149](cases/pr-149.md)
-- scripts/development_history_evidence.py：[branch-02f9f023f7c9991c](cases/branch-02f9f023f7c9991c.md), [branch-25d8098e6a33cdc6](cases/branch-25d8098e6a33cdc6.md), [branch-3299e830fba85cfb](cases/branch-3299e830fba85cfb.md), [branch-412ffa2ddbe80074](cases/branch-412ffa2ddbe80074.md), [branch-8a335017063fa96f](cases/branch-8a335017063fa96f.md), [branch-bbf5a2c293af40b5](cases/branch-bbf5a2c293af40b5.md), [pr-167](cases/pr-167.md), [pr-168](cases/pr-168.md), [pr-169](cases/pr-169.md), [pr-196](cases/pr-196.md), [pr-225](cases/pr-225.md), [pr-245](cases/pr-245.md), [pr-259](cases/pr-259.md)
+- scripts/development_history_evidence.py：[branch-02f9f023f7c9991c](cases/branch-02f9f023f7c9991c.md), [branch-25d8098e6a33cdc6](cases/branch-25d8098e6a33cdc6.md), [branch-3299e830fba85cfb](cases/branch-3299e830fba85cfb.md), [branch-412ffa2ddbe80074](cases/branch-412ffa2ddbe80074.md), [branch-bbf5a2c293af40b5](cases/branch-bbf5a2c293af40b5.md), [pr-167](cases/pr-167.md), [pr-168](cases/pr-168.md), [pr-169](cases/pr-169.md), [pr-196](cases/pr-196.md), [pr-225](cases/pr-225.md), [pr-245](cases/pr-245.md), [pr-259](cases/pr-259.md)
 - scripts/development_index_proposal.py：[branch-436bd6babf91e34f](cases/branch-436bd6babf91e34f.md), [pr-141](cases/pr-141.md)
 - scripts/development_index_review.py：[branch-35677a391b35c95c](cases/branch-35677a391b35c95c.md), [pr-139](cases/pr-139.md)
 - scripts/development_inventory.py：[branch-b5b1d46a6468bd59](cases/branch-b5b1d46a6468bd59.md), [branch-d92ca54cbab20357](cases/branch-d92ca54cbab20357.md), [branch-f54fba9240a4e12b](cases/branch-f54fba9240a4e12b.md), [pr-103](cases/pr-103.md), [pr-116](cases/pr-116.md), [pr-122](cases/pr-122.md)

@@ -1,0 +1,20 @@
+{
+  "id": "branch-4fa5500964cede95",
+  "title": "fix/248-chat-reply-scroll",
+  "head": "7a18a8ded97a58f6e56a92c4dfe87ee629cd3d0c",
+  "head_ref": "fix/248-chat-reply-scroll",
+  "linked_prs": [
+    249
+  ],
+  "files": [],
+  "commits": "",
+  "topics": [
+    "記憶・会話"
+  ],
+  "state": "ブランチ差分（PR関連あり）",
+  "production": "未確認",
+  "implementation": "mainとの差分を収録。差分ゼロも記録",
+  "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
+  "fingerprint": "d772e57d074548f2d0678ceee5e9c1497c4388b2453bd14084bb8e9059b8c78e",
+  "collected_at": "2026-12-10T01:38:58.023124+00:00"
+}

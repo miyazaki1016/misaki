@@ -1,6 +1,6 @@
 {
   "repository": "miyazaki1016/misaki",
-  "generated_at": "2026-12-09T12:45:32.558589+00:00",
+  "generated_at": "2026-12-10T01:38:58.023124+00:00",
   "coverage": {
     "prs": 214,
     "pr_cases": 214,
@@ -29,8 +29,8 @@
       "id": "pr-259",
       "title": "既存の棚卸しと履歴検索に構想・研究・中断案件を統合",
       "summary": "開発資産の把握・引継ぎ・レビューを支援する変更",
-      "state": "open",
-      "main_status": "main祖先として未確認（squash・同等実装は別途照合）",
+      "state": "merged",
+      "main_status": "mainに祖先コミットとして存在（機能受入・本番は別）",
       "topics": [
         "開発管理"
       ],
@@ -3891,7 +3891,7 @@
       "remaining": "原本の受入条件・未解決事項を照合",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
       "production": "未確認",
-      "search_text": "feat/integrated-inventory-20261209 ブランチ差分を収録  {}   [] docs/DEVELOPMENT_LEDGER.md docs/WORK_HISTORY_INDEX.md docs/approval-dashboard/history.html scripts/development_history_evidence.py tests/test_development_history_evidence.py "
+      "search_text": "feat/integrated-inventory-20261209 ブランチ差分を収録  {}   []  "
     },
     {
       "id": "branch-8ba47dda6918a93f",
@@ -7024,5 +7024,53 @@
         }
       ]
     }
-  ]
+  ],
+  "inventory": {
+    "main_sha": "7be8181ec8e6f6475e7e01cc80c1a33f1456b286",
+    "vision_status": "observed",
+    "vision_audit": {
+      "unknown_ids": [],
+      "without_history": [],
+      "implementation_unconfirmed": [
+        "MISAKI-VISION-LOUNGE",
+        "MISAKI-VISION-CONVERSATION",
+        "MISAKI-VISION-RELATIONSHIP"
+      ]
+    },
+    "resume": [
+      {
+        "issue": 102,
+        "goal": "エンジン総点検：埋もれた成果の所在・実装・本番利用と再開先を確認",
+        "status": "active",
+        "candidate": "再開記録あり",
+        "next": "既存migration・cron・Auth FKを追跡して匿名rootの物理保持／削除契約を確認し、PR #66とmainの差分から忘却情報の再浮上を防ぐ隔離テストを整理する。続いて感情v2のCAS競合と冪等性を確認する。",
+        "pause_reason": ""
+      },
+      {
+        "issue": 232,
+        "goal": "開発運用ルール残差分の統一と通常チャット連続実行検証",
+        "status": "active",
+        "candidate": "継続候補",
+        "next": "docs/232-continuous-work-residuals のDraft PRを確認し最新HEADのCI・受入を検証する。main・本番・DB・権限変更禁止。",
+        "pause_reason": ""
+      },
+      {
+        "issue": 244,
+        "goal": "着手前照合と構想・思想継承の統合",
+        "status": "review",
+        "candidate": "継続候補",
+        "next": "最新HEADの必要CIとMuse独立レビューを確認し、指摘対応後に同じHEADを再検証する。",
+        "pause_reason": ""
+      },
+      {
+        "issue": 258,
+        "goal": "既存ダッシュボードの開発・構想・思想・研究の統合棚卸し",
+        "status": "active",
+        "candidate": "継続候補",
+        "next": "Draft PRの最新HEADで必要CI・独立レビュー・受入試験を確認し、合格後に既存ダッシュボードと朝8時同期を検証する。"
+      }
+    ],
+    "research": [],
+    "alignment_candidates": []
+  }
 }

@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "repository": "miyazaki1016/misaki",
-  "generated_at": "2026-12-09T12:45:32.558589+00:00",
+  "generated_at": "2026-12-10T01:38:58.023124+00:00",
   "cases": {
     "pr-260": {
       "id": "pr-260",
@@ -841,12 +841,12 @@
       "base": "9749366660f94f0b69910f65a40d76d26dfc1250",
       "base_ref": "main",
       "head_ref": "feat/integrated-inventory-20261209",
-      "state": "open",
-      "main_status": "main祖先として未確認（squash・同等実装は別途照合）",
-      "draft": true,
-      "merged_at": null,
-      "merge_commit_sha": null,
-      "updated_at": "2026-12-09T01:49:44Z",
+      "state": "merged",
+      "main_status": "mainに祖先コミットとして存在（機能受入・本番は別）",
+      "draft": false,
+      "merged_at": "2026-12-10T01:38:37Z",
+      "merge_commit_sha": "7be8181ec8e6f6475e7e01cc80c1a33f1456b286",
+      "updated_at": "2026-12-10T01:38:37Z",
       "code_facts": [
         {
           "file": "scripts/development_history_evidence.py",
@@ -967,6 +967,26 @@
       "reviews": [],
       "runs": [
         {
+          "name": "PR promotion classification (review only)",
+          "head_sha": "416e782d342378c006010de6b295da9fdc69b775",
+          "conclusion": "success",
+          "status": "completed",
+          "url": "https://github.com/miyazaki1016/misaki/actions/runs/48450054795",
+          "id": 48450054795,
+          "updated_at": "2026-12-10T01:38:40Z",
+          "event": "pull_request"
+        },
+        {
+          "name": "Existing work preflight (read-only)",
+          "head_sha": "416e782d342378c006010de6b295da9fdc69b775",
+          "conclusion": "success",
+          "status": "completed",
+          "url": "https://github.com/miyazaki1016/misaki/actions/runs/48450054846",
+          "id": 48450054846,
+          "updated_at": "2026-12-10T01:38:47Z",
+          "event": "pull_request"
+        },
+        {
           "name": "Existing work preflight (read-only)",
           "head_sha": "416e782d342378c006010de6b295da9fdc69b775",
           "conclusion": "success",
@@ -1025,6 +1045,36 @@
           "id": 48207927633,
           "updated_at": "2026-12-09T01:49:36Z",
           "event": "pull_request"
+        },
+        {
+          "name": "Approval dashboard (GitHub Pages)",
+          "head_sha": "7be8181ec8e6f6475e7e01cc80c1a33f1456b286",
+          "conclusion": null,
+          "status": "in_progress",
+          "url": "https://github.com/miyazaki1016/misaki/actions/runs/48450078547",
+          "id": 48450078547,
+          "updated_at": "2026-12-10T01:39:05Z",
+          "event": "push"
+        },
+        {
+          "name": "Development inventory (read-only)",
+          "head_sha": "7be8181ec8e6f6475e7e01cc80c1a33f1456b286",
+          "conclusion": null,
+          "status": "in_progress",
+          "url": "https://github.com/miyazaki1016/misaki/actions/runs/48450078461",
+          "id": 48450078461,
+          "updated_at": "2026-12-10T01:38:43Z",
+          "event": "push"
+        },
+        {
+          "name": "Ledger facts proposal PR (review required)",
+          "head_sha": "7be8181ec8e6f6475e7e01cc80c1a33f1456b286",
+          "conclusion": "success",
+          "status": "completed",
+          "url": "https://github.com/miyazaki1016/misaki/actions/runs/48450078511",
+          "id": 48450078511,
+          "updated_at": "2026-12-10T01:39:01Z",
+          "event": "push"
         }
       ],
       "symbols": [
@@ -1158,9 +1208,9 @@
       "production": "未確認（main統合／Vercelプレビューから推定しない）",
       "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
       "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
-      "fingerprint": "e5df6ac2eb008258418807c41d67e056ec25cfc1e91921f980728fee9e90732b",
-      "ci_digest": "4d475a4bf99451d9f29222bca4165e162207a9726277af4d5696167617ec32f9",
-      "collected_at": "2026-12-09T11:40:09.382733+00:00",
+      "fingerprint": "a5eae9b5a9b620ebbf81e160685cf0232ef2f8ce912dce67da01ddc1e1679416",
+      "ci_digest": "cb3383cb5e5f094d7a14ff557b2b609f01d73ff6c83b366cb2af360a986dd216",
+      "collected_at": "2026-12-10T01:38:58.023124+00:00",
       "decisions": []
     },
     "pr-256": {
@@ -96150,8 +96200,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "fe9a69955c8557a9d2b1026c4600eaacea2deea875304a779249ce4907d64a6b",
-      "collected_at": "2026-12-09T11:56:47.308128+00:00"
+      "fingerprint": "cec8dd9a5732a3fc4c8c881995965472eb4d354a81b181750707963ca45a5636",
+      "collected_at": "2026-12-10T01:38:58.023124+00:00"
     },
     "branch-699adc5f9e8099e3": {
       "id": "branch-699adc5f9e8099e3",
@@ -96180,8 +96230,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "2cf2cb05451275e489de3b00af76cf8c55cc40a874b255939f4b30e5dc1d5f42",
-      "collected_at": "2026-12-09T11:56:47.308128+00:00"
+      "fingerprint": "ff3e9b1e600fbb2bb194057c46ecd076f45c661e0d6bd29199632e3509f414bd",
+      "collected_at": "2026-12-10T01:38:58.023124+00:00"
     },
     "branch-dea6baa9f1465516": {
       "id": "branch-dea6baa9f1465516",
@@ -96210,8 +96260,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "64a08703ce50046d724e2b0546b02c4f1721269fab0d9a13b5e83f6000f3fcf6",
-      "collected_at": "2026-12-09T11:56:47.308128+00:00"
+      "fingerprint": "5d11063a695fa44dce8316c1b42095e4f00a6d704f78cd50063f00f356be352d",
+      "collected_at": "2026-12-10T01:38:58.023124+00:00"
     },
     "branch-6f41a36fd2504cca": {
       "id": "branch-6f41a36fd2504cca",
@@ -96240,8 +96290,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "b5aa3e5f05894f47dd10fc9be1fcd459990a580f2e980060eab026a919c5a5f4",
-      "collected_at": "2026-12-09T11:56:47.308128+00:00"
+      "fingerprint": "a42b697ccca763200592bfbc62bfc98d2753dcf77e74065bce47460c390ff39c",
+      "collected_at": "2026-12-10T01:38:58.023124+00:00"
     },
     "branch-3859ee93cef9cfbc": {
       "id": "branch-3859ee93cef9cfbc",
@@ -96270,8 +96320,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "10890cd547d756b72fc7110fdc1d5b82d9a404116973ae93022baa6d6c9026e2",
-      "collected_at": "2026-12-09T11:56:47.308128+00:00"
+      "fingerprint": "b5df2124ca1fd429ebfdb2d40a6fc1f0fc583c6ad122c2f3357cf91a3ad4cbfe",
+      "collected_at": "2026-12-10T01:38:58.023124+00:00"
     },
     "branch-18f1db99a439fd75": {
       "id": "branch-18f1db99a439fd75",
@@ -96300,8 +96350,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "7536ec862c0a26b85a95d84217d563bb3715ca256421220ca8d82eced63718ee",
-      "collected_at": "2026-12-09T11:56:47.308128+00:00"
+      "fingerprint": "e12f78821efe107ee6ae672795d9b20ab800548f12d3c3da4494b7a7274b3494",
+      "collected_at": "2026-12-10T01:38:58.023124+00:00"
     },
     "branch-6e52c79b9fbe4821": {
       "id": "branch-6e52c79b9fbe4821",
@@ -96330,8 +96380,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "6b5063ab0cf9aa7a8ca7a175edae7c887f205cd1867afef8055bb15a6ead8095",
-      "collected_at": "2026-12-09T11:56:47.308128+00:00"
+      "fingerprint": "21bf0db98f61cf050061df03c35cb35a5e42558e96e4f8247001d0cda76ad020",
+      "collected_at": "2026-12-10T01:38:58.023124+00:00"
     },
     "branch-04f9df6413016d09": {
       "id": "branch-04f9df6413016d09",
@@ -96360,8 +96410,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "76474297005788b1ce995eb7875651942cc02043b5f3fc439028e7960596e06a",
-      "collected_at": "2026-12-09T11:56:47.308128+00:00"
+      "fingerprint": "f4c2e39576b797a372283302d6f94a4408df1f686f05993351dce7365b57b447",
+      "collected_at": "2026-12-10T01:38:58.023124+00:00"
     },
     "branch-3f5bb45aa4923cdf": {
       "id": "branch-3f5bb45aa4923cdf",
@@ -96390,8 +96440,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "be39baca7bfcaa87e18d2ed6dd00201fd4ffbaa4ffe4150b75c6abc5f258c566",
-      "collected_at": "2026-12-09T11:56:47.308128+00:00"
+      "fingerprint": "a6428b4a7023d33e0cc0ef63e8a28a01898bdae6b5d8542ee01e6f5ddfd0a226",
+      "collected_at": "2026-12-10T01:38:58.023124+00:00"
     },
     "branch-683edee46d32eacf": {
       "id": "branch-683edee46d32eacf",
@@ -96420,8 +96470,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "becab6e75cde2c17b8f76775ba18faa73972a8366ce580c2ddd7e90d8d5e3e2b",
-      "collected_at": "2026-12-09T11:56:47.308128+00:00"
+      "fingerprint": "5f47506375d141264dc2b319d65772d15d7136c89d48ff878d160ea1ceac4827",
+      "collected_at": "2026-12-10T01:38:58.023124+00:00"
     },
     "branch-1cd1a6d28d4374c1": {
       "id": "branch-1cd1a6d28d4374c1",
@@ -96450,8 +96500,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "e417b46e24dfd216f5d3c6030c8acbc44147b4b919f95190b8d95867db30df73",
-      "collected_at": "2026-12-09T11:56:47.308128+00:00"
+      "fingerprint": "15dc2eb97f93aa1203a6dc44bffad51f4048afc220ea6503e4b8a090b63045c1",
+      "collected_at": "2026-12-10T01:38:58.023124+00:00"
     },
     "branch-eb4c5f2805c2bdfa": {
       "id": "branch-eb4c5f2805c2bdfa",
@@ -96480,8 +96530,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "131dde26c47edbbbcd85cb5ac5db1209a4e56fbf22c74918ad9ec12a591dc7d6",
-      "collected_at": "2026-12-09T11:56:47.308128+00:00"
+      "fingerprint": "291c98945b771f022544551f0584f43f0fadf239ce1cf041b885ce5c6dc9c834",
+      "collected_at": "2026-12-10T01:38:58.023124+00:00"
     },
     "branch-33ee0ec275f67002": {
       "id": "branch-33ee0ec275f67002",
@@ -96510,8 +96560,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "57d72f4604fc3745d0a86a255a03074e9eda8d2d70583b543f7e9452001d9ba4",
-      "collected_at": "2026-12-09T11:56:47.308128+00:00"
+      "fingerprint": "2c8ef686386bdd87336bf47c76cfdc3a361e6fe977c1cf5a58915377141754a6",
+      "collected_at": "2026-12-10T01:38:58.023124+00:00"
     },
     "branch-4a4019c0232f4f54": {
       "id": "branch-4a4019c0232f4f54",
@@ -96540,8 +96590,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "8b614dd3caa734066f7beeeda7d9ad366f1ec2b47a04e372bda5c64625804237",
-      "collected_at": "2026-12-09T11:56:47.308128+00:00"
+      "fingerprint": "40c26f4f41f6165359a55f25c8f64731e79d0dcc7c2bd2bbcf6cb5d296033648",
+      "collected_at": "2026-12-10T01:38:58.023124+00:00"
     },
     "branch-0632d4cc74411c0e": {
       "id": "branch-0632d4cc74411c0e",
@@ -96575,8 +96625,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "5c35f98e4933d83a7da201b4c9e03cb646a312942fdbd87574b78ffa24dd4792",
-      "collected_at": "2026-12-09T11:56:47.308128+00:00"
+      "fingerprint": "c2a9d3ba11ff4dce7dcd083c566df8f78e3e314e9784c0230e423e0cbea6c4d3",
+      "collected_at": "2026-12-10T01:38:58.023124+00:00"
     },
     "branch-c9e11b1515cb305d": {
       "id": "branch-c9e11b1515cb305d",
@@ -96775,8 +96825,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "cf818ffd77520d7c99b9a128ba27a649d19d0c28d7e21d2e047c767b20ab4a24",
-      "collected_at": "2026-12-09T11:56:47.308128+00:00"
+      "fingerprint": "0061dad487dcbf9686d1b7b473c65ed42d7927b81540d4805ebb935bd80d0b5d",
+      "collected_at": "2026-12-10T01:38:58.023124+00:00"
     },
     "branch-2d46fd727138840e": {
       "id": "branch-2d46fd727138840e",
@@ -96803,8 +96853,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "56a1f9c17f4002bb5e6e9e7eb05d092b7884ba9b4bfcab4343f1190497191389",
-      "collected_at": "2026-12-09T11:56:47.308128+00:00"
+      "fingerprint": "c7722614353f5e0a8a6560b0612b7e2e5b6a8f4fa1e1adbf44359ec503c16abd",
+      "collected_at": "2026-12-10T01:38:58.023124+00:00"
     },
     "branch-56aca799dd70922c": {
       "id": "branch-56aca799dd70922c",
@@ -96831,8 +96881,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "fbd0a578f4865ed2fb9c10d329505d7bf24cefe390d61cbb9ebea1993ca38301",
-      "collected_at": "2026-12-09T11:56:47.308128+00:00"
+      "fingerprint": "cb4c3bf69b1e5a63daa17664de30e1b9b1013bb8d671bbfa8092d52aa86864cc",
+      "collected_at": "2026-12-10T01:38:58.023124+00:00"
     },
     "branch-1cc52db052a759e2": {
       "id": "branch-1cc52db052a759e2",
@@ -96873,8 +96923,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "e943241f2e5ecabaf81403c826a726a75d4aa37bd5c7ba4f7d718d44f4c6d69c",
-      "collected_at": "2026-12-09T11:56:47.308128+00:00"
+      "fingerprint": "0d91404aaf31922621031a677a62bfa05d7b72765231d277457463d857b09028",
+      "collected_at": "2026-12-10T01:38:58.023124+00:00"
     },
     "branch-122879809eace954": {
       "id": "branch-122879809eace954",
@@ -97949,8 +97999,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "2639ef0812a61143433954f1087a95c37724015535e43d427d7607ecd9184fb6",
-      "collected_at": "2026-12-09T11:56:47.308128+00:00"
+      "fingerprint": "7e9370a16eb4ecbe4b320f51fcda8efed00f2056f463fd538648523941b07f79",
+      "collected_at": "2026-12-10T01:38:58.023124+00:00"
     },
     "branch-2d598b681827000d": {
       "id": "branch-2d598b681827000d",
@@ -97984,8 +98034,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "7b20b53c3f58501f2f598b8f6efa7a8d1629e4c41266896feeceeb0404f05971",
-      "collected_at": "2026-12-09T11:56:47.308128+00:00"
+      "fingerprint": "8609cdd48d00f78d37e76be391e7645de03963eac90ace4abb8cb77618e0316a",
+      "collected_at": "2026-12-10T01:38:58.023124+00:00"
     },
     "branch-55856d7d9f8d2180": {
       "id": "branch-55856d7d9f8d2180",
@@ -98034,8 +98084,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "0d9c59ea952cd595ea6db415ae052f31df70bf2841b251f7461888aa305009b6",
-      "collected_at": "2026-12-09T11:56:47.308128+00:00"
+      "fingerprint": "b413e88fa8483f12a37ba86d3b1fa91c7d0f58601ab6ae46d4f6a7d7d7c8d2c0",
+      "collected_at": "2026-12-10T01:38:58.023124+00:00"
     },
     "branch-d8a0ec81a2c989d6": {
       "id": "branch-d8a0ec81a2c989d6",
@@ -98062,8 +98112,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "55175d8f326219e450767b38f0d17afcc0a2df09ba398432549d60b1db2accd7",
-      "collected_at": "2026-12-09T11:56:47.308128+00:00"
+      "fingerprint": "41943a21c61275a7e48f4d414c3e54cc73379baf85caae7dc6626dc66d39dfe8",
+      "collected_at": "2026-12-10T01:38:58.023124+00:00"
     },
     "branch-4dffe0519007aab5": {
       "id": "branch-4dffe0519007aab5",
@@ -98097,8 +98147,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "82aebd464585c020f665a58f31f191e74f461dc146d9e928ce61ae8b5098c7c1",
-      "collected_at": "2026-12-09T11:56:47.308128+00:00"
+      "fingerprint": "999a98db46a4034f57491d099d79baf83b1b6a3bc68c8f9ead5e8b004533066a",
+      "collected_at": "2026-12-10T01:38:58.023124+00:00"
     },
     "branch-34299b2d46805486": {
       "id": "branch-34299b2d46805486",
@@ -98146,8 +98196,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "bbbec31af73391bb1c083019a177629068f825426243e175f07a83e4ee5bb6e8",
-      "collected_at": "2026-12-09T11:56:47.308128+00:00"
+      "fingerprint": "c17b6e718eec43cc010d5c14f51448400b8805c8816a27f874916d3c3c423858",
+      "collected_at": "2026-12-10T01:38:58.023124+00:00"
     },
     "branch-42b715df1ad8655e": {
       "id": "branch-42b715df1ad8655e",
@@ -98182,8 +98232,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "222376c97dfe969c34d077f25d35a96d5b4a3ba53f3d038705c075637628797c",
-      "collected_at": "2026-12-09T11:56:47.308128+00:00"
+      "fingerprint": "d37c57b27ea6b4fe02b54094de876379c3278b8afd54db450fa7830b7cd8987c",
+      "collected_at": "2026-12-10T01:38:58.023124+00:00"
     },
     "branch-50cdcf6fed465317": {
       "id": "branch-50cdcf6fed465317",
@@ -98224,8 +98274,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "0b291054cb96afe65fa590282a81f5cd8d2333e8e03dab48a8de9ea98b800dd7",
-      "collected_at": "2026-12-09T11:56:47.308128+00:00"
+      "fingerprint": "fe8bee9423a4a4917c3ef03d2c51df1450846f849aa4387200f7c8e19473a0d3",
+      "collected_at": "2026-12-10T01:38:58.023124+00:00"
     },
     "branch-5729b3787e905841": {
       "id": "branch-5729b3787e905841",
@@ -98244,8 +98294,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "3af82bc1da5ea004e6abd1796447c3bf2a5c3f94f798dc8df3a08c9c35edcb09",
-      "collected_at": "2026-12-09T11:56:47.308128+00:00"
+      "fingerprint": "a2ca1ab2dc07ed32b37a327439a736b199d41e61fe37b622a283fb5c72be2199",
+      "collected_at": "2026-12-10T01:38:58.023124+00:00"
     },
     "branch-74b12964c7a5c574": {
       "id": "branch-74b12964c7a5c574",
@@ -98286,8 +98336,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "7c61cd2b0f40ed8d2692ae65a45f15aaece3e264507b183bafb0040af16c4c88",
-      "collected_at": "2026-12-09T11:56:47.308128+00:00"
+      "fingerprint": "c668799315110c8b50fcb01290b5a342570dd03e05e718dff6b90a0c58ef6c46",
+      "collected_at": "2026-12-10T01:38:58.023124+00:00"
     },
     "branch-1098a1afa31a5c4b": {
       "id": "branch-1098a1afa31a5c4b",
@@ -98371,8 +98421,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "e99dde1cb91421424d2fa6a9bde27cb23f4cc6ea01b54677fe50c7f14b555128",
-      "collected_at": "2026-12-09T11:56:47.308128+00:00"
+      "fingerprint": "3f14d343bc0318bcb6a198d62bed40401938c1522a760f18353f0afeee3ab85a",
+      "collected_at": "2026-12-10T01:38:58.023124+00:00"
     },
     "branch-e24f4962539bff58": {
       "id": "branch-e24f4962539bff58",
@@ -99236,8 +99286,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "3cdac7c6cebcca1060c86b427c174e72b23d178366c58672fe1a9f58b6fb538d",
-      "collected_at": "2026-12-09T11:56:47.308128+00:00"
+      "fingerprint": "65e7cfa77f6d7db937d4324bccbed4384c87c6fe92328b7b328a0e8aac9227b8",
+      "collected_at": "2026-12-10T01:38:58.023124+00:00"
     },
     "branch-ae082efda294b17a": {
       "id": "branch-ae082efda294b17a",
@@ -99482,8 +99532,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "51cb785fb445ea83e8fffa7c14b326c63ca52263e44cb99fa0ebf70d9f0d462d",
-      "collected_at": "2026-12-09T11:56:47.308128+00:00"
+      "fingerprint": "c541ddb85e4cd0efb18021025c1ae47438aa8938589a20d92391ff8814e77653",
+      "collected_at": "2026-12-10T01:38:58.023124+00:00"
     },
     "branch-a9c94bbd54224765": {
       "id": "branch-a9c94bbd54224765",
@@ -99700,8 +99750,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "58b280ca121625cc28a6e3f27fc7a5e0864e9bdc0408c0d5d710e1d16b4039b8",
-      "collected_at": "2026-12-09T11:56:47.308128+00:00"
+      "fingerprint": "0bf1192e12ecd8c5a409458c25ee782a3617fc59b4b88c1b5426b4de5d7fc142",
+      "collected_at": "2026-12-10T01:38:58.023124+00:00"
     },
     "branch-fc35db20bd870b9a": {
       "id": "branch-fc35db20bd870b9a",
@@ -99927,8 +99977,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "6444a74cde31a25b966ad6740afce307954aa2ef366a1cbc3d0ae85a145c204a",
-      "collected_at": "2026-12-09T11:56:47.308128+00:00"
+      "fingerprint": "75a6c9f6eed9562daf8440403404aaea45748bbb32c4501910581b48ad284207",
+      "collected_at": "2026-12-10T01:38:58.023124+00:00"
     },
     "branch-9b297aa481cc14c1": {
       "id": "branch-9b297aa481cc14c1",
@@ -99991,8 +100041,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "6911b0c97f4edbd3a0b43468bea190474c7bd381b8ce1b0a7b3aa2a5505437d4",
-      "collected_at": "2026-12-09T11:56:47.308128+00:00"
+      "fingerprint": "9dcc80afc65b9fb2adb191c8580b2c5cc1cd731c6990f3f725f2ace6bcdfdca1",
+      "collected_at": "2026-12-10T01:38:58.023124+00:00"
     },
     "branch-b9ec7a2266a17fe2": {
       "id": "branch-b9ec7a2266a17fe2",
@@ -100035,8 +100085,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "eec0c970264ac031a9f25c19d8e2db17ca10d152a2d411c5de46ec36a1df8d79",
-      "collected_at": "2026-12-09T11:56:47.308128+00:00"
+      "fingerprint": "88c6181aab989cf3279bf76c5283445d311416b1da65a7fbdf1b41d9bcc97fa9",
+      "collected_at": "2026-12-10T01:38:58.023124+00:00"
     },
     "branch-8a335017063fa96f": {
       "id": "branch-8a335017063fa96f",
@@ -100046,44 +100096,8 @@
       "linked_prs": [
         259
       ],
-      "files": [
-        {
-          "path": "docs/DEVELOPMENT_LEDGER.md",
-          "source": {
-            "coverage": "同一HEADのPR案件に原文収録"
-          },
-          "url": "https://github.com/miyazaki1016/misaki/blob/416e782d342378c006010de6b295da9fdc69b775/docs/DEVELOPMENT_LEDGER.md"
-        },
-        {
-          "path": "docs/WORK_HISTORY_INDEX.md",
-          "source": {
-            "coverage": "同一HEADのPR案件に原文収録"
-          },
-          "url": "https://github.com/miyazaki1016/misaki/blob/416e782d342378c006010de6b295da9fdc69b775/docs/WORK_HISTORY_INDEX.md"
-        },
-        {
-          "path": "docs/approval-dashboard/history.html",
-          "source": {
-            "coverage": "同一HEADのPR案件に原文収録"
-          },
-          "url": "https://github.com/miyazaki1016/misaki/blob/416e782d342378c006010de6b295da9fdc69b775/docs/approval-dashboard/history.html"
-        },
-        {
-          "path": "scripts/development_history_evidence.py",
-          "source": {
-            "coverage": "同一HEADのPR案件に原文収録"
-          },
-          "url": "https://github.com/miyazaki1016/misaki/blob/416e782d342378c006010de6b295da9fdc69b775/scripts/development_history_evidence.py"
-        },
-        {
-          "path": "tests/test_development_history_evidence.py",
-          "source": {
-            "coverage": "同一HEADのPR案件に原文収録"
-          },
-          "url": "https://github.com/miyazaki1016/misaki/blob/416e782d342378c006010de6b295da9fdc69b775/tests/test_development_history_evidence.py"
-        }
-      ],
-      "commits": "416e782d342378c006010de6b295da9fdc69b775 Integrate vision, research and resume evidence into existing inventory",
+      "files": [],
+      "commits": "",
       "topics": [
         "開発管理"
       ],
@@ -100091,8 +100105,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "32b7a070227ddb5823f7ecf5a6061bee6af843edf9fd13e91a4b795670407309",
-      "collected_at": "2026-12-09T11:56:47.308128+00:00"
+      "fingerprint": "08b06f34a74e1ae543d3a3928aea302bbce5edb2dc00e7439658a8548640a68c",
+      "collected_at": "2026-12-10T01:38:58.023124+00:00"
     },
     "branch-8ba47dda6918a93f": {
       "id": "branch-8ba47dda6918a93f",
@@ -100182,8 +100196,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "527e14d68d5969ba5efd88c7af52eb8c3b4d405c943d53be7f3291c68bebeb78",
-      "collected_at": "2026-12-09T11:56:47.308128+00:00"
+      "fingerprint": "965761b499f07b4b600926ad23b42a384a4db9adc6cd7e8558fe8e3260fb73cc",
+      "collected_at": "2026-12-10T01:38:58.023124+00:00"
     },
     "branch-dafd72e08a92c9b6": {
       "id": "branch-dafd72e08a92c9b6",
@@ -100231,8 +100245,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "3a99c85f70b05b6afd1d2eea8eb72643e57e4fa401c378729dfdc6143fa40cfc",
-      "collected_at": "2026-12-09T11:56:47.308128+00:00"
+      "fingerprint": "1eac067d9c1ba17289fd38c82ebc8ac355db69129db8cdbcdc9de74a9917ebdd",
+      "collected_at": "2026-12-10T01:38:58.023124+00:00"
     },
     "branch-4ada49af852bfdc4": {
       "id": "branch-4ada49af852bfdc4",
@@ -100251,8 +100265,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "2b017a98aa3f720f4b64d29d76a3d0db29e0369e09ec761b0d5eb6c9cbdb139e",
-      "collected_at": "2026-12-09T11:56:47.308128+00:00"
+      "fingerprint": "d6bb122136b8e21af79373890b16fc38f3bfeaa0e68534387ed25d1f89b638e7",
+      "collected_at": "2026-12-10T01:38:58.023124+00:00"
     },
     "branch-f832b5774b3223b4": {
       "id": "branch-f832b5774b3223b4",
@@ -100271,8 +100285,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "35512c30e21f9120442c4a019dc36b54a711dd6eacfdb702f80c78087fef606b",
-      "collected_at": "2026-12-09T11:56:47.308128+00:00"
+      "fingerprint": "3dc2ec80fd3c9d52cbc9f79c9e286619a145a0360faf82a5aa2e283dd58493b4",
+      "collected_at": "2026-12-10T01:38:58.023124+00:00"
     },
     "branch-b4b12de3a816ba6e": {
       "id": "branch-b4b12de3a816ba6e",
@@ -100291,8 +100305,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "43dc5008df427856cc262aba1caab7eea7b65defd21bba1ea286967adb7be23b",
-      "collected_at": "2026-12-09T11:56:47.308128+00:00"
+      "fingerprint": "d9c9fe87f8ef364164e7e90adeb3a9cb6cc1584b74ab251f7d44c5a412255fc3",
+      "collected_at": "2026-12-10T01:38:58.023124+00:00"
     },
     "branch-519542a330b9c837": {
       "id": "branch-519542a330b9c837",
@@ -100311,8 +100325,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "1d1400690b3bac5a352ccb212e1065b22151225eb0c1b060196b0e34e9f5c145",
-      "collected_at": "2026-12-09T11:56:47.308128+00:00"
+      "fingerprint": "1ca4c4ec3173a0192c4317917b4f01a760159902351e6b85770cc7fdeb2a0096",
+      "collected_at": "2026-12-10T01:38:58.023124+00:00"
     },
     "branch-1046bf75e1e29417": {
       "id": "branch-1046bf75e1e29417",
@@ -100331,8 +100345,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "61925742990fa125cf354a577dfff7b0807a5b9efc04e0451ed36e7318ad50f8",
-      "collected_at": "2026-12-09T11:56:47.308128+00:00"
+      "fingerprint": "2769fa6935166e8175989629b6ed6de1d53eec7a31d4f7f99621cbc8af5e6853",
+      "collected_at": "2026-12-10T01:38:58.023124+00:00"
     },
     "branch-66447993dde0631a": {
       "id": "branch-66447993dde0631a",
@@ -100402,8 +100416,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "36f56194d2187a765b164965441b5bef59d7fc04e968ddc8a8f89bcf5f4418df",
-      "collected_at": "2026-12-09T11:56:47.308128+00:00"
+      "fingerprint": "c9d77f5919a6b97397ee77657710188b909d6930d8583549b8a81c50d4464eda",
+      "collected_at": "2026-12-10T01:38:58.023124+00:00"
     },
     "branch-4f417c6e23c7d4c1": {
       "id": "branch-4f417c6e23c7d4c1",
@@ -100423,8 +100437,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "39fcf7faa04260a15fa2aa64bda9d33f184d770da916ef45dcad8ac256380452",
-      "collected_at": "2026-12-09T11:56:47.308128+00:00"
+      "fingerprint": "4586398d3c5fee87e34dd3315a03c00d9b884814fd369ff5b8c1844f8f9e0369",
+      "collected_at": "2026-12-10T01:38:58.023124+00:00"
     },
     "branch-4fa5500964cede95": {
       "id": "branch-4fa5500964cede95",
@@ -100443,8 +100457,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "3f3fdb3929a4aacf5c62a784a1c7249d3ee666a3000644e0a0ea05980e1278ac",
-      "collected_at": "2026-12-09T11:56:47.308128+00:00"
+      "fingerprint": "d772e57d074548f2d0678ceee5e9c1497c4388b2453bd14084bb8e9059b8c78e",
+      "collected_at": "2026-12-10T01:38:58.023124+00:00"
     },
     "branch-9b090476b68ac878": {
       "id": "branch-9b090476b68ac878",
@@ -100463,8 +100477,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "4ad0d7069f7ad09119da09ae00ee47fedffdfb7b216b55e15912fff78d082c96",
-      "collected_at": "2026-12-09T11:56:47.308128+00:00"
+      "fingerprint": "990d99ffb8365951bb64a0bab645c0879eee966f15b22dff0d99bc748e2cc747",
+      "collected_at": "2026-12-10T01:38:58.023124+00:00"
     },
     "branch-d953592febcb613b": {
       "id": "branch-d953592febcb613b",
@@ -100483,8 +100497,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "653440b315dfdddaadff3993a98a505d6f97abd26bdaa5e7a26a4ae41b9abf56",
-      "collected_at": "2026-12-09T11:56:47.308128+00:00"
+      "fingerprint": "9c3c2c23f6c8b81c541327b80c9b0608f55603ca1c79c329ed23398fdac38be4",
+      "collected_at": "2026-12-10T01:38:58.023124+00:00"
     },
     "branch-d62bb5c53690d8c6": {
       "id": "branch-d62bb5c53690d8c6",
@@ -100511,8 +100525,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "ca2fcb027c72776d53a24bd98f914e48da97c3a8547fd97e8098d7ea3a53ba52",
-      "collected_at": "2026-12-09T11:56:47.308128+00:00"
+      "fingerprint": "191ba935674a334ceb9b8c887b2f70e647202b6a89a2413df06d00b89e552ca9",
+      "collected_at": "2026-12-10T01:38:58.023124+00:00"
     },
     "branch-e0c872b4def93261": {
       "id": "branch-e0c872b4def93261",
@@ -100543,8 +100557,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "e8cc16815fbc0b9f82f0f612c8e62c67184a5b1a14d3fcb011c87f610854eff2",
-      "collected_at": "2026-12-09T11:56:47.308128+00:00"
+      "fingerprint": "3a6c59851a7f6c7d81cab28bc3e26dff387ebecd31ae84150f90a1ba62e6bdc2",
+      "collected_at": "2026-12-10T01:38:58.023124+00:00"
     },
     "branch-c1c09c8589ffaf5e": {
       "id": "branch-c1c09c8589ffaf5e",
@@ -100985,8 +100999,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "a87b88e44bbe6e518af79e5a967223fe2dc78b625d261ace16bcef2efe114525",
-      "collected_at": "2026-12-09T11:56:47.308128+00:00"
+      "fingerprint": "5a0fc24d2849e205698ff11b5c50c070b07847456d527961d17b465402e3fec3",
+      "collected_at": "2026-12-10T01:38:58.023124+00:00"
     },
     "branch-8547cbc49c3543e0": {
       "id": "branch-8547cbc49c3543e0",
@@ -101020,8 +101034,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "f43efce1ef710d75dee64b902345ff6834992f3a30c10dda7ec5c4152ea986d1",
-      "collected_at": "2026-12-09T11:56:47.308128+00:00"
+      "fingerprint": "c5ec921cb4d75f856fc4233e239ff98813b527401b941f9d3e6cd111c5d34e50",
+      "collected_at": "2026-12-10T01:38:58.023124+00:00"
     },
     "branch-8fb3e7f76aab269c": {
       "id": "branch-8fb3e7f76aab269c",
@@ -101603,8 +101617,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "53fdde339ce2952423f94238320773aeadbce925e5e015a1e9dcb506d88ebc69",
-      "collected_at": "2026-12-09T11:56:47.308128+00:00"
+      "fingerprint": "d770da5d0871fe85a82b81a894f214936b4ee9ed43f4f353c5e076b3b0253f1e",
+      "collected_at": "2026-12-10T01:38:58.023124+00:00"
     },
     "branch-f2dba8e26e4c9402": {
       "id": "branch-f2dba8e26e4c9402",
@@ -102179,8 +102193,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "59fa373f9d4772c1e7533e6d0cb645868bb87b23835b35fd20bef103c470dbab",
-      "collected_at": "2026-12-09T11:56:47.308128+00:00"
+      "fingerprint": "2f5e36400a153238243e024284989c543e32d6ac924f960feb1048e04d961030",
+      "collected_at": "2026-12-10T01:38:58.023124+00:00"
     },
     "branch-5b98ae5ac6b68600": {
       "id": "branch-5b98ae5ac6b68600",
@@ -102494,8 +102508,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "83f6215890c80a9c4f0f1468639754087652648a97ca589cf8084dad628a03b6",
-      "collected_at": "2026-12-09T11:56:47.308128+00:00"
+      "fingerprint": "be817f1ad34f9b408a3d73842f13dbfa55ba8b8977b56dbd562504aa198f9b41",
+      "collected_at": "2026-12-10T01:38:58.023124+00:00"
     },
     "branch-a5961576a6beffe1": {
       "id": "branch-a5961576a6beffe1",
@@ -102677,8 +102691,8 @@
       "production": "未確認",
       "implementation": "mainとの差分を収録。差分ゼロも記録",
       "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
-      "fingerprint": "b2cbdc8d03c99da72e775dd367768660e0a8b67e24a774e60d664fcb38c034c5",
-      "collected_at": "2026-12-09T11:56:47.308128+00:00"
+      "fingerprint": "ad1f51b76be49dec2c4a7f90da035e16132bd7de8422692f45c40b8e57a11802",
+      "collected_at": "2026-12-10T01:38:58.023124+00:00"
     },
     "branch-5fbac0e9c427777a": {
       "id": "branch-5fbac0e9c427777a",
@@ -109553,6 +109567,40 @@
     "errors": [],
     "api_calls": 5
   },
+  "main_sha": "7be8181ec8e6f6475e7e01cc80c1a33f1456b286",
+  "resume": [
+    {
+      "issue": 102,
+      "goal": "エンジン総点検：埋もれた成果の所在・実装・本番利用と再開先を確認",
+      "status": "active",
+      "candidate": "再開記録あり",
+      "next": "既存migration・cron・Auth FKを追跡して匿名rootの物理保持／削除契約を確認し、PR #66とmainの差分から忘却情報の再浮上を防ぐ隔離テストを整理する。続いて感情v2のCAS競合と冪等性を確認する。",
+      "pause_reason": ""
+    },
+    {
+      "issue": 232,
+      "goal": "開発運用ルール残差分の統一と通常チャット連続実行検証",
+      "status": "active",
+      "candidate": "継続候補",
+      "next": "docs/232-continuous-work-residuals のDraft PRを確認し最新HEADのCI・受入を検証する。main・本番・DB・権限変更禁止。",
+      "pause_reason": ""
+    },
+    {
+      "issue": 244,
+      "goal": "着手前照合と構想・思想継承の統合",
+      "status": "review",
+      "candidate": "継続候補",
+      "next": "最新HEADの必要CIとMuse独立レビューを確認し、指摘対応後に同じHEADを再検証する。",
+      "pause_reason": ""
+    },
+    {
+      "issue": 258,
+      "goal": "既存ダッシュボードの開発・構想・思想・研究の統合棚卸し",
+      "status": "active",
+      "candidate": "継続候補",
+      "next": "Draft PRの最新HEADで必要CI・独立レビュー・受入試験を確認し、合格後に既存ダッシュボードと朝8時同期を検証する。"
+    }
+  ],
   "visions": [
     {
       "id": "MISAKI-VISION-LOUNGE",
