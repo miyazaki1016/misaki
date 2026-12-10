@@ -1,0 +1,20 @@
+{
+  "id": "branch-4ada49af852bfdc4",
+  "title": "feat/vision-preflight-244",
+  "head": "f0ea49c76ba74873046ef4d15671740b465856df",
+  "head_ref": "feat/vision-preflight-244",
+  "linked_prs": [
+    245
+  ],
+  "files": [],
+  "commits": "",
+  "topics": [
+    "その他の開発"
+  ],
+  "state": "ブランチ差分（PR関連あり）",
+  "production": "未確認",
+  "implementation": "mainとの差分を収録。差分ゼロも記録",
+  "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
+  "fingerprint": "f5ba9ab38fabd544a76c87cf88fd251f00e834e5d10c63aaf56d7455ca32670c",
+  "collected_at": "2026-12-10T18:17:45.865866+00:00"
+}

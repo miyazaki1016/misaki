@@ -1,14 +1,31 @@
 {
   "repository": "miyazaki1016/misaki",
-  "generated_at": "2026-12-10T17:45:39.743548+00:00",
+  "generated_at": "2026-12-10T18:17:45.865866+00:00",
   "coverage": {
-    "prs": 217,
-    "pr_cases": 217,
-    "branches": 60,
+    "prs": 218,
+    "pr_cases": 218,
+    "branches": 61,
     "errors": [],
-    "api_calls": 9
+    "api_calls": 10
   },
   "cases": [
+    {
+      "id": "pr-265",
+      "title": "通常返信のプロンプト形式でGroqの合成会話を比較する",
+      "summary": "会話や記憶・関係性を扱う処理の変更／開発資産の把握・引継ぎ・レビューを支援する変更／画面表示や操作に関する変更",
+      "state": "merged",
+      "main_status": "mainに祖先コミットとして存在（機能受入・本番は別）",
+      "topics": [
+        "記憶・会話",
+        "開発管理",
+        "画面・表示"
+      ],
+      "conclusion": "未確認",
+      "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
+      "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
+      "production": "未確認（main統合／Vercelプレビューから推定しない）",
+      "search_text": "通常返信のプロンプト形式でGroqの合成会話を比較する 会話や記憶・関係性を扱う処理の変更／開発資産の把握・引継ぎ・レビューを支援する変更／画面表示や操作に関する変更  {} Issue #261。#262・#263・#264の所有者限定試験を継続。\n\n- 6場面に、固定の合成履歴・長期記憶・関係性を追加する。記憶訂正では古い61歳と訂正後62歳を履歴に分け、長期記憶は62歳と15時勤務を根拠として渡す。\n- 通常返信テンプレートを共有。移動前後のテンプレートと渡す値を照合。試験では動的な天気・生活情報を省き、実ユーザーの会話と記憶は取得しない。画面に試験条件を表示する。\n- 型検査とローカルテスト473件成功。実モデルを各場面で複数回試す評価と、トークンの軽量化前後比較は未実施。\n\n<!-- history-preflight\n{\"decisions\":[{\"id\":\"pr-262\",\"decision\":\"extend\",\"reason\":\"所有者限定の合成試験と通常返信の既存Groq接続を利用し、通常返信テンプレートの整形と固定記憶・履歴を比較に追加する\",\"evidence\":\"https://github.com/miyazaki1016/misaki/pull/262\"},{\"id\":\"pr-263\",\"decision\":\"extend\",\"reason\":\"既存の所有者試験画面で、試験条件の版を現在の結果に表示する\",\"evidence\":\"https://github.com/miyazaki1016/misaki/pull/263\"},{\"id\":\"pr-140\",\"decision\":\"reuse\",\"reason\":\"通常返信で使う発話状況のガイドを共通テンプレートに保持し、文言と通常返信への埋め込みは維持する\",\"evidence\":\"https://github.com/miyazaki1016/misaki/pull/140\"},{\"id\":\"pr-194\",\"decision\":\"extend\",\"reason\":\"既存の合成会話A/B評価方針を使い、固定履歴と長期記憶を共有した実モデル間の比較に拡張する\",\"evidence\":\"https://github.com/miyazaki1016/misaki/pull/194\"},{\"id\":\"pr-32\",\"decision\":\"reuse\",\"reason\":\"既存の関係性と生活事実の扱いを変えず、同じ関係性ガイドを固定の合成データへ適用する\",\"evidence\":\"https://github.com/miyazaki1016/misaki/pull/32\"},{\"id\":\"pr-66\",\"decision\":\"reuse\",\"reason\":\"既存の忘却済み内容のマスクとプロンプトの指示を維持し、試験から本番の個人履歴を取得しない\",\"evidence\":\"https://github.com/miyazaki1016/misaki/pull/66\"},{\"id\":\"pr-264\",\"decision\":\"reuse\",\"reason\":\"既存のGroq試験専用の失敗段階ログと試験画面のHTTP表示を維持し、同じ経路へ固定履歴と通常返信のテンプレートを渡す\",\"evidence\":\"https://github.com/miyazaki1016/misaki/pull/264\"}]}\n--> GEMINI_TIMEOUT_MS GET GroqVoiceCheckPage MAX_HISTORY MAX_MEMORY MAX_TODAY_MEMORY MISAKI_LATITUDE MISAKI_LONGITUDE POST SUPABASE_PUBLISHABLE_KEY SUPABASE_URL access accessToken actingGuide active activeCarriedLifeFacts activeLifeFacts activityEvidence activityGroundingGuide activityGroups anonymousRelationshipEvents anonymousRoot apiKey attempt attemptedGroqFallback authorization authorize baseSystemPrompt bearer buildActivityEvidence buildChatReplyPrompt candidateMemory candidates canonicalRelationshipPoints chargedRequestId chargedSupabase checkAccess cleanFinalReply cleaned completed completedResult confirmation consistency consumeDailyMessageWithRetry containsAny contents control controller createActivityGroundingGuide createAuthenticatedSupabase createMisakiLife createRelationshipGuide createTimeGuide createTodayMemoryGuide createWeatherGuide current currentDate currentTurn data dateKey [{\"file\": \"app/api/internal/groq-voice-check/route.ts\", \"kind\": \"条件分岐・閾値\", \"expression\": \"if (!scenarioName || !Object.hasOwn(scenarios, scenarioName) || (variant !== \\\"a\\\" && variant !== \\\"b\\\") || (prompt !== \\\"standard\\\" && prompt !== \\\"compact\\\")) {\", \"url\": \"https://github.com/miyazaki1016/misaki/blob/9ecf12f0842db139ef43ee98d49f51f7a810a79a/app/api/internal/groq-voice-check/route.ts\"}, {\"file\": \"lib/chat-reply-prompt.ts\", \"kind\": \"関数・クラス定義\", \"expression\": \"export function buildChatReplyPrompt({\", \"url\": \"https://github.com/miyazaki1016/misaki/blob/9ecf12f0842db139ef43ee98d49f51f7a810a79a/lib/chat-reply-prompt.ts\"}, {\"file\": \"tests/conversation-turn-context.test.ts\", \"kind\": \"テストの期待値・条件\", \"expression\": \"assert.match(route, /buildChatReplyPrompt\\\\(\\\\{/);\", \"url\": \"https://github.com/miyazaki1016/misaki/blob/9ecf12f0842db139ef43ee98d49f51f7a810a79a/tests/conversation-turn-context.test.ts\"}, {\"file\": \"tests/conversation-turn-context.test.ts\", \"kind\": \"テストの期待値・条件\", \"expression\": \"assert.match(prompt, /\\\\$\\\\{personaPrompt\\\\}\\\\s*\\\\$\\\\{USER_REPLY_CONTEXT\\\\}/);\", \"url\": \"https://github.com/miyazaki1016/misaki/blob/9ecf12f0842db139ef43ee98d49f51f7a810a79a/tests/conversation-turn-context.test.ts\"}] app/api/chat/route.ts app/api/internal/groq-voice-check/route.ts app/internal/groq-voice-check/page.tsx docs/DEVELOPMENT_LEDGER.md lib/chat-reply-prompt.ts tests/conversation-turn-context.test.ts # 美咲 自動棚卸し用の運用索引\n\n> **人が更新する案件の状態・担当・次の一手は [開発台帳](DEVELOPMENT_LEDGER.md) に集約。** この索引は既存の自動棚卸しが参照する案件ID・照合名・パスと、GitHubから取得した事実を保持する。\n\n| ID | 照合名 | 照合用の所在 |\n| --- | --- | --- |\n| M-01 | ラウンジ→オープニング→チャット | `docs/DEVELOPMENT_LEDGER.md` / `experiment/transparent-lounge-20261027` |\n| M-02 | 旧会話入力・性能計測 | `docs/audits/CHAT_METRICS_PATH_20261101.md` |\n| M-03 | 会話コンテキスト圧縮・旧migration | `docs/audits/LEGACY_CODE_DIFF_20261101.md` |\n| M-04 | 外部AIレビュー用Preview | `docs/audits/FEATURE_RECONCILIATION_20261101.md` |\n| M-05 | 旧監査証拠 | `docs/audits/LEGACY_AUDIT_FOLLOWUP_20261101.md` |\n| M-06 | 旧Safari・関係性診断ブランチ2件 | `docs/audits/BRANCH_TRIAGE_20261101.md` |\n\n自動取得は確認候補。案件の進捗・本番状態を自動確定しない。旧運用手順と状態は[整理前の運用索引](https://github.com/miyazaki1016/misaki/blob/fc1424ec1649fd73b1c6e89d2122cd7df5c13038/docs/DEVELOPMENT_OPERATIONS_INDEX.md)で確認できる。\n\n<!-- OPERATIONS_INVENTORY_START -->\n## GitHub Open PR一覧（2026-11-05取得スナップショット）\n\n> PRの状態のみ。開発完了・本番反映の認定ではありません。最新の状態は [GitHub Open PR](https://github.com/miyazaki1016/misaki/pulls) と Actions で再確認してください。自動棚卸しが次回更新する場合があります。\n\n| Open PR | タイトル | Head branch |\n|---|---|---|\n| #30 | 旧schema互換の先行maintenance/drain設備を独立追加 | `codex/legacy-maintenance-drain` |\n| #31 | 関係時間v2: 内容理解から感情・行動・自発性まで統合 | `sora/relationship-time-v2-design` |\n| #60 | Document Relationship Engine v1.2 Stage and growth principles | `docs/relationship-v1-2-stage-growth-principles` |\n| #66 | Forget Control v1: canonical忘却と確認付き再学習 | `work/forget-control-v1` |\n| #67 | Relationship Identity v1: canonical persistence, continuity and migration audit | `work/relationship-identity-v1` |\n| #78 | Test isolated conversation replay adapter | `work/context-no-duplicate-replies-ab` |\n| #79 | docs: multi-character data scope inventory | `docs/multi-character-data-scope-inventory` |\n| #80 | docs: audit multi-character RPC callers | `docs/multi-character-rpc-caller-audit` |\n| #81 | docs: reconcile production source-of-truth and management drift | `docs/production-source-of-truth-reconciliation` |\n| #83 | test: compare canonical relationship acting instructions | `test/relationship-acting-state-comparison` |\n| #84 | docs: 5軸成長速度とRelationship Engine思想の照合を総覧へ追記 | `docs/relationship-five-axis-design-review-20261015` |\n| #85 | experiment: 5軸の中間成長を表現するInterpreter比較案（本番未接続） | `experiment/interpreter-gradual-acting-20261015` |\n| #86 | experiment: offline multi-turn conversation lab foundation (no Gemini/DB) | `experiment/conversation-lab-offline-v1-20261015` |\n| #87 | design: shared Misaki conversation engine for production and tuning lab | `design/shared-conversation-engine-contract-20261015` |\n| #88 | refactor: pure conversation history adapter (first shared engine seam) | `experiment/shared-conversation-history-v1-20261015` |\n| #100 | 設計: 匿名の情報別24時間記憶とGemini軽量化の安全な実装順序 | `design/anonymous-per-item-24h-memory-20261030` |\n| #146 | docs: review GitHub facts in development ledger and operations index | `automation/ledger-facts-41483251398-1` |\n| #151 | WIP: チャット初期スクロールの追従制御（読み込み遅延調査・検証は未完了） | `fix/chat-scroll-and-load-diagnostics-20261104` |\n\n全ブランチのmain差分と滞留候補はGitHub Actionsのdevelopment-inventory成果物を参照。\n既存案件ID・判断欄は変更しません。\n\n<!-- OPERATIONS_INVENTORY_END -->\n "
+    },
     {
       "id": "pr-264",
       "title": "Groq合成試験の失敗原因を所有者画面で区別する",
@@ -4080,6 +4097,23 @@
       "search_text": "feat/261-groq-reply-fallback ブランチ差分を収録  {}   [] app/api/chat/route.ts app/api/internal/groq-voice-check/route.ts app/chat/page.tsx docs/DEVELOPMENT_LEDGER.md lib/gemini-json-generator.ts lib/gemini-usage-telemetry-server.ts lib/gemini-usage-telemetry.ts lib/groq-chat-fallback.ts lib/persona/persona-store.ts supabase/migrations/20261210000000_groq_reply_telemetry.sql tests/account-conversation.test.cjs tests/groq-chat-fallback.test.ts tests/groq-chat-route.test.cjs tests/helpers/canonical-harness.cjs tests/maintenance.test.cjs tests/server-canonical.test.cjs "
     },
     {
+      "id": "branch-e8bcbef9e2d7d4ba",
+      "title": "feat/261-structured-groq-fixtures",
+      "summary": "ブランチ差分を収録",
+      "state": "ブランチ差分（PR関連あり）",
+      "main_status": "未確認",
+      "topics": [
+        "記憶・会話",
+        "開発管理",
+        "画面・表示"
+      ],
+      "conclusion": "未確認",
+      "remaining": "原本の受入条件・未解決事項を照合",
+      "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
+      "production": "未確認",
+      "search_text": "feat/261-structured-groq-fixtures ブランチ差分を収録  {}   [] app/api/chat/route.ts app/api/internal/groq-voice-check/route.ts app/internal/groq-voice-check/page.tsx docs/DEVELOPMENT_LEDGER.md lib/chat-reply-prompt.ts tests/conversation-turn-context.test.ts "
+    },
+    {
       "id": "branch-66447993dde0631a",
       "title": "feature/conversation-tuning-220",
       "summary": "ブランチ差分を収録",
@@ -7122,7 +7156,7 @@
     }
   ],
   "inventory": {
-    "main_sha": "746e899cbac354e61d1653e9a8bb29202db5bcae",
+    "main_sha": "4716fd8c2726bf5eb9492ecf338a22ba3afa2033",
     "vision_status": "observed",
     "vision_audit": {
       "unknown_ids": [],
