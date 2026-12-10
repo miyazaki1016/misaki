@@ -14,6 +14,8 @@ const scenarios = [
 const usageLabels = { input: "入力", output: "出力", reasoning: "推論", total: "合計" } as const;
 
 type Result = {
+  fixtureVersion?: string;
+  prompt?: "standard" | "compact";
   input: string;
   reply: string;
   usage: Record<keyof typeof usageLabels, number | null>;
@@ -65,6 +67,7 @@ export default function GroqVoiceCheckPage() {
     const input = new URLSearchParams({
       scenario: String(form.get("scenario")),
       variant: String(form.get("variant")),
+      prompt: String(form.get("prompt")),
     });
 
     running.current = true;
@@ -115,6 +118,12 @@ export default function GroqVoiceCheckPage() {
                   <option value="b">候補 B</option>
                 </select>
               </label>
+              <label>プロンプト
+                <select name="prompt" defaultValue="compact">
+                  <option value="compact">軽量版</option>
+                  <option value="standard">標準版</option>
+                </select>
+              </label>
               <button type="submit">{busy ? "返答を待っています…" : "試験を実行"}</button>
             </fieldset>
           </form>
@@ -122,6 +131,7 @@ export default function GroqVoiceCheckPage() {
           {result && (
             <section className={styles.result} aria-live="polite">
               <h2>試験結果</h2>
+              {result.fixtureVersion === "structured-v1" && <p>{result.prompt === "compact" ? "軽量版" : "標準版"}・合成データ</p>}
               <dl>
                 <dt>合成入力</dt><dd>{result.input}</dd>
                 <dt>返答</dt><dd>{result.reply}</dd>
