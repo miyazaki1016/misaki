@@ -1,0 +1,20 @@
+{
+  "id": "branch-8a335017063fa96f",
+  "title": "feat/integrated-inventory-20261209",
+  "head": "416e782d342378c006010de6b295da9fdc69b775",
+  "head_ref": "feat/integrated-inventory-20261209",
+  "linked_prs": [
+    259
+  ],
+  "files": [],
+  "commits": "",
+  "topics": [
+    "開発管理"
+  ],
+  "state": "ブランチ差分（PR関連あり）",
+  "production": "未確認",
+  "implementation": "mainとの差分を収録。差分ゼロも記録",
+  "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
+  "fingerprint": "c10e4290a9c42dfc0f1456f668c29a786b0a64ce1b6d45284184cf529b653cec",
+  "collected_at": "2026-12-10T18:52:46.664086+00:00"
+}

@@ -1,14 +1,31 @@
 {
   "repository": "miyazaki1016/misaki",
-  "generated_at": "2026-12-10T18:37:20.628267+00:00",
+  "generated_at": "2026-12-10T18:52:46.664086+00:00",
   "coverage": {
-    "prs": 219,
-    "pr_cases": 219,
-    "branches": 62,
+    "prs": 220,
+    "pr_cases": 220,
+    "branches": 63,
     "errors": [],
     "api_calls": 10
   },
   "cases": [
+    {
+      "id": "pr-267",
+      "title": "Groq合成試験で古い会話の完全一致重複を除いて比較する",
+      "summary": "会話や記憶・関係性を扱う処理の変更／開発資産の把握・引継ぎ・レビューを支援する変更／画面表示や操作に関する変更",
+      "state": "merged",
+      "main_status": "mainに祖先コミットとして存在（機能受入・本番は別）",
+      "topics": [
+        "記憶・会話",
+        "開発管理",
+        "画面・表示"
+      ],
+      "conclusion": "未確認",
+      "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
+      "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
+      "production": "未確認（main統合／Vercelプレビューから推定しない）",
+      "search_text": "Groq合成試験で古い会話の完全一致重複を除いて比較する 会話や記憶・関係性を扱う処理の変更／開発資産の把握・引継ぎ・レビューを支援する変更／画面表示や操作に関する変更 long Groq fixture fills 60 history messages and 30 memories while preserving correction evidence long Groq fixture fills 60 history messages and 30 memories while preserving correction evidence return { deduplication keeps correction evidence, recent exchanges and non-identical older replies deduplication keeps correction evidence, recent exchanges and non-identical older replies if (start >= recentStart || !seen.has(key)) kept.push(exchange); ／ return [...history.slice(0, protectedPrefix), ...kept.reverse().flat()]; {} Issue #261。候補Bの長い合成入力で合計7,466トークンを計測。次は固定シナリオの先頭の証拠と直近6往復を残し、完全一致する古い会話ペアのみ除いて軽量版と比較する。実際に送った履歴の通数を表示。合成試験用の変更で、通常返信の動作には影響しない。型検査・ローカルテスト475件成功。実モデル未測定。\n\n<!-- history-preflight\n{\"decisions\":[{\"id\":\"pr-266\",\"decision\":\"extend\",\"reason\":\"60通と記憶30件の合成試験を使い、同じ入力に対して完全一致の古い会話ペアだけを除く比較を追加する\",\"evidence\":\"https://github.com/miyazaki1016/misaki/pull/266\"},{\"id\":\"pr-265\",\"decision\":\"extend\",\"reason\":\"同じ標準版と軽量版の比較を維持し、軽量版に履歴の完全一致除去を加えた選択肢を追加する\",\"evidence\":\"https://github.com/miyazaki1016/misaki/pull/265\"},{\"id\":\"pr-194\",\"decision\":\"extend\",\"reason\":\"同じ長文の合成会話で比較する方針を活用し、記憶の根拠と最近の会話が残るか確認する\",\"evidence\":\"https://github.com/miyazaki1016/misaki/pull/194\"},{\"id\":\"pr-263\",\"decision\":\"extend\",\"reason\":\"所有者画面へ比較選択肢と実送信した履歴の件数を追加する\",\"evidence\":\"https://github.com/miyazaki1016/misaki/pull/263\"},{\"id\":\"pr-264\",\"decision\":\"reuse\",\"reason\":\"既存の試験専用HTTPエラー表示と安全なログを維持する\",\"evidence\":\"https://github.com/miyazaki1016/misaki/pull/264\"},{\"id\":\"pr-140\",\"decision\":\"reuse\",\"reason\":\"既存のユーザー発話への通常返信ガイドを変更せず、試験専用の履歴整形のみ追加する\",\"evidence\":\"https://github.com/miyazaki1016/misaki/pull/140\"},{\"id\":\"pr-164\",\"decision\":\"distinct\",\"reason\":\"運用台帳は既存の形式を保持し、合成試験の実測と次の条件だけを記録する\",\"evidence\":\"https://github.com/miyazaki1016/misaki/pull/164\"},{\"id\":\"pr-103\",\"decision\":\"distinct\",\"reason\":\"既存の開発棚卸しは変更せず、所有者の合成試験に渡す履歴の重複削減と計測条件を追加する\",\"evidence\":\"https://github.com/miyazaki1016/misaki/pull/103\"}]}\n--> GET GroqVoiceCheckPage POST access actingGuide anchorMemories apiKey authorize bearer chats checkAccess controller current data deduplicateGroqVoiceHistory distinct end endpoint evidence exchange expandGroqVoiceFixture expired first fixture form full headers history input json kept key load maxDuration memories models observed ownerId persona prior prompt raw recent recentStart repeated response run running runtime scenario scenarioName scenarios schedule seen sessionHeaders start token trialError usage usageLabels [{\"file\": \"app/api/internal/groq-voice-check/route.ts\", \"kind\": \"条件分岐・閾値\", \"expression\": \"if (!scenarioName || !Object.hasOwn(scenarios, scenarioName) || (variant !== \\\"a\\\" && variant !== \\\"b\\\") || (prompt !== \\\"standard\\\" && prompt !== \\\"compact\\\" && prompt !== \\\"deduplicated\\\") || (load !== \\\"short\\\" && load !== \\\"long\\\")) {\", \"url\": \"https://github.com/miyazaki1016/misaki/blob/35701be827dbabae90556171417268cc0e03d751/app/api/internal/groq-voice-check/route.ts\"}, {\"file\": \"lib/groq-voice-load-fixture.ts\", \"kind\": \"関数・クラス定義\", \"expression\": \"export function deduplicateGroqVoiceHistory(\", \"url\": \"https://github.com/miyazaki1016/misaki/blob/35701be827dbabae90556171417268cc0e03d751/lib/groq-voice-load-fixture.ts\"}, {\"file\": \"lib/groq-voice-load-fixture.ts\", \"kind\": \"条件分岐・閾値\", \"expression\": \"if (start >= recentStart || !seen.has(key)) kept.push(exchange);\", \"url\": \"https://github.com/miyazaki1016/misaki/blob/35701be827dbabae90556171417268cc0e03d751/lib/groq-voice-load-fixture.ts\"}, {\"file\": \"tests/groq-voice-load-fixture.test.ts\", \"kind\": \"テストの期待値・条件\", \"expression\": \"test(\\\"deduplication keeps correction evidence, recent exchanges and non-identical older replies\\\", () => {\", \"url\": \"https://github.com/miyazaki1016/misaki/blob/35701be827dbabae90556171417268cc0e03d751/tests/groq-voice-load-fixture.test.ts\"}, {\"file\": \"tests/groq-voice-load-fixture.test.ts\", \"kind\": \"DB・ストレージ操作の呼出し\", \"expression\": \"const recent = Array.from({ length: 6 }, () => repeated).flat();\", \"url\": \"https://github.com/miyazaki1016/misaki/blob/35701be827dbabae90556171417268cc0e03d751/tests/groq-voice-load-fixture.test.ts\"}, {\"file\": \"tests/groq-voice-load-fixture.test.ts\", \"kind\": \"テストの期待値・条件\", \"expression\": \"assert.deepEqual(deduplicateGroqVoiceHistory(full, evidence.length), [...evidence, ...distinct, ...recent]);\", \"url\": \"https://github.com/miyazaki1016/misaki/blob/35701be827dbabae90556171417268cc0e03d751/tests/groq-voice-load-fixture.test.ts\"}] app/api/internal/groq-voice-check/route.ts app/internal/groq-voice-check/page.tsx docs/DEVELOPMENT_LEDGER.md lib/groq-voice-load-fixture.ts tests/groq-voice-load-fixture.test.ts # 美咲 自動棚卸し用の運用索引\n\n> **人が更新する案件の状態・担当・次の一手は [開発台帳](DEVELOPMENT_LEDGER.md) に集約。** この索引は既存の自動棚卸しが参照する案件ID・照合名・パスと、GitHubから取得した事実を保持する。\n\n| ID | 照合名 | 照合用の所在 |\n| --- | --- | --- |\n| M-01 | ラウンジ→オープニング→チャット | `docs/DEVELOPMENT_LEDGER.md` / `experiment/transparent-lounge-20261027` |\n| M-02 | 旧会話入力・性能計測 | `docs/audits/CHAT_METRICS_PATH_20261101.md` |\n| M-03 | 会話コンテキスト圧縮・旧migration | `docs/audits/LEGACY_CODE_DIFF_20261101.md` |\n| M-04 | 外部AIレビュー用Preview | `docs/audits/FEATURE_RECONCILIATION_20261101.md` |\n| M-05 | 旧監査証拠 | `docs/audits/LEGACY_AUDIT_FOLLOWUP_20261101.md` |\n| M-06 | 旧Safari・関係性診断ブランチ2件 | `docs/audits/BRANCH_TRIAGE_20261101.md` |\n\n自動取得は確認候補。案件の進捗・本番状態を自動確定しない。旧運用手順と状態は[整理前の運用索引](https://github.com/miyazaki1016/misaki/blob/fc1424ec1649fd73b1c6e89d2122cd7df5c13038/docs/DEVELOPMENT_OPERATIONS_INDEX.md)で確認できる。\n\n<!-- OPERATIONS_INVENTORY_START -->\n## GitHub Open PR一覧（2026-11-05取得スナップショット）\n\n> PRの状態のみ。開発完了・本番反映の認定ではありません。最新の状態は [GitHub Open PR](https://github.com/miyazaki1016/misaki/pulls) と Actions で再確認してください。自動棚卸しが次回更新する場合があります。\n\n| Open PR | タイトル | Head branch |\n|---|---|---|\n| #30 | 旧schema互換の先行maintenance/drain設備を独立追加 | `codex/legacy-maintenance-drain` |\n| #31 | 関係時間v2: 内容理解から感情・行動・自発性まで統合 | `sora/relationship-time-v2-design` |\n| #60 | Document Relationship Engine v1.2 Stage and growth principles | `docs/relationship-v1-2-stage-growth-principles` |\n| #66 | Forget Control v1: canonical忘却と確認付き再学習 | `work/forget-control-v1` |\n| #67 | Relationship Identity v1: canonical persistence, continuity and migration audit | `work/relationship-identity-v1` |\n| #78 | Test isolated conversation replay adapter | `work/context-no-duplicate-replies-ab` |\n| #79 | docs: multi-character data scope inventory | `docs/multi-character-data-scope-inventory` |\n| #80 | docs: audit multi-character RPC callers | `docs/multi-character-rpc-caller-audit` |\n| #81 | docs: reconcile production source-of-truth and management drift | `docs/production-source-of-truth-reconciliation` |\n| #83 | test: compare canonical relationship acting instructions | `test/relationship-acting-state-comparison` |\n| #84 | docs: 5軸成長速度とRelationship Engine思想の照合を総覧へ追記 | `docs/relationship-five-axis-design-review-20261015` |\n| #85 | experiment: 5軸の中間成長を表現するInterpreter比較案（本番未接続） | `experiment/interpreter-gradual-acting-20261015` |\n| #86 | experiment: offline multi-turn conversation lab foundation (no Gemini/DB) | `experiment/conversation-lab-offline-v1-20261015` |\n| #87 | design: shared Misaki conversation engine for production and tuning lab | `design/shared-conversation-engine-contract-20261015` |\n| #88 | refactor: pure conversation history adapter (first shared engine seam) | `experiment/shared-conversation-history-v1-20261015` |\n| #100 | 設計: 匿名の情報別24時間記憶とGemini軽量化の安全な実装順序 | `design/anonymous-per-item-24h-memory-20261030` |\n| #146 | docs: review GitHub facts in development ledger and operations index | `automation/ledger-facts-41483251398-1` |\n| #151 | WIP: チャット初期スクロールの追従制御（読み込み遅延調査・検証は未完了） | `fix/chat-scroll-and-load-diagnostics-20261104` |\n\n全ブランチのmain差分と滞留候補はGitHub Actionsのdevelopment-inventory成果物を参照。\n既存案件ID・判断欄は変更しません。\n\n<!-- OPERATIONS_INVENTORY_END -->\n "
+    },
     {
       "id": "pr-266",
       "title": "Groqの試験に履歴60通・記憶30件の合成入力を追加",
@@ -4097,6 +4114,22 @@
       "search_text": "feat/261-groq-check-page ブランチ差分を収録  {}   [] app/api/internal/groq-voice-check/route.ts app/internal/groq-voice-check/page.module.css app/internal/groq-voice-check/page.tsx docs/DEVELOPMENT_LEDGER.md "
     },
     {
+      "id": "branch-5044a578c867d6d3",
+      "title": "feat/261-groq-history-dedup",
+      "summary": "ブランチ差分を収録",
+      "state": "ブランチ差分（PR関連あり）",
+      "main_status": "未確認",
+      "topics": [
+        "開発管理",
+        "画面・表示"
+      ],
+      "conclusion": "未確認",
+      "remaining": "原本の受入条件・未解決事項を照合",
+      "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
+      "production": "未確認",
+      "search_text": "feat/261-groq-history-dedup ブランチ差分を収録  {}   [] app/api/internal/groq-voice-check/route.ts app/internal/groq-voice-check/page.tsx docs/DEVELOPMENT_LEDGER.md lib/groq-voice-load-fixture.ts tests/groq-voice-load-fixture.test.ts "
+    },
+    {
       "id": "branch-67a01f4587c98c98",
       "title": "feat/261-groq-reply-fallback",
       "summary": "ブランチ差分を収録",
@@ -7189,7 +7222,7 @@
     }
   ],
   "inventory": {
-    "main_sha": "e79cc0ce707ccf37a184fb24a4e37f5edff42f0d",
+    "main_sha": "0dd37554d8bf35067b35b9a4f9d07fba44068b70",
     "vision_status": "observed",
     "vision_audit": {
       "unknown_ids": [],
