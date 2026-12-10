@@ -1,0 +1,57 @@
+{
+  "id": "branch-73f63f9302a4fb53",
+  "title": "feat/261-groq-diverse-fixture",
+  "head": "2a48ef90aca73f135d0c2c4e9cedd49b3c859e2d",
+  "head_ref": "feat/261-groq-diverse-fixture",
+  "linked_prs": [
+    268
+  ],
+  "files": [
+    {
+      "path": "app/api/internal/groq-voice-check/route.ts",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/2a48ef90aca73f135d0c2c4e9cedd49b3c859e2d/app/api/internal/groq-voice-check/route.ts"
+    },
+    {
+      "path": "app/internal/groq-voice-check/page.tsx",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/2a48ef90aca73f135d0c2c4e9cedd49b3c859e2d/app/internal/groq-voice-check/page.tsx"
+    },
+    {
+      "path": "docs/DEVELOPMENT_LEDGER.md",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/2a48ef90aca73f135d0c2c4e9cedd49b3c859e2d/docs/DEVELOPMENT_LEDGER.md"
+    },
+    {
+      "path": "lib/groq-voice-load-fixture.ts",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/2a48ef90aca73f135d0c2c4e9cedd49b3c859e2d/lib/groq-voice-load-fixture.ts"
+    },
+    {
+      "path": "tests/groq-voice-load-fixture.test.ts",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/2a48ef90aca73f135d0c2c4e9cedd49b3c859e2d/tests/groq-voice-load-fixture.test.ts"
+    }
+  ],
+  "commits": "2a48ef90aca73f135d0c2c4e9cedd49b3c859e2d Add a no-repeat long-history scenario for Groq token checks (#261)",
+  "topics": [
+    "開発管理",
+    "画面・表示"
+  ],
+  "state": "ブランチ差分（PR関連あり）",
+  "production": "未確認",
+  "implementation": "mainとの差分を収録。差分ゼロも記録",
+  "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
+  "fingerprint": "7824f937beb695f4bb47b31fde96a9f50d06ef3536894a81e20994578623d520",
+  "collected_at": "2026-12-10T19:00:56.329240+00:00"
+}
