@@ -75,12 +75,13 @@ export async function POST(request: Request) {
   const variant = searchParams.get("variant");
   const prompt = searchParams.get("prompt") ?? "standard";
   const load = searchParams.get("load") ?? "short";
-  if (!scenarioName || !Object.hasOwn(scenarios, scenarioName) || (variant !== "a" && variant !== "b") || (prompt !== "standard" && prompt !== "compact" && prompt !== "deduplicated") || (load !== "short" && load !== "long")) {
+  if (!scenarioName || !Object.hasOwn(scenarios, scenarioName) || (variant !== "a" && variant !== "b") || (prompt !== "standard" && prompt !== "compact" && prompt !== "deduplicated") || (load !== "short" && load !== "long" && load !== "diverse")) {
     return json({ error: "invalid_fixture" }, 400);
   }
   const scenario: Fixture = scenarios[scenarioName as keyof typeof scenarios];
-  const fixture = load === "long" ? expandGroqVoiceFixture(scenario.history, scenario.memory) : scenario;
-  const history = load === "long" && prompt === "deduplicated"
+  const longHistory = load !== "short";
+  const fixture = longHistory ? expandGroqVoiceFixture(scenario.history, scenario.memory, load === "diverse") : scenario;
+  const history = longHistory && prompt === "deduplicated"
     ? deduplicateGroqVoiceHistory(fixture.history, scenario.history.length)
     : fixture.history;
   // Fixed fixtures keep request body and owner account data out of model input.
@@ -135,7 +136,7 @@ export async function POST(request: Request) {
         usage,
       }, 502);
     }
-    return json({ scenario: scenarioName, variant, personaVersion: version, fixtureVersion: load === "long" ? "structured-long-v1" : "structured-v1", prompt, historyCount: history.length, input: scenario.text, reply: JSON.parse(raw).reply, usage });
+    return json({ scenario: scenarioName, variant, personaVersion: version, fixtureVersion: load === "diverse" ? "structured-diverse-v1" : longHistory ? "structured-long-v1" : "structured-v1", prompt, historyCount: history.length, input: scenario.text, reply: JSON.parse(raw).reply, usage });
   } catch {
     console.warn("GROQ_VOICE_CHECK_FAILED", { scenario: scenarioName, variant, stage: "unexpected" });
     return json({ error: "voice_check_unavailable" }, 503);

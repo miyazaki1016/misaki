@@ -21,3 +21,14 @@ test("deduplication keeps correction evidence, recent exchanges and non-identica
   const full = [...evidence, ...repeated, ...distinct, ...recent];
   assert.deepEqual(deduplicateGroqVoiceHistory(full, evidence.length), [...evidence, ...distinct, ...recent]);
 });
+
+test("diverse history fills 60 messages without exact repeated exchanges", () => {
+  const evidence = ["61歳だよ。", "61歳なんだね。", "訂正する、62歳。", "62歳だね。"];
+  const current = "本人が62歳に訂正。\n勤務は15時から。";
+  const diverse = expandGroqVoiceFixture(evidence, current, true);
+  const repeated = expandGroqVoiceFixture(evidence, current);
+  assert.equal(diverse.history.length, 60);
+  assert.deepEqual(diverse.history.slice(0, evidence.length), evidence);
+  assert.equal(diverse.memory, repeated.memory);
+  assert.deepEqual(deduplicateGroqVoiceHistory(diverse.history, evidence.length), diverse.history);
+});
