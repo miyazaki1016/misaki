@@ -39,6 +39,10 @@ function harness(user = { id: 'a', is_anonymous: true }, initial = {}, sessionIn
     const i = cursor++;
     if (!(i in states)) states[i] = value;
     return [states[i], next => { states[i] = typeof next === 'function' ? next(states[i]) : next; }];
+  }, useRef: value => {
+    const index = cursor++;
+    if (!(index in states)) states[index] = { current: value };
+    return states[index];
   }, useEffect: effect, useLayoutEffect: effect };
   const client = { auth: {
     getSession: async () => ({ data: { session: currentUser ? { user: currentUser, access_token: 'token' } : null }, error: null }),

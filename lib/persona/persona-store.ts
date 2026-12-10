@@ -260,6 +260,24 @@ function createRelationshipContinuityGuide(
   }
 }
 
+function renderPersonaModules(modules: PromptModuleRow[], channel: PersonaChannel) {
+  return modules
+    .filter(module => moduleSupportsChannel(module, channel))
+    .map(module => module.content.trim())
+    .filter(Boolean)
+    .join("\n\n");
+}
+
+export async function loadGlobalPersonaForEvaluation(
+  database: SupabaseClient,
+  versionCode: string,
+  channel: PersonaChannel,
+): Promise<string | null> {
+  const persona = await loadPinnedGlobalModules(database, versionCode);
+  if (!persona || persona.versionCode !== versionCode) return null;
+  return renderPersonaModules(persona.modules, channel) || null;
+}
+
 export async function loadPersonaPrompt(
   supabase: SupabaseClient,
   userId: string,
@@ -290,21 +308,7 @@ export async function loadPersonaPrompt(
         ),
       ]);
 
-    const globalText =
-      active.modules
-        .filter(
-          (module) =>
-            moduleSupportsChannel(
-              module,
-              channel
-            )
-        )
-        .map(
-          (module) =>
-            module.content.trim()
-        )
-        .filter(Boolean)
-        .join("\n\n");
+    const globalText = renderPersonaModules(active.modules, channel);
 
     if (!globalText) {
       throw new Error(

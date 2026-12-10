@@ -43,14 +43,19 @@ test('missing/unreadable maintenance control fails closed before chat work', asy
 });
 
 // Run the actual sendMessage body, including optimistic history and finally.
-for (const reuse of [false, true]) test(`client maintenance keeps history and draft without a Misaki reply (retry=${reuse})`, async () => {
+for (const { reuse, responseCode, keepPending } of [
+  { reuse: false, responseCode: "MAINTENANCE", keepPending: false },
+  { reuse: true, responseCode: "MAINTENANCE", keepPending: true },
+  { reuse: false, responseCode: "GATEWAY_ERROR", keepPending: true },
+  { reuse: true, responseCode: "REPLY_NOT_SAVED", keepPending: false },
+]) test(`client keeps draft and handles request ID after ${responseCode} (retry=${reuse})`, async () => {
   const h = harness(), classifier = h.load('lib/maintenance-result.ts');
   const id = 'ab9289d2-80b2-458a-b989-cc0640ef0a1e';
   const history = [{ role: 'user', text: 'existing' }, { role: 'misaki', text: 'saved reply' }];
   const values = new Map();
   if (reuse) values.set('misaki-pending-chat-turn', JSON.stringify({ requestId: id, message: 'draft', owner: h.user.id, temporaryState: null }));
   let messages = [...history], draft = 'draft', error = '', usage = 0;
-  const context = vm.createContext({ message: draft, loading: false, loaded: true, accountLoaded: true, isPremium: false,
+  const context = vm.createContext({ message: draft, loading: false, sendInFlight: { current: false }, loaded: true, accountLoaded: true, isPremium: false,
     usageCountToday: 0, FREE_DAILY_LIMIT: 20, MAX_MESSAGES: 60, TEMPORARY_STATE_KEY: 'temporary', misakiTodayMemory: { date: '', items: [] }, memory: [],
     getJapanDateKey: () => 'today', getJapanCurrentTime: () => '', getAccessToken: async () => 'token',
     supabase: { auth: { getSession: async () => ({ data: { session: { user: h.user } } }) } },
@@ -59,7 +64,7 @@ for (const reuse of [false, true]) test(`client maintenance keeps history and dr
     setMessages: next => { messages = typeof next === 'function' ? next(messages) : next; }, setMessage: next => { draft = next; },
     setSendError: next => { error = next; }, setLoading() {}, setWaitingOnReply() {}, setShowPremium() {}, applyApiUsage: () => { usage++; },
     window: { setTimeout, clearTimeout }, setTimeout, clearTimeout,
-    fetch: async () => Response.json({ code: 'MAINTENANCE', maintenance: true, error: 'メンテナンス中です。' }, { status: 503 }),
+    fetch: async () => Response.json({ code: responseCode, maintenance: responseCode === 'MAINTENANCE', error: '再送できます。' }, { status: 503 }),
   });
   const source = fs.readFileSync(require('node:path').join(__dirname, '../app/chat/page.tsx'), 'utf8');
   const start = source.indexOf('  async function sendMessage()');
@@ -67,7 +72,9 @@ for (const reuse of [false, true]) test(`client maintenance keeps history and dr
   vm.runInContext(ts.transpileModule(source.slice(start, end), { compilerOptions: { target: ts.ScriptTarget.ES2020 } }).outputText, context);
   await context.sendMessage();
   assert.equal(messages.filter(item => item.role === 'misaki').length, 1);
-  assert.equal(JSON.stringify(messages.slice(0, 2)), JSON.stringify(history)); assert.equal(draft, 'draft'); assert.equal(error, 'メンテナンス中です。'); assert.equal(usage, 0);
-  assert.equal(values.has('misaki-pending-chat-turn'), reuse);
-  assert.equal(messages.length, reuse ? 3 : 2);
+  assert.equal(JSON.stringify(messages.slice(0, 2)), JSON.stringify(history)); assert.equal(draft, 'draft'); assert.equal(error, '再送できます。');
+  assert.equal(usage, Number(responseCode !== 'MAINTENANCE'));
+  assert.equal(values.has('misaki-pending-chat-turn'), keepPending);
+  if (keepPending) assert.equal(JSON.parse(values.get('misaki-pending-chat-turn')).requestId, id);
+  assert.equal(messages.length, keepPending ? 3 : 2);
 });

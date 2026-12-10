@@ -4,11 +4,12 @@ const path = require('node:path');
 const vm = require('node:vm');
 const ts = require('typescript');
 const root = path.join(__dirname, '../..');
-function harness({ anonymous = false, premium = false, generationFailure = false, commitFailure = false, stateFailure = false, initialPoints = 79, realPersonaStore = false, personaTraits = [] } = {}) {
+function harness({ anonymous = false, premium = false, generationFailure = false, commitFailure = false, stateFailure = false, initialPoints = 79, realPersonaStore = false, personaTraits = [], replyProviders } = {}) {
   const user = { id: 'account-a', is_anonymous: anonymous };
   const rootState = { history: [], memory: ['server memory'], today_memory: { date: '', items: [] } };
   let points = initialPoints, consumed = 0, refunded = 0, generated = 0;
   const completed = new Map(), temporaryReceipts = new Map(), temporaryRoots = new Map(), calls = [], prompts = [], geminiCalls = [];
+  const groqCalls = [], replyTelemetry = [];
   let checkpoint = false, revision = 0;
   let openaiPayload = null;
   let memoryEvidenceJudge = (input) => ({ rows: input.rows.map((text, index) => {
@@ -113,7 +114,9 @@ function harness({ anonymous = false, premium = false, generationFailure = false
     static now() { return clock; }
   }
   const context = vm.createContext({ Response, Request, Date: TestDate, JSON, Buffer, URL, crypto: require('node:crypto').webcrypto,
-    AbortController, AbortSignal, TextEncoder, TextDecoder, Uint8Array, atob, btoa, structuredClone, performance, setTimeout, clearTimeout, process: { env: { GEMINI_API_KEY: 'test', SUPABASE_SERVICE_ROLE_KEY: 'server-only-test-key' } },
+    AbortController, AbortSignal, TextEncoder, TextDecoder, Uint8Array, atob, btoa, structuredClone, performance,
+    setTimeout: (fn, ms, ...args) => setTimeout(fn, replyProviders && [2000, 5000].includes(ms) ? 0 : ms, ...args),
+    clearTimeout, process: { env: { ...replyProviders?.env, GEMINI_API_KEY: 'test', SUPABASE_SERVICE_ROLE_KEY: 'server-only-test-key' } },
     console: { log() {}, warn() {}, error() {} },
     fetch: async (url, options) => {
       if (String(url).includes('generativelanguage')) {
@@ -131,8 +134,15 @@ function harness({ anonymous = false, premium = false, generationFailure = false
         }
         if (task?.task && semanticJudge) return Response.json({ candidates: [{ content: { parts: [{ text: JSON.stringify(await semanticJudge(task.task, task.input)) }] } }] });
         generated++; prompts.push(payload);
+        if (replyProviders?.gemini) return replyProviders.gemini(payload);
         if (generationFailure) return new Response('', { status: 500 });
         return Response.json({ candidates: [{ content: { parts: [{ text: JSON.stringify(openaiPayload ?? { reply: 'うん、そうなんだ😊', memory: ['generated memory'], misakiTodayMemory: { items: [] } }) }] } }] });
+      }
+      if (String(url) === 'https://api.groq.com/openai/v1/chat/completions') {
+        const payload = JSON.parse(options.body);
+        groqCalls.push(payload);
+        if (!replyProviders?.groq) throw new Error('Unexpected Groq call');
+        return replyProviders.groq(payload);
       }
       return Response.json({ current: {} });
     },
@@ -147,9 +157,11 @@ function harness({ anonymous = false, premium = false, generationFailure = false
       if (name === '@supabase/supabase-js') return { createClient: () => client };
       if (name === 'node:crypto') return require(name);
       if (name === 'next/server') return { after: task => task() };
-      if (name.endsWith('/gemini-usage-telemetry-server')) return { createGeminiTelemetrySink: () => () => {} };
+      if (name.endsWith('/gemini-usage-telemetry-server')) return { createGeminiTelemetrySink: (kind, userId, requestId, persona, reason) => attempt => {
+        if (replyProviders) replyTelemetry.push({ kind, userId, requestId, persona, reason, attempt });
+      } };
       if (name.endsWith('/relationship-runtime-v1')) return { enqueueTemporaryTurn: () => undefined, resumeRelationshipProcessing: async () => {}, pendingRelationshipGuide: () => '' };
-      if (name.endsWith('/persona/persona-store') && !realPersonaStore) return { loadPersonaPrompt: async () => ({ text: '美咲', source: 'test' }) };
+      if (name.endsWith('/persona/persona-store') && !realPersonaStore) return { loadPersonaPrompt: async () => ({ text: '美咲', ...(replyProviders ? { source: 'database', versionCode: '1.0.0' } : { source: 'test' }) }) };
       if (name.endsWith('/tokyo-life-events')) return { getTokyoLifeEvents: async () => [], createTokyoLifeEventsGuide: () => '' };
       if (name.startsWith('.')) return load(path.posix.normalize(path.posix.join(path.posix.dirname(file), name.replace(/\.ts$/, ''))) + '.ts');
       throw Error(name);
@@ -163,7 +175,7 @@ function harness({ anonymous = false, premium = false, generationFailure = false
     }
     cache.set(file, module.exports); return module.exports;
   }
-  return { client, user, now: () => clock, forgetPayloads, geminiCalls, setSemanticJudge: value => { semanticJudge = value; }, setMaintenance: value => { maintenance = value; }, temporaryRoots, temporaryReceipts, advanceClock: ms => { clock += ms; }, load, rootState, calls, prompts, get points() { return points; }, get consumed() { return consumed; },
+  return { client, user, now: () => clock, forgetPayloads, geminiCalls, groqCalls, replyTelemetry, setSemanticJudge: value => { semanticJudge = value; }, setMaintenance: value => { maintenance = value; }, temporaryRoots, temporaryReceipts, advanceClock: ms => { clock += ms; }, load, rootState, calls, prompts, get points() { return points; }, get consumed() { return consumed; },
     get refunded() { return refunded; }, get generated() { return generated; },
     setMemoryEvidenceJudge(value) { memoryEvidenceJudge = value; },
     setOpenaiPayload(value) { openaiPayload = value; },

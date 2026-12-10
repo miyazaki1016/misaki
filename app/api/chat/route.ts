@@ -48,6 +48,7 @@ import {
 } from "../../../lib/relationship-turn-expression";
 import { loadRelationshipHistory, deriveRelationshipPatterns, deriveRelationshipStory } from "../../../lib/relationship-patterns";
 import { deriveRelationshipPointDelta } from "../../../lib/relationship-points";
+import { generateGroqFallback, groqFallbackReason } from "../../../lib/groq-chat-fallback";
 import { generateGeminiJson } from "../../../lib/gemini-json-generator";
 import { activeTemporaryPersonaVersion, pinPermanentPersona } from "../../../lib/persona/persona-session";
 import { createGeminiTelemetrySink } from "../../../lib/gemini-usage-telemetry-server";
@@ -2222,28 +2223,6 @@ export async function POST(
         userProfile
       );
 
-    const recentMisakiMessages =
-      safeHistory
-        .filter(
-          (item) =>
-            item.role === "misaki"
-        )
-        .slice(-8)
-        .map(
-          (item) => item.text
-        );
-
-    const recentTopicText =
-      recentMisakiMessages.length >
-      0
-        ? recentMisakiMessages
-            .map(
-              (text) =>
-                `・${text}`
-            )
-            .join("\n")
-        : "なし";
-
     const weatherHistoryGuide =
       hasRecentMisakiWeatherContext(
         safeHistory
@@ -2399,12 +2378,7 @@ ${tokyoLifeEventsGuide}
 
 ${todayMemoryGuide}
 
-【直近の美咲の発言】
-
-${recentTopicText}
-
-同じ表現を
-そのまま繰り返さないでください。
+会話履歴にある直近の美咲の発言と同じ表現を、そのまま繰り返さないでください。
 
 【長期記憶】
 
@@ -2442,6 +2416,8 @@ misakiTodayMemory は、
   }
 }
 `.trim();
+
+    let attemptedGroqFallback = false;
 
     async function generateReply(
       retryProblems?: string[],
@@ -2506,7 +2482,7 @@ ${retryProblems
       });
 
       try {
-        const result = await generateGeminiJson({
+        const request = {
           telemetrySink: createGeminiTelemetrySink("normal_reply", userData.user.id, usageRequestId, loadedPersona),
           apiKey,
           systemInstruction:
@@ -2517,7 +2493,24 @@ ${retryProblems
           userText: modelMessage,
           timeoutMs: GEMINI_TIMEOUT_MS,
           totalTimeoutMs: 40_000,
-        });
+          classifyTransportFailures: true,
+        };
+        const result = await generateGeminiJson(request);
+        const fallbackReason = groqFallbackReason(result);
+        const groqKey = process.env.GROQ_API_KEY?.trim();
+        const groqModel = process.env.MISAKI_GROQ_FALLBACK_MODEL?.trim();
+        if (
+          fallbackReason && !retryProblems && !attemptedGroqFallback &&
+          process.env.MISAKI_GROQ_FALLBACK_ENABLED === "1" && groqKey && groqModel
+        ) {
+          attemptedGroqFallback = true;
+          const fallbackText = await generateGroqFallback(request, {
+            apiKey: groqKey,
+            model: groqModel,
+            telemetrySink: createGeminiTelemetrySink("normal_reply", userData.user.id, usageRequestId, loadedPersona, fallbackReason),
+          });
+          return parseGeminiText(fallbackText);
+        }
 
         const elapsedMs = Date.now() - startedAt;
         console.log("GEMINI FETCH END:", {
@@ -2573,13 +2566,14 @@ ${retryProblems
       await generateReply();
 
     if (!parsed) {
-      const refunded =
-        await refundIfCharged();
+      const hadCharge = chargedRequestId !== null;
+      const refunded = await refundIfCharged();
 
       return Response.json(
         {
+          ...(refunded || !hadCharge ? { code: "REPLY_NOT_SAVED" } : {}),
           error:
-            "美咲の返事をうまく読み取れなかったみたい。もう一度話しかけてね。",
+            "今、美咲の返事が届きにくくなってるみたい。少し待って、もう一度送ってみてね。",
           ...(refunded
             ? {
                 usage: {
@@ -2606,13 +2600,14 @@ ${retryProblems
         : "";
 
     if (!reply) {
-      const refunded =
-        await refundIfCharged();
+      const hadCharge = chargedRequestId !== null;
+      const refunded = await refundIfCharged();
 
       return Response.json(
         {
+          ...(refunded || !hadCharge ? { code: "REPLY_NOT_SAVED" } : {}),
           error:
-            "美咲から返事が来なかったみたい。もう一度話しかけてね。",
+            "今、美咲の返事が届きにくくなってるみたい。少し待って、もう一度送ってみてね。",
           ...(refunded
             ? {
                 usage: {
@@ -2962,7 +2957,7 @@ relationshipSignals は最初の判定をやり直さず、同じ意味を保っ
     return Response.json(
       {
         error:
-          "今ちょっと美咲とつながりにくいみたい。少ししてからもう一度話しかけてね。",
+          "今、美咲の返事が届きにくくなってるみたい。少し待って、もう一度送ってみてね。",
         ...(refunded
           ? {
               usage: {

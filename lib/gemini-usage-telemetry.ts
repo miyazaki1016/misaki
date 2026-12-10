@@ -15,6 +15,7 @@ export type GeminiAttempt = GeminiUsage & {
   success: boolean;
   latency_ms: number | null;
   occurred_at: string;
+  retry_after?: string | null;
 };
 export type GeminiTelemetrySink = (attempt: GeminiAttempt, usage?: Promise<GeminiUsage>) => void | Promise<void>;
 export type GeminiTelemetryRow = GeminiAttempt & {
