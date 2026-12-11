@@ -75,3 +75,21 @@ export function deduplicateGroqVoiceHistory(
   }
   return [...history.slice(0, protectedPrefix), ...kept.reverse().flat()];
 }
+
+/** Fixture-only selection. Preserve the annotated evidence, recent exchanges,
+ * and older exchanges containing the scenario's explicit topic terms. */
+export function selectGroqVoiceRelevantHistory(
+  history: readonly string[],
+  protectedPrefix: number,
+  relevantTerms: readonly string[],
+): readonly string[] {
+  const recentStart = Math.max(protectedPrefix, history.length - 16);
+  const kept = [...history.slice(0, protectedPrefix)];
+  for (let start = protectedPrefix; start < recentStart; start += 2) {
+    const exchange = history.slice(start, start + 2);
+    if (exchange.some(text => relevantTerms.some(term => text.includes(term)))) {
+      kept.push(...exchange);
+    }
+  }
+  return [...kept, ...history.slice(recentStart)];
+}
