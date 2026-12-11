@@ -13,6 +13,8 @@
 
 - 自動診断案を追加。GitHub Actions 毎時17分、72時間の固定窓、最大3回/時。専用のサーバー間トークンと開始時刻をVercel/GitHubに別途設定するまで無効。429等のランナー失敗後は後続を止める。通常の所有者認証を変更せず、APIキーをGitHubに複製しない。自動起動・本番設定は未承認。
 
+- 12/12: #273 main `db63234a1fa347181ede9488e6f27592366654d6`・本番反映済み。自動診断は承認後に設定したが定期実行0件（他の定期棚卸しは成功）。[調査記録](https://github.com/miyazaki1016/misaki/issues/272#issuecomment-7627400097)。最新[着手前照合](https://github.com/miyazaki1016/misaki/actions/runs/48827240013)成功・指紋一致。cron毎時23分への変更と手動起動専用の無通信確認jobをDraftで検証する。手動では実API jobを実行しない。既存の72時間窓、429停止、最大216試行、通常会話・DB・課金・認証設定を維持。mainマージ後に初回手動と定期実行を別々に確認する。本番マージ・実計測は未確認。
+
 ## 通常返信のトークン最適化とGroq予備（2026-12-10）
 
 - [Issue #261](https://github.com/miyazaki1016/misaki/issues/261) ／ `feat/261-groq-reply-fallback`。着手前照合は [REVIEW_RECORDED・confirmed・success](https://github.com/miyazaki1016/misaki/actions/runs/48570221743)。起点mainは `7be8181ec8e6f6475e7e01cc80c1a33f1456b286`。
@@ -471,6 +473,7 @@ PR #193 のDB変更5本が未適用。旧RPC撤去と登録確認時の期限切
 | #270 | Groq所有者試験のHTTP400を分類しJSON出力を厳密化する | merged | `382b543bbdf4357aaf02d5823c7f1ca718a1d73a` | 2026-12-11T08:09:19Z |
 | #271 | Gemini: 標準版と関連履歴優先版の合成品質比較 | open | `851988173746e311e47a2283783feda12d93aa8b` | 2026-12-11T08:25:15Z |
 | #273 | Gemini 503: 所有者専用の3条件比較診断 | merged | `c2a9883007a02b3a0d2c9b6d0fd3a00c3e2ce6e2` | 2026-12-11T09:15:26Z |
+| #274 | Gemini 503: 定期起動再登録と手動無通信診断 | merged | `9de2437d554f2c5498e6f9a26d2559135af6a350` | 2026-12-11T17:07:58Z |
 <!-- INVENTORY_FACTS_END -->
 
 
