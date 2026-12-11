@@ -161,7 +161,7 @@ function harness({ anonymous = false, premium = false, generationFailure = false
         if (replyProviders) replyTelemetry.push({ kind, userId, requestId, persona, reason, attempt });
       } };
       if (name.endsWith('/relationship-runtime-v1')) return { enqueueTemporaryTurn: () => undefined, resumeRelationshipProcessing: async () => {}, pendingRelationshipGuide: () => '' };
-      if (name.endsWith('/persona/persona-store') && !realPersonaStore) return { loadPersonaPrompt: async () => ({ text: '美咲', ...(replyProviders ? { source: 'database', versionCode: '1.0.0' } : { source: 'test' }) }) };
+      if (name.endsWith('/persona/persona-store') && !realPersonaStore) return { loadGlobalPersonaForEvaluation: async () => '美咲', loadPersonaPrompt: async () => ({ text: '美咲', ...(replyProviders ? { source: 'database', versionCode: '1.0.0' } : { source: 'test' }) }) };
       if (name.endsWith('/tokyo-life-events')) return { getTokyoLifeEvents: async () => [], createTokyoLifeEventsGuide: () => '' };
       if (name.startsWith('.')) return load(path.posix.normalize(path.posix.join(path.posix.dirname(file), name.replace(/\.ts$/, ''))) + '.ts');
       throw Error(name);
