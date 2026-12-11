@@ -1,0 +1,55 @@
+name: Gemini 503 hourly diagnostic
+on:
+  schedule:
+    - cron: '17 * * * *'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: gemini-diagnostic-hourly
+  cancel-in-progress: false
+jobs:
+  probe:
+    if: ${{ vars.MISAKI_DIAGNOSTIC_START_UTC != '' && github.run_attempt == 1 }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check window and previous failures
+        id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          START: ${{ vars.MISAKI_DIAGNOSTIC_START_UTC }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          node -e 'const t=Date.parse(process.env.START); if(!Number.isFinite(t)||Date.now()<t||Date.now()>=t+72*3600000) process.exit(1)' || exit 0
+          gh api "/repos/$REPO/actions/workflows/gemini-diagnostic-hourly.yml/runs?event=schedule&per_page=100" > /tmp/diagnostic-runs.json
+          node -e '
+            const runs=require("/tmp/diagnostic-runs.json").workflow_runs;
+            if(!Array.isArray(runs)) throw Error("Missing runs");
+            const start=Date.parse(process.env.START);
+            const prior=runs.filter(r=>String(r.id)!==process.env.RUN_ID&&Date.parse(r.created_at)>=start);
+            if (prior.length>=72 || prior.some(r=>r.status!=="completed" || !["success","skipped"].includes(r.conclusion))) {
+              console.log("Stopped: prior failure, unfinished run, or limit."); 
+            } else { require("fs").appendFileSync(process.env.GITHUB_OUTPUT,"run=true\n"); }
+          '
+      - name: Run three fixed diagnostic requests
+        if: steps.gate.outputs.run == 'true'
+        env:
+          MISAKI_DIAGNOSTIC_TOKEN: ${{ secrets.MISAKI_DIAGNOSTIC_TOKEN }}
+          MISAKI_DIAGNOSTIC_START_UTC: ${{ vars.MISAKI_DIAGNOSTIC_START_UTC }}
+        run: node scripts/gemini-diagnostic-hourly.mjs
+      - name: Store diagnostic result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gemini-diagnostic-result
+          path: gemini-diagnostic-results.json
+          if-no-files-found: ignore
+          retention-days: 14
