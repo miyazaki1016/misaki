@@ -4,6 +4,15 @@
 
 **案件の状態・担当・次の一手を更新する場所はここ。** 状態を変える際は、確認日・PRやブランチ・該当ファイル・検証証拠を残す。main、本番、実機は別々に判定する。
 
+## Gemini 503の原因切り分け（2026-12-11）
+
+- [Issue #272](https://github.com/miyazaki1016/misaki/issues/272) は親 #261 の軽量化・Groq予備を一時保留して障害を独立診断する。親の復帰位置は [Draft #271](https://github.com/miyazaki1016/misaki/pull/271) HEAD `851988173746e311e47a2283783feda12d93aa8b` の合成比較（実モデル品質未確認）。503診断後に復帰する。
+- [Museの調査](https://github.com/miyazaki1016/misaki/issues/239#issuecomment-7615321539) は別モデル2回とも503、関係性アナライザーでも503、全387試行で429なし。入力サイズ単独の原因と断定しない。18時の通常会話成功は所有者報告で、本番API診断結果とは区別する。
+- [着手前照合](https://github.com/miyazaki1016/misaki/actions/runs/48750567302) 確定成功、依頼指紋一致。所有者限定の固定合成診断を通常経路と分離。A最小、B通常規模、C別モデル最小を1回ずつ10秒間隔でランダム順に実行。429で停止、秘密・本文を記録しない。Bの実入力トークンは成功応答で確認する。目標数との差は未測定。
+- 次は模擬試験、Draft PRとCI、承認後に本番で少数試行。夜間の本試験は実枠と実測トークンを照合してから。設定変更・課金・通常会話の変更は対象外。Museへ実測を渡し判定を依頼する。
+
+- 自動診断案を追加。GitHub Actions 毎時17分、72時間の固定窓、最大3回/時。専用のサーバー間トークンと開始時刻をVercel/GitHubに別途設定するまで無効。429等のランナー失敗後は後続を止める。通常の所有者認証を変更せず、APIキーをGitHubに複製しない。自動起動・本番設定は未承認。
+
 ## 通常返信のトークン最適化とGroq予備（2026-12-10）
 
 - [Issue #261](https://github.com/miyazaki1016/misaki/issues/261) ／ `feat/261-groq-reply-fallback`。着手前照合は [REVIEW_RECORDED・confirmed・success](https://github.com/miyazaki1016/misaki/actions/runs/48570221743)。起点mainは `7be8181ec8e6f6475e7e01cc80c1a33f1456b286`。
@@ -460,6 +469,8 @@ PR #193 のDB変更5本が未適用。旧RPC撤去と登録確認時の期限切
 | #268 | Groq合成試験に反復なしの長い履歴を追加する | merged | `2a48ef90aca73f135d0c2c4e9cedd49b3c859e2d` | 2026-12-10T19:00:34Z |
 | #269 | Groq合成試験で関連する古い履歴を優先して比較する | merged | `9fbda61089da2ed88c3ac664e73638ec0f1b309c` | 2026-12-11T08:02:00Z |
 | #270 | Groq所有者試験のHTTP400を分類しJSON出力を厳密化する | merged | `382b543bbdf4357aaf02d5823c7f1ca718a1d73a` | 2026-12-11T08:09:19Z |
+| #271 | Gemini: 標準版と関連履歴優先版の合成品質比較 | open | `851988173746e311e47a2283783feda12d93aa8b` | 2026-12-11T08:25:15Z |
+| #273 | Gemini 503: 所有者専用の3条件比較診断 | merged | `c2a9883007a02b3a0d2c9b6d0fd3a00c3e2ce6e2` | 2026-12-11T09:15:26Z |
 <!-- INVENTORY_FACTS_END -->
 
 
