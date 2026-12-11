@@ -109,6 +109,14 @@
     "pr-29",
     "pr-32"
   ],
+  "app/api/internal/gemini-diagnostic/route.ts": [
+    "branch-e5f44f3418342d2a",
+    "pr-273"
+  ],
+  "app/api/internal/gemini-diagnostic/scheduled/route.ts": [
+    "branch-e5f44f3418342d2a",
+    "pr-273"
+  ],
   "app/api/internal/groq-voice-check/route.ts": [
     "branch-27d9168394535ea3",
     "branch-5044a578c867d6d3",
@@ -119,6 +127,7 @@
     "branch-b3bf2aad8810c919",
     "branch-c607360a857f32d2",
     "branch-e8bcbef9e2d7d4ba",
+    "branch-ee5855a67d443fda",
     "pr-262",
     "pr-263",
     "pr-264",
@@ -127,7 +136,8 @@
     "pr-267",
     "pr-268",
     "pr-269",
-    "pr-270"
+    "pr-270",
+    "pr-271"
   ],
   "app/api/persona/evolution/analyze/route.ts": [
     "branch-c9e11b1515cb305d",
@@ -259,6 +269,10 @@
     "pr-213",
     "pr-41"
   ],
+  "app/internal/gemini-diagnostic/page.tsx": [
+    "branch-e5f44f3418342d2a",
+    "pr-273"
+  ],
   "app/internal/groq-voice-check/page.module.css": [
     "branch-b3bf2aad8810c919",
     "pr-263"
@@ -272,6 +286,7 @@
     "branch-b3bf2aad8810c919",
     "branch-c607360a857f32d2",
     "branch-e8bcbef9e2d7d4ba",
+    "branch-ee5855a67d443fda",
     "pr-263",
     "pr-264",
     "pr-265",
@@ -279,7 +294,8 @@
     "pr-267",
     "pr-268",
     "pr-269",
-    "pr-270"
+    "pr-270",
+    "pr-271"
   ],
   "app/page.tsx": [
     "branch-2db397ec82c28320",
@@ -530,6 +546,10 @@
     "pr-1",
     "pr-131",
     "pr-29"
+  ],
+  "lib/gemini-diagnostic.ts": [
+    "branch-e5f44f3418342d2a",
+    "pr-273"
   ],
   "lib/gemini-json-generator.ts": [
     "branch-67a01f4587c98c98",
@@ -950,6 +970,10 @@
   "scripts/development_work_history.py": [
     "branch-d63cd059b3aaad0f",
     "pr-166"
+  ],
+  "scripts/gemini-diagnostic-hourly.mjs": [
+    "branch-e5f44f3418342d2a",
+    "pr-273"
   ],
   "scripts/pr_approval_routing.py": [
     "branch-7ae456f5639d43f4",
