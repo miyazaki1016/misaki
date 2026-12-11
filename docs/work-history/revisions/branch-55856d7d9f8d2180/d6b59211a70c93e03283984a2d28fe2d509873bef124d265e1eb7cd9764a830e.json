@@ -1,0 +1,50 @@
+{
+  "id": "branch-55856d7d9f8d2180",
+  "title": "docs/misaki-vision-continuity-242",
+  "head": "3d9cc8f2da85418767053ecabaf33eb1c01171e1",
+  "head_ref": "docs/misaki-vision-continuity-242",
+  "linked_prs": [
+    243
+  ],
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/3d9cc8f2da85418767053ecabaf33eb1c01171e1/AGENTS.md"
+    },
+    {
+      "path": "docs/DEVELOPMENT_LEDGER.md",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/3d9cc8f2da85418767053ecabaf33eb1c01171e1/docs/DEVELOPMENT_LEDGER.md"
+    },
+    {
+      "path": "docs/IMPLEMENTATION_OVERVIEW.md",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/3d9cc8f2da85418767053ecabaf33eb1c01171e1/docs/IMPLEMENTATION_OVERVIEW.md"
+    },
+    {
+      "path": "docs/WORK_HISTORY_INDEX.md",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/3d9cc8f2da85418767053ecabaf33eb1c01171e1/docs/WORK_HISTORY_INDEX.md"
+    }
+  ],
+  "commits": "3d9cc8f2da85418767053ecabaf33eb1c01171e1 Merge main into docs/misaki-vision-continuity-242 and preserve vision records\nd04d517160755172950bb6f50f5eecee73d082f4 docs: 台帳の既存順序を保ち継承試験の待機理由を記録\n741692c10054dbc20ef17825d997eb27aaf2c744 docs: 美咲の構想・思想の根拠と継承手順を整理 (#242)",
+  "topics": [
+    "開発管理",
+    "画面・表示"
+  ],
+  "state": "ブランチ差分（PR関連あり）",
+  "production": "未確認",
+  "implementation": "mainとの差分を収録。差分ゼロも記録",
+  "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
+  "fingerprint": "4c5cc9ed7e33af09f40296c0c851a17bd833c03707c64eb6f9aa3455aa140cc3",
+  "collected_at": "2026-12-11T08:02:18.515215+00:00"
+}
