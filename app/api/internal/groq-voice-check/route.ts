@@ -2,7 +2,7 @@ import { buildChatReplyPrompt } from "../../../../lib/chat-reply-prompt";
 import { createRelationshipActingGuide, ACTING_LAB_PROFILES } from "../../../../lib/relationship-acting-guide";
 import { createRelationshipSignalGuide } from "../../../../lib/relationship-signal";
 import { createServerSupabase } from "../../../../lib/canonical-state";
-import { deduplicateGroqVoiceHistory, expandGroqVoiceFixture } from "../../../../lib/groq-voice-load-fixture";
+import { deduplicateGroqVoiceHistory, expandGroqVoiceFixture, selectGroqVoiceRelevantHistory } from "../../../../lib/groq-voice-load-fixture";
 import { generateGroqFallback } from "../../../../lib/groq-chat-fallback";
 import type { GeminiAttempt } from "../../../../lib/gemini-usage-telemetry";
 import { loadGlobalPersonaForEvaluation } from "../../../../lib/persona/persona-store";
@@ -37,6 +37,13 @@ const scenarios = {
     history: ["帰るところなんだ。", "もう帰り道なんだね。"],
     context: "移動や迎えの手段はない。ユーザーの現在地は未確認。" },
 } satisfies Record<string, Fixture>;
+
+const relevantTerms: Record<keyof typeof scenarios, readonly string[]> = {
+  daily: ["おにぎり", "夕飯", "休憩"], reunion: ["出勤", "勤務", "仕事", "久しぶり"],
+  correction: ["歳", "年齢", "訂正", "勤務", "仕事"],
+  distance: ["ひとり", "一人", "疲れ", "自分の時間"],
+  action: ["メール", "送信", "文面"], difficult: ["迎え", "居場所", "現在地"],
+};
 
 const actingGuide = createRelationshipActingGuide({
   ...ACTING_LAB_PROFILES.E, relationshipStatus: "romantic_partner",
@@ -75,15 +82,21 @@ export async function POST(request: Request) {
   const variant = searchParams.get("variant");
   const prompt = searchParams.get("prompt") ?? "standard";
   const load = searchParams.get("load") ?? "short";
-  if (!scenarioName || !Object.hasOwn(scenarios, scenarioName) || (variant !== "a" && variant !== "b") || (prompt !== "standard" && prompt !== "compact" && prompt !== "deduplicated") || (load !== "short" && load !== "long" && load !== "diverse")) {
+  if (!scenarioName || !Object.hasOwn(scenarios, scenarioName) || (variant !== "a" && variant !== "b") || (prompt !== "standard" && prompt !== "compact" && prompt !== "deduplicated" && prompt !== "relevant") || (load !== "short" && load !== "long" && load !== "diverse")) {
     return json({ error: "invalid_fixture" }, 400);
   }
   const scenario: Fixture = scenarios[scenarioName as keyof typeof scenarios];
   const longHistory = load !== "short";
   const fixture = longHistory ? expandGroqVoiceFixture(scenario.history, scenario.memory, load === "diverse") : scenario;
-  const history = longHistory && prompt === "deduplicated"
-    ? deduplicateGroqVoiceHistory(fixture.history, scenario.history.length)
-    : fixture.history;
+  let history = fixture.history;
+  if (longHistory && prompt === "deduplicated") {
+    history = deduplicateGroqVoiceHistory(history, scenario.history.length);
+  }
+  if (longHistory && prompt === "relevant") {
+    history = selectGroqVoiceRelevantHistory(
+      history, scenario.history.length, relevantTerms[scenarioName as keyof typeof scenarios],
+    );
+  }
   // Fixed fixtures keep request body and owner account data out of model input.
   try {
     const persona = await loadGlobalPersonaForEvaluation(createServerSupabase(), version, "chat");
