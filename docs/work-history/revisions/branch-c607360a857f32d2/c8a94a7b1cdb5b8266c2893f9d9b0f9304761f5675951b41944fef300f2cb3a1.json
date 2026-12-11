@@ -1,0 +1,58 @@
+{
+  "id": "branch-c607360a857f32d2",
+  "title": "fix/261-groq-structured-errors",
+  "head": "382b543bbdf4357aaf02d5823c7f1ca718a1d73a",
+  "head_ref": "fix/261-groq-structured-errors",
+  "linked_prs": [
+    270
+  ],
+  "files": [
+    {
+      "path": "app/api/internal/groq-voice-check/route.ts",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/382b543bbdf4357aaf02d5823c7f1ca718a1d73a/app/api/internal/groq-voice-check/route.ts"
+    },
+    {
+      "path": "app/internal/groq-voice-check/page.tsx",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/382b543bbdf4357aaf02d5823c7f1ca718a1d73a/app/internal/groq-voice-check/page.tsx"
+    },
+    {
+      "path": "docs/DEVELOPMENT_LEDGER.md",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/382b543bbdf4357aaf02d5823c7f1ca718a1d73a/docs/DEVELOPMENT_LEDGER.md"
+    },
+    {
+      "path": "lib/groq-chat-fallback.ts",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/382b543bbdf4357aaf02d5823c7f1ca718a1d73a/lib/groq-chat-fallback.ts"
+    },
+    {
+      "path": "tests/groq-chat-fallback.test.ts",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/382b543bbdf4357aaf02d5823c7f1ca718a1d73a/tests/groq-chat-fallback.test.ts"
+    }
+  ],
+  "commits": "382b543bbdf4357aaf02d5823c7f1ca718a1d73a Use constrained JSON for Groq owner trials and classify provider errors (#261)",
+  "topics": [
+    "記憶・会話",
+    "開発管理",
+    "画面・表示"
+  ],
+  "state": "ブランチ差分（PR関連あり）",
+  "production": "未確認",
+  "implementation": "mainとの差分を収録。差分ゼロも記録",
+  "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
+  "fingerprint": "cfe2e96308e1128fb488fb061815036667edb95b56b6118f6ceba05b2190a7cf",
+  "collected_at": "2026-12-11T08:09:38.473036+00:00"
+}

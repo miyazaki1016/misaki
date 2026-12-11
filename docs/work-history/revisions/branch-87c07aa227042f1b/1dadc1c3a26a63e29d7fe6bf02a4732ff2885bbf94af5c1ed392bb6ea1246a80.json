@@ -1,0 +1,57 @@
+{
+  "id": "branch-87c07aa227042f1b",
+  "title": "feat/261-groq-relevant-history",
+  "head": "9fbda61089da2ed88c3ac664e73638ec0f1b309c",
+  "head_ref": "feat/261-groq-relevant-history",
+  "linked_prs": [
+    269
+  ],
+  "files": [
+    {
+      "path": "app/api/internal/groq-voice-check/route.ts",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/9fbda61089da2ed88c3ac664e73638ec0f1b309c/app/api/internal/groq-voice-check/route.ts"
+    },
+    {
+      "path": "app/internal/groq-voice-check/page.tsx",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/9fbda61089da2ed88c3ac664e73638ec0f1b309c/app/internal/groq-voice-check/page.tsx"
+    },
+    {
+      "path": "docs/DEVELOPMENT_LEDGER.md",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/9fbda61089da2ed88c3ac664e73638ec0f1b309c/docs/DEVELOPMENT_LEDGER.md"
+    },
+    {
+      "path": "lib/groq-voice-load-fixture.ts",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/9fbda61089da2ed88c3ac664e73638ec0f1b309c/lib/groq-voice-load-fixture.ts"
+    },
+    {
+      "path": "tests/groq-voice-load-fixture.test.ts",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/9fbda61089da2ed88c3ac664e73638ec0f1b309c/tests/groq-voice-load-fixture.test.ts"
+    }
+  ],
+  "commits": "9fbda61089da2ed88c3ac664e73638ec0f1b309c Evaluate relevant history selection in Groq synthetic trials (#261)",
+  "topics": [
+    "開発管理",
+    "画面・表示"
+  ],
+  "state": "ブランチ差分（PR関連あり）",
+  "production": "未確認",
+  "implementation": "mainとの差分を収録。差分ゼロも記録",
+  "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
+  "fingerprint": "e9b0c0e3194cb14aaa2510c4aa10f5c09eb53de39fef1a93e3025f8ccc2e706f",
+  "collected_at": "2026-12-11T08:09:38.473036+00:00"
+}

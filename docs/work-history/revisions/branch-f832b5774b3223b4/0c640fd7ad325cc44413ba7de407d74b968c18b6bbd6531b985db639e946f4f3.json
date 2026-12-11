@@ -1,0 +1,20 @@
+{
+  "id": "branch-f832b5774b3223b4",
+  "title": "feat/229-three-block-isolated-runtime",
+  "head": "3935c47dbde5f1f62a2c5cd9f6f4b90e93d0defe",
+  "head_ref": "feat/229-three-block-isolated-runtime",
+  "linked_prs": [
+    230
+  ],
+  "files": [],
+  "commits": "",
+  "topics": [
+    "その他の開発"
+  ],
+  "state": "ブランチ差分（PR関連あり）",
+  "production": "未確認",
+  "implementation": "mainとの差分を収録。差分ゼロも記録",
+  "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
+  "fingerprint": "23b377692d1b5e0a87dcba0e3731dc796cb03670f10c7aeb0bd4e1b5cd1c3ae6",
+  "collected_at": "2026-12-11T08:09:38.473036+00:00"
+}
