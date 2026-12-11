@@ -63,3 +63,18 @@ test("Groq rejects quota, timeout, empty replies and visible thinking", async t 
   assert.deepEqual(rows.map(row => row.success), [false, false, false, false]);
   assert.equal(rows[0].retry_after, "30");
 });
+
+test("owner trial can request a strict schema and classify a JSON validation error without returning its contents", async t => {
+  const schema = { type: "object", properties: { reply: { type: "string" } }, required: ["reply"], additionalProperties: false };
+  const categories: string[] = [];
+  const mock = t.mock.method(globalThis, "fetch", async (_url, init?: RequestInit) => {
+    const body = JSON.parse(String(init?.body));
+    assert.deepEqual(body.response_format, { type: "json_schema", json_schema: { name: "misaki_reply", strict: true, schema } });
+    return Response.json({ error: { code: "json_validate_failed", failed_generation: "private mock content" } }, { status: 400 });
+  });
+  assert.equal(await generateGroqFallback(prompt, {
+    ...config, structuredSchema: schema, onProviderError: category => categories.push(category), telemetrySink: () => {},
+  }), null);
+  assert.deepEqual(categories, ["json_validation"]);
+  assert.equal(mock.mock.callCount(), 1);
+});

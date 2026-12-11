@@ -1,9 +1,9 @@
 import { buildChatReplyPrompt } from "../../../../lib/chat-reply-prompt";
 import { createRelationshipActingGuide, ACTING_LAB_PROFILES } from "../../../../lib/relationship-acting-guide";
-import { createRelationshipSignalGuide } from "../../../../lib/relationship-signal";
+import { createRelationshipSignalGuide, RELATIONSHIP_SIGNAL_NAMES } from "../../../../lib/relationship-signal";
 import { createServerSupabase } from "../../../../lib/canonical-state";
 import { deduplicateGroqVoiceHistory, expandGroqVoiceFixture, selectGroqVoiceRelevantHistory } from "../../../../lib/groq-voice-load-fixture";
-import { generateGroqFallback } from "../../../../lib/groq-chat-fallback";
+import { generateGroqFallback, type GroqErrorCategory } from "../../../../lib/groq-chat-fallback";
 import type { GeminiAttempt } from "../../../../lib/gemini-usage-telemetry";
 import { loadGlobalPersonaForEvaluation } from "../../../../lib/persona/persona-store";
 import { createAuthenticatedSupabase, getBearerToken } from "../../persona/evolution/_auth";
@@ -44,6 +44,28 @@ const relevantTerms: Record<keyof typeof scenarios, readonly string[]> = {
   distance: ["ひとり", "一人", "疲れ", "自分の時間"],
   action: ["メール", "送信", "文面"], difficult: ["迎え", "居場所", "現在地"],
 };
+
+const stringArray = { type: "array", items: { type: "string" } };
+const strictObject = (properties: Record<string, unknown>) => ({
+  type: "object", properties, required: Object.keys(properties), additionalProperties: false,
+});
+const replySchema = strictObject({
+  reply: { type: "string" },
+  memory: stringArray,
+  relationshipSignals: strictObject({
+    signals: { type: "array", items: strictObject({
+      name: { type: "string", enum: RELATIONSHIP_SIGNAL_NAMES },
+      strength: { type: "number" },
+      confidence: { type: "number" },
+      evidence: { type: "string" },
+    }) },
+    relationshipFacts: strictObject({
+      mutualAffectionExplicit: { type: "boolean" },
+      datingEstablishedExplicit: { type: "boolean" },
+    }),
+  }),
+  misakiTodayMemory: strictObject({ date: { type: "string" }, items: stringArray }),
+});
 
 const actingGuide = createRelationshipActingGuide({
   ...ACTING_LAB_PROFILES.E, relationshipStatus: "romantic_partner",
@@ -106,6 +128,7 @@ export async function POST(request: Request) {
     }
 
     let observed: GeminiAttempt | undefined;
+    let providerError: GroqErrorCategory | null = null;
     const raw = await generateGroqFallback({
       systemInstruction: buildChatReplyPrompt({
         personaPrompt: persona,
@@ -128,6 +151,8 @@ export async function POST(request: Request) {
       apiKey,
       model: models[variant === "a" ? 0 : 1],
       telemetrySink: row => { observed = row; },
+      structuredSchema: replySchema,
+      onProviderError: category => { providerError = category; },
     });
     const usage = {
       input: observed?.prompt_tokens ?? null,
@@ -141,10 +166,12 @@ export async function POST(request: Request) {
         variant,
         stage: "generation",
         providerStatus: observed?.http_status ?? null,
+        providerError,
       });
       return json({
         error: "generation_failed",
         providerStatus: observed?.http_status ?? null,
+        providerError,
         retryAfter: observed?.retry_after ?? null,
         usage,
       }, 502);
