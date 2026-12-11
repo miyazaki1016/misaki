@@ -10,9 +10,28 @@ export function groqFallbackReason(result: GeminiJsonResponse): string | null {
   return null;
 }
 
+export type GroqErrorCategory = "json_validation" | "invalid_request" | "rate_limit" | "other";
+
+function classifyGroqError(status: number, body: unknown): GroqErrorCategory {
+  if (status === 429) return "rate_limit";
+  if (body && typeof body === "object" && "error" in body) {
+    const error = body.error;
+    if (error && typeof error === "object" && "code" in error && error.code === "json_validate_failed") {
+      return "json_validation";
+    }
+  }
+  return status === 400 ? "invalid_request" : "other";
+}
+
 export async function generateGroqFallback(
   request: Pick<GeminiJsonRequest, "systemInstruction" | "contents" | "userText">,
-  config: { apiKey: string; model: string; telemetrySink: GeminiTelemetrySink },
+  config: {
+    apiKey: string;
+    model: string;
+    telemetrySink: GeminiTelemetrySink;
+    structuredSchema?: Record<string, unknown>;
+    onProviderError?: (category: GroqErrorCategory) => void;
+  },
 ): Promise<string | null> {
   const startedAt = performance.now();
   const occurredAt = new Date().toISOString();
@@ -35,7 +54,9 @@ export async function generateGroqFallback(
           })),
           { role: "user", content: request.userText },
         ],
-        response_format: { type: "json_object" },
+        response_format: config.structuredSchema
+          ? { type: "json_schema", json_schema: { name: "misaki_reply", strict: true, schema: config.structuredSchema } }
+          : { type: "json_object" },
         max_completion_tokens: 1200,
         ...(config.model === "qwen/qwen3.8-27b"
           ? { reasoning_effort: "none", reasoning_format: "hidden" }
@@ -46,7 +67,13 @@ export async function generateGroqFallback(
     });
     status = response.status;
     retryAfter = response.headers.get("retry-after")?.slice(0, 128) ?? null;
-    if (!response.ok) return null;
+    if (!response.ok) {
+      if (config.onProviderError) {
+        const body = await response.json().catch(() => null);
+        config.onProviderError(classifyGroqError(status, body));
+      }
+      return null;
+    }
 
     const data = await response.json();
     usage = normalizeGeminiUsage({

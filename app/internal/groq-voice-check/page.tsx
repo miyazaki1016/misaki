@@ -22,10 +22,11 @@ type Result = {
   usage: Record<keyof typeof usageLabels, number | null>;
 };
 
-function trialError(data: { error?: string; providerStatus?: number | null }) {
+function trialError(data: { error?: string; providerStatus?: number | null; providerError?: string | null }) {
   if (data.error === "persona_unavailable") return "試験用の人格設定を取得できませんでした。";
   if (data.error !== "generation_failed") return "試験処理でエラーが発生しました。";
   if (data.providerStatus === 429) return "Groqの利用上限に達しました。少し待ってから試してください。";
+  if (data.providerError === "json_validation") return "GroqのJSON形式の検証に失敗しました（HTTP 400）。";
   if (data.providerStatus === 200) return "Groqの返答が試験用の形式に合いませんでした。";
   if (typeof data.providerStatus === "number") return `Groqからエラーが返りました（HTTP ${data.providerStatus}）。`;
   return "Groqから応答が届きませんでした。";
