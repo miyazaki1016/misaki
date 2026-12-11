@@ -1,16 +1,25 @@
 name: Gemini 503 hourly diagnostic
 on:
+  workflow_dispatch:
   schedule:
-    - cron: '17 * * * *'
+    - cron: '23 * * * *'
 permissions:
   contents: read
   actions: read
 concurrency:
-  group: gemini-diagnostic-hourly
+  group: ${{ github.event_name == 'schedule' && 'gemini-diagnostic-hourly' || 'gemini-diagnostic-manual' }}
   cancel-in-progress: false
 jobs:
+  manual-start-check:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Verify manual trigger only
+        run: |
+          echo 'MANUAL_TRIGGER_OK: no Gemini or production API calls'
   probe:
-    if: ${{ vars.MISAKI_DIAGNOSTIC_START_UTC != '' && github.run_attempt == 1 }}
+    if: ${{ github.event_name == 'schedule' && vars.MISAKI_DIAGNOSTIC_START_UTC != '' && github.run_attempt == 1 }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
