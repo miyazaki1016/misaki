@@ -11,6 +11,8 @@
 - [着手前照合](https://github.com/miyazaki1016/misaki/actions/runs/48750567302) 確定成功、依頼指紋一致。所有者限定の固定合成診断を通常経路と分離。A最小、B通常規模、C別モデル最小を1回ずつ10秒間隔でランダム順に実行。429で停止、秘密・本文を記録しない。Bの実入力トークンは成功応答で確認する。目標数との差は未測定。
 - 次は模擬試験、Draft PRとCI、承認後に本番で少数試行。夜間の本試験は実枠と実測トークンを照合してから。設定変更・課金・通常会話の変更は対象外。Museへ実測を渡し判定を依頼する。
 
+- 自動診断案を追加。GitHub Actions 毎時17分、72時間の固定窓、最大3回/時。専用のサーバー間トークンと開始時刻をVercel/GitHubに別途設定するまで無効。429等のランナー失敗後は後続を止める。通常の所有者認証を変更せず、APIキーをGitHubに複製しない。自動起動・本番設定は未承認。
+
 ## 通常返信のトークン最適化とGroq予備（2026-12-10）
 
 - [Issue #261](https://github.com/miyazaki1016/misaki/issues/261) ／ `feat/261-groq-reply-fallback`。着手前照合は [REVIEW_RECORDED・confirmed・success](https://github.com/miyazaki1016/misaki/actions/runs/48570221743)。起点mainは `7be8181ec8e6f6475e7e01cc80c1a33f1456b286`。

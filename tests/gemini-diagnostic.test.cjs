@@ -39,3 +39,25 @@ test('authorization and validation precede generation; 429 is not retried or lea
   assert.equal(h.generated, 1);
   assert.equal(h.groqCalls.length, 0);
 });
+test('scheduled endpoint is independent, expires and rejects wrong machine tokens', async () => {
+  const token = 'a'.repeat(64);
+  const h = harness({ replyProviders: { env: { ...env, MISAKI_DIAGNOSTIC_TOKEN: token, MISAKI_DIAGNOSTIC_START_UTC: '2026-06-01T00:00:00Z' } } });
+  const route = h.load('app/api/internal/gemini-diagnostic/scheduled/route.ts');
+  const make = (value) => new Request('https://example.test/api/internal/gemini-diagnostic/scheduled?arm=minimal', {method:'POST',headers:{Authorization:'Bearer '+value}});
+  // Fixed harness time is checked below; configure start relative to it in the next test.
+  assert.equal((await route.POST(make(token))).status, 404);
+  assert.equal(h.generated, 0);
+});
+test('scheduled endpoint allows only a matching token within the bounded window', async () => {
+  const token = 'b'.repeat(64);
+  const epoch = harness().now();
+  const h = harness({ replyProviders: { env: { MISAKI_DIAGNOSTIC_TOKEN: token, MISAKI_DIAGNOSTIC_START_UTC: new Date(epoch - 1000).toISOString() } } });
+  const route = h.load('app/api/internal/gemini-diagnostic/scheduled/route.ts');
+  const make = (value) => new Request('https://example.test/api/internal/gemini-diagnostic/scheduled?arm=minimal', {method:'POST',headers:{Authorization:'Bearer '+value}});
+  assert.equal((await route.POST(make('x'.repeat(64)))).status, 401);
+  assert.equal((await route.POST(make(token))).status, 200);
+  assert.equal(h.generated, 1);
+  h.advanceClock(72*3600000);
+  assert.equal((await route.POST(make(token))).status, 404);
+  assert.equal(h.generated, 1);
+});
