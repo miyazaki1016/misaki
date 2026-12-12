@@ -1,17 +1,20 @@
 name: Gemini 503 hourly diagnostic
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '23 * * * *'
+    inputs:
+      live_probe:
+        description: Run approved fixed A/B/C diagnostic (false = no API calls)
+        type: boolean
+        default: false
 permissions:
   contents: read
   actions: read
 concurrency:
-  group: ${{ github.event_name == 'schedule' && 'gemini-diagnostic-hourly' || 'gemini-diagnostic-manual' }}
+  group: gemini-diagnostic-hourly
   cancel-in-progress: false
 jobs:
   manual-start-check:
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' && !inputs.live_probe
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
@@ -19,7 +22,7 @@ jobs:
         run: |
           echo 'MANUAL_TRIGGER_OK: no Gemini or production API calls'
   probe:
-    if: ${{ github.event_name == 'schedule' && vars.MISAKI_DIAGNOSTIC_START_UTC != '' && github.run_attempt == 1 }}
+    if: ${{ github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.live_probe && vars.MISAKI_DIAGNOSTIC_START_UTC != '' && github.run_attempt == 1 }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -36,18 +39,10 @@ jobs:
           START: ${{ vars.MISAKI_DIAGNOSTIC_START_UTC }}
           REPO: ${{ github.repository }}
           RUN_ID: ${{ github.run_id }}
+          RUN_NUMBER: ${{ github.run_number }}
         run: |
-          node -e 'const t=Date.parse(process.env.START); if(!Number.isFinite(t)||Date.now()<t||Date.now()>=t+72*3600000) process.exit(1)' || exit 0
-          gh api "/repos/$REPO/actions/workflows/gemini-diagnostic-hourly.yml/runs?event=schedule&per_page=100" > /tmp/diagnostic-runs.json
-          node -e '
-            const runs=require("/tmp/diagnostic-runs.json").workflow_runs;
-            if(!Array.isArray(runs)) throw Error("Missing runs");
-            const start=Date.parse(process.env.START);
-            const prior=runs.filter(r=>String(r.id)!==process.env.RUN_ID&&Date.parse(r.created_at)>=start);
-            if (prior.length>=72 || prior.some(r=>r.status!=="completed" || !["success","skipped"].includes(r.conclusion))) {
-              console.log("Stopped: prior failure, unfinished run, or limit."); 
-            } else { require("fs").appendFileSync(process.env.GITHUB_OUTPUT,"run=true\n"); }
-          '
+          gh api "/repos/$REPO/actions/workflows/gemini-diagnostic-hourly.yml/runs?per_page=100" > /tmp/diagnostic-runs.json
+          node scripts/gemini-diagnostic-gate.mjs /tmp/diagnostic-runs.json
       - name: Run three fixed diagnostic requests
         if: steps.gate.outputs.run == 'true'
         env:
