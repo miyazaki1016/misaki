@@ -444,3 +444,11 @@ PR #193 のDB変更5本が未適用。旧RPC撤去と登録確認時の期限切
 - [#252](https://github.com/miyazaki1016/misaki/issues/252) ／ `feat/252-persona-session-pin`。3ブロック [#238](https://github.com/miyazaki1016/misaki/pull/238) を `eb1db96` でmain統合し、[着手前再照合](https://github.com/miyazaki1016/misaki/actions/runs/48293709623) がREVIEW_RECORDED・公開確定・本文SHA-256一致。
 - 通常チャットで最終のやり取りから3時間の人格版を固定。登録は会話状態、匿名は既存の認証付き暗号化一時状態を使用。通常返答の実Gemini試行に人格の取得元と版を記録する。既存の人格本文とユーザー別進化は別工程。
 - 次はDraftの最新HEADのCIとMuseの独立検証。本番DB適用は所有者レーン。適用後のDB実測と所有者の実機評価を経て人格の受入を判定する。
+
+
+### 2026-12-12 #261 — 所有者限定声テストの一括比較
+- #276 は所有者訂正で取消。503診断 #272 はGeminiのみ。声テストのCloudflare GLM/Qwen追加は #261 に統合。
+- 最新依頼の着手前照合 run 48939164796：REVIEW_RECORDED / confirmed / success、独立SHA-256一致。main b76165ac72b4bbbbbf7d2646eb042594cbe47f95。
+- 既存の声テストはGroq A/B専用の単発実行。合成フィクスチャと認可境界を再利用する。一括プラン初回60件、正式3反復180件を安定IDで定義。ローカル単体2件成功、保存 c0f192a44a7312c1705a17a0f9170846f6b8de52。
+- 残件：Gemini/Cloudflareのアダプタと形式互換性、厳格なprovider別予算/停止・永続実行状態、管理者UI、盲検集計、必要CI、認証情報と実測。現段階は計画コードのみ、実API未実行、main/本番/DB/秘密/課金変更なし。
+- 次の一手：既存routeの合成入力・人格版・出力検査を共通化し、providerアダプタを模擬試験で検証。実API開始は別途条件確認。
