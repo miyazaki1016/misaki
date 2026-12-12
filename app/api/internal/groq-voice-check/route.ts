@@ -4,6 +4,7 @@ import { createRelationshipSignalGuide, RELATIONSHIP_SIGNAL_NAMES } from "../../
 import { createServerSupabase } from "../../../../lib/canonical-state";
 import { deduplicateGroqVoiceHistory, expandGroqVoiceFixture, selectGroqVoiceRelevantHistory } from "../../../../lib/groq-voice-load-fixture";
 import { generateGroqFallback, type GroqErrorCategory } from "../../../../lib/groq-chat-fallback";
+import { generateGeminiJson, GEMINI_CHAT_MODEL } from "../../../../lib/gemini-json-generator";
 import type { GeminiAttempt } from "../../../../lib/gemini-usage-telemetry";
 import { loadGlobalPersonaForEvaluation } from "../../../../lib/persona/persona-store";
 import { createAuthenticatedSupabase, getBearerToken } from "../../persona/evolution/_auth";
@@ -77,8 +78,7 @@ function json(body: object, status = 200) {
 
 async function authorize(request: Request) {
   const ownerId = process.env.MISAKI_GROQ_VOICE_CHECK_OWNER_UID?.trim();
-  const apiKey = process.env.GROQ_API_KEY?.trim();
-  if (!ownerId || !apiKey) return json({ error: "not_found" }, 404);
+  if (!ownerId || (!process.env.GROQ_API_KEY?.trim() && !process.env.GEMINI_API_KEY?.trim())) return json({ error: "not_found" }, 404);
 
   const bearer = getBearerToken(request);
   if (!bearer) return json({ error: "unauthorized" }, 401);
@@ -87,7 +87,7 @@ async function authorize(request: Request) {
     return json({ error: "unauthorized" }, 401);
   }
 
-  return { apiKey };
+  return { allowed: true };
 }
 
 export async function GET(request: Request) {
@@ -98,15 +98,16 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   const access = await authorize(request);
   if (access instanceof Response) return access;
-  const { apiKey } = access;
   const { searchParams } = new URL(request.url);
   const scenarioName = searchParams.get("scenario");
   const variant = searchParams.get("variant");
   const prompt = searchParams.get("prompt") ?? "standard";
   const load = searchParams.get("load") ?? "short";
-  if (!scenarioName || !Object.hasOwn(scenarios, scenarioName) || (variant !== "a" && variant !== "b") || (prompt !== "standard" && prompt !== "compact" && prompt !== "deduplicated" && prompt !== "relevant") || (load !== "short" && load !== "long" && load !== "diverse")) {
+  if (!scenarioName || !Object.hasOwn(scenarios, scenarioName) || (variant !== "a" && variant !== "b" && variant !== "gemini") || (prompt !== "standard" && prompt !== "compact" && prompt !== "deduplicated" && prompt !== "relevant") || (load !== "short" && load !== "long" && load !== "diverse")) {
     return json({ error: "invalid_fixture" }, 400);
   }
+  const apiKey = (variant === "gemini" ? process.env.GEMINI_API_KEY : process.env.GROQ_API_KEY)?.trim();
+  if (!apiKey) return json({ error: "provider_unavailable" }, 503);
   const scenario: Fixture = scenarios[scenarioName as keyof typeof scenarios];
   const longHistory = load !== "short";
   const fixture = longHistory ? expandGroqVoiceFixture(scenario.history, scenario.memory, load === "diverse") : scenario;
@@ -129,7 +130,7 @@ export async function POST(request: Request) {
 
     let observed: GeminiAttempt | undefined;
     let providerError: GroqErrorCategory | null = null;
-    const raw = await generateGroqFallback({
+    const request = {
       systemInstruction: buildChatReplyPrompt({
         personaPrompt: persona,
         compact: prompt !== "standard",
@@ -143,14 +144,20 @@ export async function POST(request: Request) {
         memoryText: fixture.memory,
       }),
       contents: history.map((text, index) => ({
-        role: index % 2 === 0 ? "user" : "model",
+        role: index % 2 === 0 ? "user" as const : "model" as const,
         parts: [{ text }],
       })),
       userText: scenario.text,
-    }, {
+    };
+    const telemetrySink = (row: GeminiAttempt) => { observed = row; };
+    const gemini = variant === "gemini" ? await generateGeminiJson({
+      ...request, apiKey, telemetrySink, timeoutMs: 15_000, totalTimeoutMs: 15_000,
+      transientRetryDelaysMs: [], timeoutRetryDelaysMs: [], classifyTransportFailures: true,
+    }) : null;
+    const raw = gemini ? (gemini.ok ? gemini.text : null) : await generateGroqFallback(request, {
       apiKey,
       model: models[variant === "a" ? 0 : 1],
-      telemetrySink: row => { observed = row; },
+      telemetrySink,
       structuredSchema: replySchema,
       onProviderError: category => { providerError = category; },
     });
@@ -160,23 +167,28 @@ export async function POST(request: Request) {
       reasoning: observed?.thoughts_tokens ?? null,
       total: observed?.total_tokens ?? null,
     };
-    if (!raw) {
+    let reply: string | null = null;
+    try {
+      const parsed = raw ? JSON.parse(raw) : null;
+      if (typeof parsed?.reply === "string" && parsed.reply.trim()) reply = parsed.reply;
+    } catch { /* invalid JSON is a trial generation failure */ }
+    if (!reply) {
       console.warn("GROQ_VOICE_CHECK_FAILED", {
         scenario: scenarioName,
         variant,
         stage: "generation",
-        providerStatus: observed?.http_status ?? null,
+        providerStatus: gemini?.status || observed?.http_status || null,
         providerError,
       });
       return json({
         error: "generation_failed",
-        providerStatus: observed?.http_status ?? null,
+        providerStatus: gemini?.status || observed?.http_status || null,
         providerError,
         retryAfter: observed?.retry_after ?? null,
         usage,
       }, 502);
     }
-    return json({ scenario: scenarioName, variant, personaVersion: version, fixtureVersion: load === "diverse" ? "structured-diverse-v1" : longHistory ? "structured-long-v1" : "structured-v1", prompt, historyCount: history.length, input: scenario.text, reply: JSON.parse(raw).reply, usage });
+    return json({ scenario: scenarioName, variant, personaVersion: version, fixtureVersion: load === "diverse" ? "structured-diverse-v1" : longHistory ? "structured-long-v1" : "structured-v1", prompt, historyCount: history.length, input: scenario.text, reply, model: variant === "gemini" ? GEMINI_CHAT_MODEL : undefined, usage });
   } catch {
     console.warn("GROQ_VOICE_CHECK_FAILED", { scenario: scenarioName, variant, stage: "unexpected" });
     return json({ error: "voice_check_unavailable" }, 503);

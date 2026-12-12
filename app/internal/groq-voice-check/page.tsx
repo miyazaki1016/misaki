@@ -15,6 +15,9 @@ const usageLabels = { input: "入力", output: "出力", reasoning: "推論", to
 
 type Result = {
   fixtureVersion?: string;
+  variant?: string;
+  scenario?: string;
+  model?: string;
   prompt?: "standard" | "compact" | "deduplicated" | "relevant";
   historyCount?: number;
   input: string;
@@ -22,14 +25,15 @@ type Result = {
   usage: Record<keyof typeof usageLabels, number | null>;
 };
 
-function trialError(data: { error?: string; providerStatus?: number | null; providerError?: string | null }) {
+function trialError(data: { error?: string; providerStatus?: number | null; providerError?: string | null }, provider: string) {
   if (data.error === "persona_unavailable") return "試験用の人格設定を取得できませんでした。";
+  if (data.error === "provider_unavailable") return "選択したモデルを利用できません。";
   if (data.error !== "generation_failed") return "試験処理でエラーが発生しました。";
-  if (data.providerStatus === 429) return "Groqの利用上限に達しました。少し待ってから試してください。";
+  if (data.providerStatus === 429) return `${provider}の利用上限に達しました。少し待ってから試してください。`;
   if (data.providerError === "json_validation") return "GroqのJSON形式の検証に失敗しました（HTTP 400）。";
-  if (data.providerStatus === 200) return "Groqの返答が試験用の形式に合いませんでした。";
-  if (typeof data.providerStatus === "number") return `Groqからエラーが返りました（HTTP ${data.providerStatus}）。`;
-  return "Groqから応答が届きませんでした。";
+  if (data.providerStatus === 200) return `${provider}の返答が試験用の形式に合いませんでした。`;
+  if (typeof data.providerStatus === "number") return `${provider}からエラーが返りました（HTTP ${data.providerStatus}）。`;
+  return `${provider}から応答が届きませんでした。`;
 }
 
 async function sessionHeaders(): Promise<HeadersInit | null> {
@@ -42,6 +46,7 @@ export default function GroqVoiceCheckPage() {
   const [access, setAccess] = useState<"checking" | "allowed" | "denied" | "unavailable">("checking");
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
+  const [geminiResults, setGeminiResults] = useState<Result[]>([]);
   const [error, setError] = useState("");
   const running = useRef(false);
 
@@ -86,10 +91,11 @@ export default function GroqVoiceCheckPage() {
       const data = await response.json();
       if (response.status === 401) { setAccess("denied"); return; }
       if (!response.ok) {
-        setError(trialError(data));
+        setError(trialError(data, input.get("variant") === "gemini" ? "Gemini" : "Groq"));
         return;
       }
       setResult(data);
+      if (data.variant === "gemini") setGeminiResults(previous => [...previous.filter(item => item.scenario === data.scenario && item.fixtureVersion === data.fixtureVersion && item.prompt !== data.prompt), data]);
     } catch {
       setError("通信に失敗しました。");
     } finally {
@@ -119,6 +125,7 @@ export default function GroqVoiceCheckPage() {
                 <select name="variant" defaultValue="a">
                   <option value="a">候補 A</option>
                   <option value="b">候補 B</option>
+                  <option value="gemini">Gemini（通常返信モデル）</option>
                 </select>
               </label>
               <label>プロンプト
@@ -143,6 +150,7 @@ export default function GroqVoiceCheckPage() {
           {result && (
             <section className={styles.result} aria-live="polite">
               <h2>試験結果</h2>
+              {result.model && <p>モデル：{result.model}</p>}
               {result.fixtureVersion && <p>{result.prompt === "relevant" ? "軽量版＋関連する履歴を優先" : result.prompt === "deduplicated" ? "軽量版＋履歴の重複を除く" : result.prompt === "compact" ? "軽量版" : "標準版"}・{result.fixtureVersion === "structured-diverse-v1" ? "長い履歴・反復なし" : result.fixtureVersion === "structured-long-v1" ? "長い履歴と記憶" : "短い履歴と記憶"}</p>}
               {typeof result.historyCount === "number" && <p>送信した履歴：{result.historyCount}通</p>}
               <dl>
@@ -157,6 +165,20 @@ export default function GroqVoiceCheckPage() {
               </dl>
             </section>
           )}
+          {geminiResults.some(item => item.prompt === "standard") && geminiResults.some(item => item.prompt === "relevant") && (() => {
+            const standard = geminiResults.find(item => item.prompt === "standard")!;
+            const relevant = geminiResults.find(item => item.prompt === "relevant")!;
+            return <section className={styles.result}>
+              <h2>Gemini比較（同じ合成入力・履歴条件）</h2>
+              <p>{standard.input}</p>
+              {[standard, relevant].map(item => <div key={item.prompt}>
+                <h3>{item.prompt === "standard" ? "標準版" : "関連履歴優先の軽量版"}</h3>
+                <p>{item.reply}</p>
+                <p>履歴 {item.historyCount}通・入力 {item.usage.input ?? "不明"}・合計 {item.usage.total ?? "不明"}</p>
+              </div>)}
+              {standard.usage.input !== null && relevant.usage.input !== null && standard.usage.input > 0 && <p>入力削減率：{((1 - relevant.usage.input / standard.usage.input) * 100).toFixed(1)}%</p>}
+            </section>;
+          })()}
         </>
       )}
     </main>
