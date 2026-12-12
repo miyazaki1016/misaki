@@ -2,6 +2,8 @@ import { normalizeGeminiUsage, observeGeminiAttempt, type GeminiTelemetrySink } 
 
 export type GeminiJsonRequest = {
   apiKey: string;
+  requestFetch?: typeof fetch;
+  maxOutputTokens?: number;
   systemInstruction: string;
   contents: Array<{
     role: "user" | "model";
@@ -69,6 +71,7 @@ export async function generateGeminiJson(
     responseMimeType: "application/json",
   };
   if (request.responseSchema) generationConfig.responseSchema = request.responseSchema;
+  if (request.maxOutputTokens !== undefined) generationConfig.maxOutputTokens = request.maxOutputTokens;
 
   const body = JSON.stringify({
     systemInstruction: {
@@ -113,7 +116,7 @@ export async function generateGeminiJson(
 
     let response: Response;
     try {
-      response = await fetch(
+      response = await (request.requestFetch ?? fetch)(
         `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${request.apiKey}`,
         {
           method: "POST",
