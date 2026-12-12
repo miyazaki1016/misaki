@@ -57,7 +57,7 @@ export class DurableVoiceBatchStore implements BatchStore {
     if(!eligible(r,a)||r.states[id]!=="in_flight")throw Error("invalid_finish");
     const next=structuredClone(r);next.revision++;next.states[id]=result.outcome==="success"&&result.status===200?"succeeded":"failed";
     next.results[id]=structuredClone(result);next.claimedAt=null;
-    if(result.status===429 || result.status===403 || result.outcome==="not_configured" || result.reason==="budget_blocked" || result.reason==="usage_unconfirmed")next.blocked=[...new Set([...next.blocked,p])];
+    if(result.status===429 || result.status===403 || result.outcome==="not_configured" || result.reason==="usage_unconfirmed")next.blocked=[...new Set([...next.blocked,p])];
     if(!await this.repo.compareAndSet(r.revision,next))throw Error("finish_conflict");
   }
   async markUncertain(a:Attempt) {

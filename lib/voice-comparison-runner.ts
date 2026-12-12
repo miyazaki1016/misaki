@@ -22,7 +22,7 @@ export async function runApprovedVoiceStep(repo:BatchRepository,persona:string,r
     const {input}=buildVoiceComparisonInput(persona,trial.scenario,trial.prompt,trial.load);
     let result:AttemptResult;
     if(attempt.kind==="reply"){
-      if(!allowsVoiceRequest(approval,trial.provider,input))return {status:null,outcome:"failed",reason:"budget_blocked"};
+      if(!allowsVoiceRequest(approval,trial.provider,input,trial.candidate))return {status:null,outcome:"failed",reason:"budget_blocked"};
       const r=await runVoiceComparisonProvider(trial.candidate,input,credentials,requestFetch);
       result=r;
       if(r.outcome==="success"){
@@ -37,7 +37,7 @@ export async function runApprovedVoiceStep(repo:BatchRepository,persona:string,r
       const reply=row.results[attemptId({trial,kind:"reply"})]?.text;
       if(!reply)throw Error("reply_missing");
       const turn={requestId:trial.id,message:input.userText,reply,savedAt:"2026-12-10T05:50:00Z"};
-      if(!allowsVoiceRequest(approval,trial.provider,relationshipEvidenceRequest(turn)))return {status:null,outcome:"failed",reason:"budget_blocked"};
+      if(!allowsVoiceRequest(approval,trial.provider,relationshipEvidenceRequest(turn),trial.candidate))return {status:null,outcome:"failed",reason:"budget_blocked"};
       const r=await compareRelationshipEvidence(trial.candidate,turn,credentials,requestFetch);
       result={...r,text:null};
       if(r.status===200&&!usageWithinReservation(approval,trial.provider,r))result={...result,outcome:"failed",reason:"usage_unconfirmed"};
