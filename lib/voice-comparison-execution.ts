@@ -3,7 +3,7 @@ import type { ComparisonResult } from "./voice-comparison-provider.ts";
 
 export type TaskKind = "reply" | "analysis";
 export type Attempt = { trial: VoiceTrial; kind: TaskKind };
-export type AttemptResult = Pick<ComparisonResult, "status" | "outcome">;
+export type AttemptResult = Pick<ComparisonResult, "status" | "outcome"> & Partial<Omit<ComparisonResult,"status"|"outcome">> & { reason?: "budget_blocked" | "usage_unconfirmed" | "invalid_reply"; evidence?: unknown };
 type Provider = VoiceTrial["provider"];
 export type BatchSnapshot = {
   states: Readonly<Record<string, TrialState>>;
