@@ -17,3 +17,13 @@ test("large inputs are blocked before dispatch and reserve includes completion",
  assert.equal(allowsVoiceRequest(p,"groq",i),false);
  assert.equal(allowsVoiceRequest(p,"groq",{...i,systemInstruction:"短い"}),true);
 });
+
+test("verified input upper bound applies only to the exact model and serialized input",async()=>{
+ const {inputFingerprint,cloudflareReservation}=await import("../lib/voice-comparison-budget.ts");
+ const input={systemInstruction:"あ".repeat(4000),contents:[],userText:"合成"};
+ const q={...p,verifiedInputs:{[inputFingerprint("groq-a",input)]:{candidate:"groq-a" as const,inputTokensUpperBound:6000,evidence:"verified tokenizer version + template"}}};
+ assert.equal(allowsVoiceRequest(q,"groq",input,"groq-a"),true);
+ assert.equal(allowsVoiceRequest(q,"groq",input,"groq-b"),false);
+ assert.equal(allowsVoiceRequest(q,"groq",{...input,userText:"変更"},"groq-a"),false);
+ assert.equal(cloudflareReservation(8000),82);
+});
