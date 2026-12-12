@@ -9,6 +9,7 @@ export type StoredBatch = {
   states: Record<string, TrialState>; results: Record<string, AttemptResult>;
   spent: Record<Provider, number>; lastClaim: Partial<Record<Provider, number>>;
   blocked: Provider[]; claimedAt: number | null;
+  assessment?: {scores: unknown; summary: unknown};
 };
 /** Single-row, durable atomic CAS. Must not use process-local state in production. */
 export interface BatchRepository {
@@ -43,7 +44,7 @@ export class DurableVoiceBatchStore implements BatchStore {
   }
   async claim(a:Attempt) {
     const r=await this.repo.read(), id=attemptId(a), p=a.trial.provider, now=this.now();
-    if (!eligible(r,a) || Object.values(r.states).includes("in_flight") ||
+    if (r.assessment || !eligible(r,a) || Object.values(r.states).includes("in_flight") ||
         (r.states[id]!==undefined && r.states[id]!=="pending") || r.blocked.includes(p) ||
         r.spent[p]>=r.budget[p].calls || (r.lastClaim[p]!==undefined && now-r.lastClaim[p]!<r.budget[p].intervalMs) ||
         (a.kind==="analysis" && r.states[attemptId({trial:a.trial,kind:"reply"})]!=="succeeded")) return false;
@@ -56,7 +57,7 @@ export class DurableVoiceBatchStore implements BatchStore {
     if(!eligible(r,a)||r.states[id]!=="in_flight")throw Error("invalid_finish");
     const next=structuredClone(r);next.revision++;next.states[id]=result.outcome==="success"&&result.status===200?"succeeded":"failed";
     next.results[id]=structuredClone(result);next.claimedAt=null;
-    if(result.status===429 || result.status===403 || result.outcome==="not_configured")next.blocked=[...new Set([...next.blocked,p])];
+    if(result.status===429 || result.status===403 || result.outcome==="not_configured" || result.reason==="budget_blocked" || result.reason==="usage_unconfirmed")next.blocked=[...new Set([...next.blocked,p])];
     if(!await this.repo.compareAndSet(r.revision,next))throw Error("finish_conflict");
   }
   async markUncertain(a:Attempt) {
