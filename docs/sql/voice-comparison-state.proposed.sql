@@ -4,7 +4,7 @@ create table public.misaki_voice_comparison_state (
   id integer primary key check (id = 1),
   revision bigint not null check (revision >= 0),
   state jsonb not null check (jsonb_typeof(state) = 'object'),
-  check (state ? 'revision' and (state->>'revision')::bigint = revision)
+  check (coalesce(jsonb_typeof(state->'revision') = 'number' and (state->>'revision')::bigint = revision, false))
 );
 alter table public.misaki_voice_comparison_state enable row level security;
 revoke all on table public.misaki_voice_comparison_state from public, anon, authenticated;
