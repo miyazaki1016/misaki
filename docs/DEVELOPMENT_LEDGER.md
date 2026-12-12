@@ -474,3 +474,7 @@ PR #193 のDB変更5本が未適用。旧RPC撤去と登録確認時の期限切
 - 残件：実SQL検証（CLI/psql未確認）、Next本番ビルド/実画面検証、アカウント固有の利用可能枠と実tokenizer上限確認、DB/秘密設定/有効化/実API別承認。設定なしでは実行不可。画面閉鎖後のバックグラウンド自動再開は未対応。main・本番・DB・秘密・課金・実API変更なし。
 
 - HEAD 6495d1f3ff51a30ca1bda98cd7dd499a3a7d7707 の必要CI4件成功（48944037604/48944036170/48944036202/48944036169）、canonicalでnpm test・tsc・Next build成功。SQL提案のnull revision拒否とサービスロール限定/古いCAS拒否をPGlite隔離テストに追加（831e143833182bc26748689e55097e0ea9727d91、ローカル構文確認のみ、最新CI待ち）。実SQL適用・実API・本番は未確認。採用判断はMuse評価と実測後。
+
+### #261 — 初回実測前の予算判定修正
+- #277 main db3304e、本番READY、専用DBテーブル作成済み・RLS有効・行0。実API開始なし。人格chat7モジュール合計9,690 bytes。UTF-8保守見積だけではGroq 8,000 TPMを超過。現行入力単位のモデル別検証済み上界を承認設定に厳格に紐付ける（候補ID+入力SHA256、証拠必須、変更時はバイト見積へ戻る）。Cloudflare GLM/Qwenの公開最大入力/出力係数5500/36400、出力上限1200で分離予約。入力超過はその試験のみ欠測、429/403/使用量不明・超過では提供元停止。ローカル85件成功、cf2ca7aadb7a017b6345487748fb31f6c884beb4。
+- 実モデル別tokenizer/テンプレートの上界とアカウント残量は依然未取得。環境にtiktoken/tokenizers/transformersなし、公開モデルのtokenizerが実提供元と一致することも未確認。承認済み実測・証拠なしで上限を緩和しない。実DB/本番/課金/秘密/実API変更なし。公式 https://console.groq.com/docs/rate-limits 、https://developers.cloudflare.com/workers-ai/platform/pricing/ 。最新CI確認後、必要な実測条件を提示。
