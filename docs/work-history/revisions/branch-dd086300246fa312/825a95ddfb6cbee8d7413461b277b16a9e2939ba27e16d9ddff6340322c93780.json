@@ -1,0 +1,77 @@
+{
+  "id": "branch-dd086300246fa312",
+  "title": "fix/272-external-diagnostic-trigger",
+  "head": "d3685cd477ff8b60b63fd7f24c2af6828a562efc",
+  "head_ref": "fix/272-external-diagnostic-trigger",
+  "linked_prs": [
+    275
+  ],
+  "files": [
+    {
+      "path": ".github/workflows/gemini-diagnostic-hourly.yml",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/d3685cd477ff8b60b63fd7f24c2af6828a562efc/.github/workflows/gemini-diagnostic-hourly.yml"
+    },
+    {
+      "path": "docs/DEVELOPMENT_LEDGER.md",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/d3685cd477ff8b60b63fd7f24c2af6828a562efc/docs/DEVELOPMENT_LEDGER.md"
+    },
+    {
+      "path": "docs/GEMINI_DIAGNOSTIC_EXTERNAL_TRIGGER.md",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/d3685cd477ff8b60b63fd7f24c2af6828a562efc/docs/GEMINI_DIAGNOSTIC_EXTERNAL_TRIGGER.md"
+    },
+    {
+      "path": "scripts/cloudflare-diagnostic/worker.mjs",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/d3685cd477ff8b60b63fd7f24c2af6828a562efc/scripts/cloudflare-diagnostic/worker.mjs"
+    },
+    {
+      "path": "scripts/cloudflare-diagnostic/wrangler.toml",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/d3685cd477ff8b60b63fd7f24c2af6828a562efc/scripts/cloudflare-diagnostic/wrangler.toml"
+    },
+    {
+      "path": "scripts/gemini-diagnostic-gate.mjs",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/d3685cd477ff8b60b63fd7f24c2af6828a562efc/scripts/gemini-diagnostic-gate.mjs"
+    },
+    {
+      "path": "scripts/gemini-diagnostic-hourly.mjs",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/d3685cd477ff8b60b63fd7f24c2af6828a562efc/scripts/gemini-diagnostic-hourly.mjs"
+    },
+    {
+      "path": "tests/gemini-diagnostic-gate.test.cjs",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/d3685cd477ff8b60b63fd7f24c2af6828a562efc/tests/gemini-diagnostic-gate.test.cjs"
+    }
+  ],
+  "commits": "d3685cd477ff8b60b63fd7f24c2af6828a562efc External diagnostic trigger (#272): docs/DEVELOPMENT_LEDGER.md\na735e0ceb6f05b62d5d8531592576a16105c5899 External diagnostic trigger (#272): .github/workflows/gemini-diagnostic-hourly.yml\n7b72e6b063d9a75d33bbdb743184c717e885a954 External diagnostic trigger (#272): scripts/gemini-diagnostic-hourly.mjs\nc289b466b2eda5c238452e826797eff198250eda External diagnostic trigger (#272): docs/GEMINI_DIAGNOSTIC_EXTERNAL_TRIGGER.md\n92db8ff86a5c7861fc39fb38e313b54b5c67e08f External diagnostic trigger (#272): scripts/cloudflare-diagnostic/wrangler.toml\n69d5ca96a63e3511fa45e2ff9b40f2dc3c4f2523 External diagnostic trigger (#272): scripts/cloudflare-diagnostic/worker.mjs\n957bf857783ffa458dd7a72204ca841ed1f93564 External diagnostic trigger (#272): tests/gemini-diagnostic-gate.test.cjs\n6406264a7178b9c7b75c1d63bf729c00a05df741 External diagnostic trigger (#272): scripts/gemini-diagnostic-gate.mjs",
+  "topics": [
+    "開発管理"
+  ],
+  "state": "ブランチ差分（PR関連あり）",
+  "production": "未確認",
+  "implementation": "mainとの差分を収録。差分ゼロも記録",
+  "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
+  "fingerprint": "1001a651920f0075cb8e9c3e7f708a49ecb4abdbace84b3154b56c79b8f7fe81",
+  "collected_at": "2026-12-12T07:58:19.288163+00:00"
+}

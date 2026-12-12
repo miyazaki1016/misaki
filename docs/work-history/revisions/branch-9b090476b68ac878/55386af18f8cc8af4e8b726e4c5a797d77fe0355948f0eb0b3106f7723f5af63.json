@@ -1,0 +1,20 @@
+{
+  "id": "branch-9b090476b68ac878",
+  "title": "fix/253-gemini-overload-fallback",
+  "head": "12aa676553a8d80bb6477dd95dc0af2181670e49",
+  "head_ref": "fix/253-gemini-overload-fallback",
+  "linked_prs": [
+    254
+  ],
+  "files": [],
+  "commits": "",
+  "topics": [
+    "その他の開発"
+  ],
+  "state": "ブランチ差分（PR関連あり）",
+  "production": "未確認",
+  "implementation": "mainとの差分を収録。差分ゼロも記録",
+  "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
+  "fingerprint": "38f015a3c39c03bfba29a155de0a9fb585742fa321a16b8b5d1be3dd56e8576b",
+  "collected_at": "2026-12-12T07:58:19.288163+00:00"
+}

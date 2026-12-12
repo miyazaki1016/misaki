@@ -1,0 +1,20 @@
+{
+  "id": "branch-ddd0b4cf69128d5f",
+  "title": "feat/261-voice-comparison-batch",
+  "head": "7db854291f5747ae4963d5986ada55cb15d06b0a",
+  "head_ref": "feat/261-voice-comparison-batch",
+  "linked_prs": [
+    277
+  ],
+  "files": [],
+  "commits": "",
+  "topics": [
+    "その他の開発"
+  ],
+  "state": "ブランチ差分（PR関連あり）",
+  "production": "未確認",
+  "implementation": "mainとの差分を収録。差分ゼロも記録",
+  "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
+  "fingerprint": "0789ab6a79b9480615850e7e1851bd88067438dc565f14856cf52ab59a6d9210",
+  "collected_at": "2026-12-12T07:58:19.288163+00:00"
+}

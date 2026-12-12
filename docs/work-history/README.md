@@ -4,7 +4,7 @@
 
 実装の存在、検証の成功、main統合、本番反映を別々に扱います。未確認を完成扱いしません。
 
-更新 (UTC): 2026-12-12T07:46:43.605182+00:00
+更新 (UTC): 2026-12-12T07:58:19.288163+00:00
 
 ## 全案件
 
@@ -146,6 +146,7 @@
 | [docs/branch-triage-20261101](cases/branch-80dd86234a2ebfbd.md) | 開発管理：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [fix/preserve-active-chat-history](cases/branch-8317c1821e24026d.md) | 記憶・会話・開発管理：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [test/relationship-acting-state-comparison](cases/branch-8547cbc49c3543e0.md) | 記憶・会話：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
+| [fix/261-verified-token-budget](cases/branch-8548f4052f6d8797.md) | その他の開発：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [feat/261-groq-relevant-history](cases/branch-87c07aa227042f1b.md) | 開発管理・画面・表示：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [work/ab-quality-diagnostics-workflow](cases/branch-88129d40b3c5ce99.md) | その他の開発：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [fix/anonymous-session-cache-reset](cases/branch-8876346d043651ec.md) | 記憶・会話：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
@@ -410,6 +411,7 @@
 | [Gemini 503: 定期起動再登録と手動無通信診断](cases/pr-274.md) | 開発管理：開発資産の把握・引継ぎ・レビューを支援する変更 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [Gemini 503診断を外部Cron起動へ切替](cases/pr-275.md) | 開発管理：開発資産の把握・引継ぎ・レビューを支援する変更 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [声テストの一括比較：合成試験計画と再開境界 (#261)](cases/pr-277.md) | 記憶・会話・開発管理・画面・表示：会話や記憶・関係性を扱う処理の変更／開発資産の把握・引継ぎ・レビューを支援する変更／画面表示や操作に関する変更 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
+| [声テストの予算判定を入力単位・モデル別に修正 (#261)](cases/pr-278.md) | 開発管理：開発資産の把握・引継ぎ・レビューを支援する変更 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [総覧を関係成長・応答診断の最新状態へ更新する](cases/pr-28.md) | その他の開発：総覧を関係成長・応答診断の最新状態へ更新する | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [美咲の根本状態をサーバー正本化する基礎工事](cases/pr-29.md) | 記憶・会話・通知・配信・開発管理・画面・表示：美咲の根本状態をサーバー正本化する基礎工事 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [GeminiのJSON解析失敗時に会話生成を自動再試行する](cases/pr-3.md) | 記憶・会話：GeminiのJSON解析失敗時に会話生成を自動再試行する | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
@@ -612,6 +614,9 @@
 - lib/relationship-turn-expression.ts：[branch-c1c09c8589ffaf5e](cases/branch-c1c09c8589ffaf5e.md), [pr-29](cases/pr-29.md), [pr-31](cases/pr-31.md), [pr-32](cases/pr-32.md)
 - lib/temporary-state-error.ts：[branch-2a59b8d0ebd1a336](cases/branch-2a59b8d0ebd1a336.md), [pr-131](cases/pr-131.md), [pr-215](cases/pr-215.md)
 - lib/tokyo-life-events.ts：[pr-34](cases/pr-34.md), [pr-35](cases/pr-35.md)
+- lib/voice-comparison-budget.ts：[pr-277](cases/pr-277.md), [pr-278](cases/pr-278.md)
+- lib/voice-comparison-runner.ts：[pr-277](cases/pr-277.md), [pr-278](cases/pr-278.md)
+- lib/voice-comparison-store.ts：[pr-277](cases/pr-277.md), [pr-278](cases/pr-278.md)
 - middleware.ts：[branch-c1c09c8589ffaf5e](cases/branch-c1c09c8589ffaf5e.md), [pr-29](cases/pr-29.md), [pr-31](cases/pr-31.md), [pr-32](cases/pr-32.md), [pr-38](cases/pr-38.md), [pr-39](cases/pr-39.md)
 - public/lab/transparent-lounge-muse-v3/index.html：[branch-00773574df2cf2d3](cases/branch-00773574df2cf2d3.md), [pr-94](cases/pr-94.md)
 - public/lab/transparent-lounge-shortcuts/index.html：[branch-0ab2785a8deb3215](cases/branch-0ab2785a8deb3215.md), [branch-439dfe86fa693c0a](cases/branch-439dfe86fa693c0a.md), [branch-669d4b81dbb566ba](cases/branch-669d4b81dbb566ba.md), [branch-7e57fa94e13bd2cd](cases/branch-7e57fa94e13bd2cd.md), [branch-e21cbc0c26553034](cases/branch-e21cbc0c26553034.md), [branch-e520db4a8eac7868](cases/branch-e520db4a8eac7868.md), [branch-f87ab537bd23a447](cases/branch-f87ab537bd23a447.md), [pr-92](cases/pr-92.md), [pr-93](cases/pr-93.md), [pr-95](cases/pr-95.md), [pr-96](cases/pr-96.md), [pr-97](cases/pr-97.md), [pr-98](cases/pr-98.md), [pr-99](cases/pr-99.md)
