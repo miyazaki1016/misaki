@@ -858,6 +858,14 @@
     "pr-160",
     "pr-167"
   ],
+  "scripts/cloudflare-diagnostic/worker.mjs": [
+    "branch-dd086300246fa312",
+    "pr-275"
+  ],
+  "scripts/cloudflare-diagnostic/wrangler.toml": [
+    "branch-dd086300246fa312",
+    "pr-275"
+  ],
   "scripts/context-ab-live.ts": [
     "branch-8fb3e7f76aab269c",
     "branch-f2dba8e26e4c9402",
@@ -971,9 +979,15 @@
     "branch-d63cd059b3aaad0f",
     "pr-166"
   ],
+  "scripts/gemini-diagnostic-gate.mjs": [
+    "branch-dd086300246fa312",
+    "pr-275"
+  ],
   "scripts/gemini-diagnostic-hourly.mjs": [
+    "branch-dd086300246fa312",
     "branch-e5f44f3418342d2a",
-    "pr-273"
+    "pr-273",
+    "pr-275"
   ],
   "scripts/pr_approval_routing.py": [
     "branch-7ae456f5639d43f4",

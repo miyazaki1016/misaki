@@ -4,7 +4,7 @@
 
 実装の存在、検証の成功、main統合、本番反映を別々に扱います。未確認を完成扱いしません。
 
-更新 (UTC): 2026-12-11T17:08:18.470466+00:00
+更新 (UTC): 2026-12-12T01:30:03.729235+00:00
 
 ## 全案件
 
@@ -224,6 +224,7 @@
 | [work/ab-20-pair-dispatch](cases/branch-d9e736cfde461ee6.md) | その他の開発：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [feat/preflight-fingerprint-234](cases/branch-dafd72e08a92c9b6.md) | 開発管理：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [work/ab-http-diagnostics-dispatch](cases/branch-dcbc9ec1b1644742.md) | その他の開発：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
+| [fix/272-external-diagnostic-trigger](cases/branch-dd086300246fa312.md) | 開発管理：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [work/quality-long-history-workflow](cases/branch-de9101df6719fc35.md) | 開発管理：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [automation/ledger-facts-41361148505](cases/branch-dea6baa9f1465516.md) | 開発管理：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [work/p0-engine-integration](cases/branch-df145aa691117ae1.md) | その他の開発：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
@@ -406,6 +407,7 @@
 | [Gemini: 標準版と関連履歴優先版の合成品質比較](cases/pr-271.md) | 開発管理・画面・表示：開発資産の把握・引継ぎ・レビューを支援する変更／画面表示や操作に関する変更 | main祖先として未確認（squash・同等実装は別途照合） | 未確認 |
 | [Gemini 503: 所有者専用の3条件比較診断](cases/pr-273.md) | 開発管理・画面・表示：開発資産の把握・引継ぎ・レビューを支援する変更／画面表示や操作に関する変更 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [Gemini 503: 定期起動再登録と手動無通信診断](cases/pr-274.md) | 開発管理：開発資産の把握・引継ぎ・レビューを支援する変更 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
+| [Gemini 503診断を外部Cron起動へ切替](cases/pr-275.md) | 開発管理：開発資産の把握・引継ぎ・レビューを支援する変更 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [総覧を関係成長・応答診断の最新状態へ更新する](cases/pr-28.md) | その他の開発：総覧を関係成長・応答診断の最新状態へ更新する | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [美咲の根本状態をサーバー正本化する基礎工事](cases/pr-29.md) | 記憶・会話・通知・配信・開発管理・画面・表示：美咲の根本状態をサーバー正本化する基礎工事 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [GeminiのJSON解析失敗時に会話生成を自動再試行する](cases/pr-3.md) | 記憶・会話：GeminiのJSON解析失敗時に会話生成を自動再試行する | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
@@ -621,6 +623,8 @@
 - public/lounge/entry.js：[branch-2db397ec82c28320](cases/branch-2db397ec82c28320.md), [pr-130](cases/pr-130.md)
 - public/lounge/index.html：[branch-2db397ec82c28320](cases/branch-2db397ec82c28320.md), [branch-57af258408067461](cases/branch-57af258408067461.md), [branch-70e44503429abc0f](cases/branch-70e44503429abc0f.md), [pr-130](cases/pr-130.md), [pr-140](cases/pr-140.md), [pr-217](cases/pr-217.md)
 - scripts/check_approval_dashboard.py：[branch-02f9f023f7c9991c](cases/branch-02f9f023f7c9991c.md), [branch-284e2dc6d0c96cbb](cases/branch-284e2dc6d0c96cbb.md), [branch-602fd94b750fc7fd](cases/branch-602fd94b750fc7fd.md), [branch-6a84c634aa234f1c](cases/branch-6a84c634aa234f1c.md), [branch-d727762241e2e4e1](cases/branch-d727762241e2e4e1.md), [branch-ea4df54e8d029f57](cases/branch-ea4df54e8d029f57.md), [pr-153](cases/pr-153.md), [pr-155](cases/pr-155.md), [pr-156](cases/pr-156.md), [pr-158](cases/pr-158.md), [pr-160](cases/pr-160.md), [pr-167](cases/pr-167.md)
+- scripts/cloudflare-diagnostic/worker.mjs：[branch-dd086300246fa312](cases/branch-dd086300246fa312.md), [pr-275](cases/pr-275.md)
+- scripts/cloudflare-diagnostic/wrangler.toml：[branch-dd086300246fa312](cases/branch-dd086300246fa312.md), [pr-275](cases/pr-275.md)
 - scripts/context-ab-live.ts：[branch-8fb3e7f76aab269c](cases/branch-8fb3e7f76aab269c.md), [branch-f2dba8e26e4c9402](cases/branch-f2dba8e26e4c9402.md), [pr-78](cases/pr-78.md)
 - scripts/context-ab-quality-live.ts：[branch-8fb3e7f76aab269c](cases/branch-8fb3e7f76aab269c.md), [branch-f2dba8e26e4c9402](cases/branch-f2dba8e26e4c9402.md), [pr-194](cases/pr-194.md), [pr-78](cases/pr-78.md)
 - scripts/context-ab-smoke.ts：[branch-8fb3e7f76aab269c](cases/branch-8fb3e7f76aab269c.md), [branch-f2dba8e26e4c9402](cases/branch-f2dba8e26e4c9402.md), [pr-78](cases/pr-78.md)
@@ -637,7 +641,8 @@
 - scripts/development_preflight.py：[branch-01116240ec96678b](cases/branch-01116240ec96678b.md), [branch-3299e830fba85cfb](cases/branch-3299e830fba85cfb.md), [pr-171](cases/pr-171.md), [pr-225](cases/pr-225.md), [pr-228](cases/pr-228.md), [pr-245](cases/pr-245.md)
 - scripts/development_resume.py：[branch-33f4a4f17ebfada9](cases/branch-33f4a4f17ebfada9.md), [branch-aa6ccfcaeac7df87](cases/branch-aa6ccfcaeac7df87.md), [pr-183](cases/pr-183.md), [pr-186](cases/pr-186.md)
 - scripts/development_work_history.py：[branch-d63cd059b3aaad0f](cases/branch-d63cd059b3aaad0f.md), [pr-166](cases/pr-166.md)
-- scripts/gemini-diagnostic-hourly.mjs：[branch-e5f44f3418342d2a](cases/branch-e5f44f3418342d2a.md), [pr-273](cases/pr-273.md)
+- scripts/gemini-diagnostic-gate.mjs：[branch-dd086300246fa312](cases/branch-dd086300246fa312.md), [pr-275](cases/pr-275.md)
+- scripts/gemini-diagnostic-hourly.mjs：[branch-dd086300246fa312](cases/branch-dd086300246fa312.md), [branch-e5f44f3418342d2a](cases/branch-e5f44f3418342d2a.md), [pr-273](cases/pr-273.md), [pr-275](cases/pr-275.md)
 - scripts/pr_approval_routing.py：[branch-7ae456f5639d43f4](cases/branch-7ae456f5639d43f4.md), [pr-137](cases/pr-137.md)
 - scripts/pr_promotion_policy.py：[branch-f70b38dbc740ec35](cases/branch-f70b38dbc740ec35.md), [pr-134](cases/pr-134.md)
 - scripts/pr_promotion_review.py：[branch-a448d35df12eb780](cases/branch-a448d35df12eb780.md), [pr-135](cases/pr-135.md)
