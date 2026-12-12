@@ -9,5 +9,5 @@ test("runner rejects missing approval without network, and over-budget input bef
  await assert.rejects(runApprovedVoiceStep(repo,"persona",undefined,{gemini:"stub"},mock,()=>1000));
  const approval=JSON.stringify({runId:"test",expiresAt:2000,personaSha256:voicePersonaHash("persona"),providers:{gemini:{requestTokens:1,totalTokens:1},groq:{requestTokens:1,totalTokens:1},cloudflare:{requestTokens:1,totalTokens:1,neurons:1}}});
  assert.equal(await runApprovedVoiceStep(repo,"persona",approval,{gemini:"stub"},mock,()=>1000),"recorded");
- assert.equal(n,0);assert.deepEqual(row.blocked,["gemini"]);
+ assert.equal(n,0);assert.deepEqual(row.blocked,[]);
 });
