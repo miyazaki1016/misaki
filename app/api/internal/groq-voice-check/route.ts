@@ -1,8 +1,6 @@
-import { scenarios, relevantTerms, replySchema, actingGuide, type Fixture } from "../../../../lib/voice-comparison-fixtures";
-import { buildChatReplyPrompt } from "../../../../lib/chat-reply-prompt";
-import { createRelationshipSignalGuide } from "../../../../lib/relationship-signal";
+import { scenarios, replySchema } from "../../../../lib/voice-comparison-fixtures";
+import { buildVoiceComparisonInput } from "../../../../lib/voice-comparison-input";
 import { createServerSupabase } from "../../../../lib/canonical-state";
-import { deduplicateGroqVoiceHistory, expandGroqVoiceFixture, selectGroqVoiceRelevantHistory } from "../../../../lib/groq-voice-load-fixture";
 import { generateGroqFallback, type GroqErrorCategory } from "../../../../lib/groq-chat-fallback";
 import type { GeminiAttempt } from "../../../../lib/gemini-usage-telemetry";
 import { loadGlobalPersonaForEvaluation } from "../../../../lib/persona/persona-store";
@@ -50,18 +48,6 @@ export async function POST(request: Request) {
   if (!scenarioName || !Object.hasOwn(scenarios, scenarioName) || (variant !== "a" && variant !== "b") || (prompt !== "standard" && prompt !== "compact" && prompt !== "deduplicated" && prompt !== "relevant") || (load !== "short" && load !== "long" && load !== "diverse")) {
     return json({ error: "invalid_fixture" }, 400);
   }
-  const scenario: Fixture = scenarios[scenarioName as keyof typeof scenarios];
-  const longHistory = load !== "short";
-  const fixture = longHistory ? expandGroqVoiceFixture(scenario.history, scenario.memory, load === "diverse") : scenario;
-  let history = fixture.history;
-  if (longHistory && prompt === "deduplicated") {
-    history = deduplicateGroqVoiceHistory(history, scenario.history.length);
-  }
-  if (longHistory && prompt === "relevant") {
-    history = selectGroqVoiceRelevantHistory(
-      history, scenario.history.length, relevantTerms[scenarioName as keyof typeof scenarios],
-    );
-  }
   // Fixed fixtures keep request body and owner account data out of model input.
   try {
     const persona = await loadGlobalPersonaForEvaluation(createServerSupabase(), version, "chat");
@@ -72,25 +58,8 @@ export async function POST(request: Request) {
 
     let observed: GeminiAttempt | undefined;
     let providerError: GroqErrorCategory | null = null;
-    const raw = await generateGroqFallback({
-      systemInstruction: buildChatReplyPrompt({
-        personaPrompt: persona,
-        compact: prompt !== "standard",
-        safeCurrentTime: "2026-12-10 14:50 JST",
-        currentDate: "2026-12-10",
-        relationshipActingGuide: actingGuide,
-        relationshipTimeGuide: scenarioName === "reunion" ? scenario.context : undefined,
-        relationshipSignalGuide: createRelationshipSignalGuide(),
-        activityGroundingGuide: scenarioName === "action" || scenarioName === "difficult"
-          ? scenario.context : undefined,
-        memoryText: fixture.memory,
-      }),
-      contents: history.map((text, index) => ({
-        role: index % 2 === 0 ? "user" : "model",
-        parts: [{ text }],
-      })),
-      userText: scenario.text,
-    }, {
+    const { input, historyCount, fixtureVersion } = buildVoiceComparisonInput(persona, scenarioName as keyof typeof scenarios, prompt, load);
+    const raw = await generateGroqFallback(input, {
       apiKey,
       model: models[variant === "a" ? 0 : 1],
       telemetrySink: row => { observed = row; },
@@ -119,7 +88,7 @@ export async function POST(request: Request) {
         usage,
       }, 502);
     }
-    return json({ scenario: scenarioName, variant, personaVersion: version, fixtureVersion: load === "diverse" ? "structured-diverse-v1" : longHistory ? "structured-long-v1" : "structured-v1", prompt, historyCount: history.length, input: scenario.text, reply: JSON.parse(raw).reply, usage });
+    return json({ scenario: scenarioName, variant, personaVersion: version, fixtureVersion, prompt, historyCount, input: input.userText, reply: JSON.parse(raw).reply, usage });
   } catch {
     console.warn("GROQ_VOICE_CHECK_FAILED", { scenario: scenarioName, variant, stage: "unexpected" });
     return json({ error: "voice_check_unavailable" }, 503);
