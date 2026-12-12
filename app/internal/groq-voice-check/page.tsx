@@ -107,6 +107,7 @@ export default function GroqVoiceCheckPage() {
       {access === "unavailable" && <p>いまは試験を利用できません。</p>}
       {access === "allowed" && (
         <>
+          <p><Link href="/internal/voice-comparison-batch">一括比較（Muse評価）へ</Link></p>
           <p>固定の合成会話を1回送信します。</p>
           <form onSubmit={run}>
             <fieldset disabled={busy} className={styles.form}>
