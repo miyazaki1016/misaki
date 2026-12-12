@@ -15,6 +15,7 @@ for (let i = arms.length - 1; i > 0; i--) {
 const results = [];
 try {
   for (const [i, arm] of arms.entries()) {
+    if (Date.now() >= start + 72 * 3600_000) throw new Error("Approved window ended");
     const res = await fetch("https://misaki38-ai.com/api/internal/gemini-diagnostic/scheduled?arm=" + arm, {
       method: "POST", headers: { Authorization: "Bearer " + token }, redirect: "error", signal: AbortSignal.timeout(30_000),
     });
