@@ -1,4 +1,4 @@
-import { USER_REPLY_CONTEXT } from "./conversation-turn-context";
+import { USER_REPLY_CONTEXT } from "./conversation-turn-context.ts";
 
 const userWorkGuideStandard = `【ユーザーの今日の仕事・休みについて】
 
