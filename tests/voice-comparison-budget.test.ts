@@ -27,3 +27,12 @@ test("verified input upper bound applies only to the exact model and serialized 
  assert.equal(allowsVoiceRequest(q,"groq",{...input,userText:"変更"},"groq-a"),false);
  assert.equal(cloudflareReservation(8000),82);
 });
+test("GET approval availability reports expired and malformed approval without enabling requests",async()=>{
+ const {approvalAvailability}=await import("../lib/voice-comparison-budget.ts");
+ assert.equal(approvalAvailability("1",JSON.stringify(p),row,1000),null);
+ assert.equal(approvalAvailability("1",JSON.stringify(p),row,2000),"approval_expired");
+ assert.equal(approvalAvailability("1",undefined,row,1000),"approval_missing");
+ assert.equal(approvalAvailability("0",JSON.stringify(p),row,1000),"disabled");
+ assert.equal(approvalAvailability("1","null",row,1000),"approval_invalid");
+ assert.equal(approvalAvailability("1",JSON.stringify({...p,runId:"different"}),row,1000),"approval_invalid");
+});

@@ -1,5 +1,5 @@
 import { GEMINI_CHAT_MODEL, generateGeminiJson, type GeminiJsonRequest } from "./gemini-json-generator.ts";
-import type { VoiceTrial } from "./voice-comparison-plan.ts";
+import { isRetiredVoiceCandidate, type VoiceTrial } from "./voice-comparison-plan.ts";
 import { parseRelationshipEvidenceResponse, relationshipEvidenceRequest } from "./relationship-analyzer-v1.ts";
 import type { Turn } from "./relationship-engine-v1.ts";
 
@@ -17,6 +17,7 @@ export type ComparisonResult = {
   outputTokens: number | null; reasoningTokens: number | null; totalTokens: number | null;
   retryAfter: string | null; outcome: "success" | "failed" | "not_configured";
   text: string | null;
+  diagnostic?: "retired_model" | "timeout" | "transport_error" | "http_error" | "finish_length" | "finish_other" | "reasoning_only" | "invalid_json" | "invalid_content";
 };
 const count = (v: unknown) => typeof v === "number" && Number.isSafeInteger(v) && v >= 0 ? v : null;
 const safeText = (v: unknown) => typeof v === "string" && v.trim() && !/<\/?think(?:ing)?\b/i.test(v) ? v : null;
@@ -28,6 +29,7 @@ export async function runVoiceComparisonProvider(candidate: VoiceTrial["candidat
   const result: ComparisonResult = { status: null, latencyMs: 0, inputTokens: null, outputTokens: null,
     reasoningTokens: null, totalTokens: null, retryAfter: null, outcome: "failed", text: null };
   const finish = () => ({ ...result, latencyMs: Math.max(0, Math.round(performance.now() - start)) });
+  if (isRetiredVoiceCandidate(candidate)) { result.diagnostic = "retired_model"; return finish(); }
   try {
     if (candidate === "gemini") {
       if (!credentials.gemini) { result.outcome = "not_configured"; return finish(); }
@@ -52,7 +54,7 @@ export async function runVoiceComparisonProvider(candidate: VoiceTrial["candidat
         : "https://api.groq.com/openai/v1/chat/completions";
       const response = await requestFetch(endpoint, {
         method: "POST", redirect: "error", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-        signal: AbortSignal.timeout(10_000),
+        signal: AbortSignal.timeout(candidate === "cloudflare-glm" ? 20_000 : 10_000),
         body: JSON.stringify({ model: comparisonModels[candidate], messages: [
           { role: "system", content: input.systemInstruction },
           ...input.contents.map(({role, parts}) => ({ role: role === "model" ? "assistant" : "user", content: parts.map(p => p.text).join("\n") })),
@@ -63,7 +65,7 @@ export async function runVoiceComparisonProvider(candidate: VoiceTrial["candidat
       });
       result.status = response.status;
       result.retryAfter = response.headers.get("retry-after")?.slice(0,128) ?? null;
-      if (!response.ok) return finish();
+      if (!response.ok) { result.diagnostic = "http_error"; return finish(); }
       const data = await response.json();
       result.inputTokens = count(data?.usage?.prompt_tokens);
       result.outputTokens = count(data?.usage?.completion_tokens);
@@ -71,13 +73,26 @@ export async function runVoiceComparisonProvider(candidate: VoiceTrial["candidat
       result.totalTokens = count(data?.usage?.total_tokens);
       const choice = data?.choices?.[0];
       result.text = choice?.finish_reason === "stop" ? safeText(choice?.message?.content) : null;
+      if (!result.text) {
+        if (choice?.finish_reason === "length") result.diagnostic = "finish_length";
+        else if (choice?.finish_reason !== "stop") result.diagnostic = "finish_other";
+        else if (!choice?.message?.content && (choice?.message?.reasoning_content || choice?.message?.reasoning || (result.reasoningTokens ?? 0) > 0)) result.diagnostic = "reasoning_only";
+        else result.diagnostic = "invalid_content";
+      }
     }
     if (result.text) {
-      const parsed = JSON.parse(result.text);
-      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) result.outcome = "success";
-      else result.text = null;
+      try {
+        const parsed = JSON.parse(result.text);
+        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) result.outcome = "success";
+        else {result.text = null; result.diagnostic = "invalid_content";}
+      } catch {result.text = null; result.diagnostic = "invalid_json";}
     }
-  } catch { result.text = null; }
+  } catch (error) {
+    result.text = null;
+    result.diagnostic = error instanceof Error && ["TimeoutError","AbortError"].includes(error.name)
+      ? "timeout" : result.status === 200 ? "invalid_json" : "transport_error";
+  }
+  if (result.outcome === "failed" && !result.diagnostic) result.diagnostic = result.status === null ? "transport_error" : result.status !== 200 ? "http_error" : "invalid_content";
   return finish();
 }
 

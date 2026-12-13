@@ -17,6 +17,8 @@ export type VoiceTrial = {
   load: "diverse";
   repetition: number;
 };
+/** Retained in the historical plan for stable IDs, never dispatched. */
+export const isRetiredVoiceCandidate = (candidate: VoiceTrial["candidate"]) => candidate === "cloudflare-qwen";
 export function buildVoiceComparisonPlan(repetitions: 1 | 3): VoiceTrial[] {
   if (repetitions !== 1 && repetitions !== 3) throw new Error("invalid_repetitions");
   const trials: VoiceTrial[] = [];
@@ -42,5 +44,5 @@ export function nextVoiceTrial(
 ): VoiceTrial | undefined {
   if (plan.some(trial => states[trial.id] === "in_flight")) return undefined;
   return plan.find(trial => (states[trial.id] === undefined || states[trial.id] === "pending") &&
-    !blockedProviders.has(trial.provider));
+    !isRetiredVoiceCandidate(trial.candidate) && !blockedProviders.has(trial.provider));
 }
