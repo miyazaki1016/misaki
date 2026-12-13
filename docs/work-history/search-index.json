@@ -1,12 +1,12 @@
 {
   "repository": "miyazaki1016/misaki",
-  "generated_at": "2026-12-12T15:35:36.481600+00:00",
+  "generated_at": "2026-12-13T14:26:25.409507+00:00",
   "coverage": {
     "prs": 229,
     "pr_cases": 229,
     "branches": 72,
     "errors": [],
-    "api_calls": 11
+    "api_calls": 2
   },
   "cases": [
     {
