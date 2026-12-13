@@ -1,0 +1,113 @@
+{
+  "id": "branch-8c4f6b2fcf2f7685",
+  "title": "fix/261-cloudflare-failure-handling",
+  "head": "19fcc3bc23a81fa02c2aa33e67cc7f431ab16d15",
+  "head_ref": "fix/261-cloudflare-failure-handling",
+  "linked_prs": [
+    279
+  ],
+  "files": [
+    {
+      "path": "app/api/internal/voice-comparison-batch/route.ts",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/19fcc3bc23a81fa02c2aa33e67cc7f431ab16d15/app/api/internal/voice-comparison-batch/route.ts"
+    },
+    {
+      "path": "app/internal/voice-comparison-batch/page.tsx",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/19fcc3bc23a81fa02c2aa33e67cc7f431ab16d15/app/internal/voice-comparison-batch/page.tsx"
+    },
+    {
+      "path": "docs/DEVELOPMENT_LEDGER.md",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/19fcc3bc23a81fa02c2aa33e67cc7f431ab16d15/docs/DEVELOPMENT_LEDGER.md"
+    },
+    {
+      "path": "docs/work-history/curated.json",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/19fcc3bc23a81fa02c2aa33e67cc7f431ab16d15/docs/work-history/curated.json"
+    },
+    {
+      "path": "lib/voice-comparison-budget.ts",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/19fcc3bc23a81fa02c2aa33e67cc7f431ab16d15/lib/voice-comparison-budget.ts"
+    },
+    {
+      "path": "lib/voice-comparison-execution.ts",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/19fcc3bc23a81fa02c2aa33e67cc7f431ab16d15/lib/voice-comparison-execution.ts"
+    },
+    {
+      "path": "lib/voice-comparison-plan.ts",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/19fcc3bc23a81fa02c2aa33e67cc7f431ab16d15/lib/voice-comparison-plan.ts"
+    },
+    {
+      "path": "lib/voice-comparison-provider.ts",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/19fcc3bc23a81fa02c2aa33e67cc7f431ab16d15/lib/voice-comparison-provider.ts"
+    },
+    {
+      "path": "lib/voice-comparison-store.ts",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/19fcc3bc23a81fa02c2aa33e67cc7f431ab16d15/lib/voice-comparison-store.ts"
+    },
+    {
+      "path": "tests/voice-comparison-budget.test.ts",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/19fcc3bc23a81fa02c2aa33e67cc7f431ab16d15/tests/voice-comparison-budget.test.ts"
+    },
+    {
+      "path": "tests/voice-comparison-execution.test.ts",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/19fcc3bc23a81fa02c2aa33e67cc7f431ab16d15/tests/voice-comparison-execution.test.ts"
+    },
+    {
+      "path": "tests/voice-comparison-provider.test.ts",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/19fcc3bc23a81fa02c2aa33e67cc7f431ab16d15/tests/voice-comparison-provider.test.ts"
+    },
+    {
+      "path": "tests/voice-comparison-store.test.ts",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/19fcc3bc23a81fa02c2aa33e67cc7f431ab16d15/tests/voice-comparison-store.test.ts"
+    }
+  ],
+  "commits": "19fcc3bc23a81fa02c2aa33e67cc7f431ab16d15 test: mock fetch 引数の TypeScript 型エラー修正\na62d70d42259977fbbd9d81b3fe56af18d26d2e9 fix: #261 声テストの廃止候補停止・失敗分類と承認期限表示",
+  "topics": [
+    "開発管理",
+    "画面・表示"
+  ],
+  "state": "ブランチ差分（PR関連あり）",
+  "production": "未確認",
+  "implementation": "mainとの差分を収録。差分ゼロも記録",
+  "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
+  "fingerprint": "f5728f7a3a8c9998752611b75671f307a8e4828d3bfc704bfec56d6888b0a439",
+  "collected_at": "2026-12-13T23:15:29.437916+00:00"
+}

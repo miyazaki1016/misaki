@@ -140,6 +140,11 @@
     "pr-271",
     "pr-277"
   ],
+  "app/api/internal/voice-comparison-batch/route.ts": [
+    "branch-8c4f6b2fcf2f7685",
+    "pr-277",
+    "pr-279"
+  ],
   "app/api/persona/evolution/analyze/route.ts": [
     "branch-c9e11b1515cb305d",
     "pr-193",
@@ -298,6 +303,11 @@
     "pr-270",
     "pr-271",
     "pr-277"
+  ],
+  "app/internal/voice-comparison-batch/page.tsx": [
+    "branch-8c4f6b2fcf2f7685",
+    "pr-277",
+    "pr-279"
   ],
   "app/page.tsx": [
     "branch-2db397ec82c28320",
@@ -770,16 +780,35 @@
     "pr-35"
   ],
   "lib/voice-comparison-budget.ts": [
+    "branch-8c4f6b2fcf2f7685",
     "pr-277",
-    "pr-278"
+    "pr-278",
+    "pr-279"
+  ],
+  "lib/voice-comparison-execution.ts": [
+    "branch-8c4f6b2fcf2f7685",
+    "pr-277",
+    "pr-279"
+  ],
+  "lib/voice-comparison-plan.ts": [
+    "branch-8c4f6b2fcf2f7685",
+    "pr-277",
+    "pr-279"
+  ],
+  "lib/voice-comparison-provider.ts": [
+    "branch-8c4f6b2fcf2f7685",
+    "pr-277",
+    "pr-279"
   ],
   "lib/voice-comparison-runner.ts": [
     "pr-277",
     "pr-278"
   ],
   "lib/voice-comparison-store.ts": [
+    "branch-8c4f6b2fcf2f7685",
     "pr-277",
-    "pr-278"
+    "pr-278",
+    "pr-279"
   ],
   "middleware.ts": [
     "branch-c1c09c8589ffaf5e",
