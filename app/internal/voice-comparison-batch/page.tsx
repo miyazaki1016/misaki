@@ -4,7 +4,7 @@ import Link from "next/link";
 import {supabase} from "../../../lib/supabase";
 import styles from "../groq-voice-check/page.module.css";
 type Card={label:string;scenario:string;input:string;reply:string;analysis:unknown};
-type Snapshot={runId:string;planned:number;recorded:number;active:boolean;pending:number;waitMs:number;enabled:boolean;cards:Card[];assessment:unknown;measurements:unknown};
+type Snapshot={runId:string;planned:number;recorded:number;active:boolean;pending:number;waitMs:number;enabled:boolean;disabledReason:string|null;cards:Card[];assessment:unknown;measurements:unknown};
 const endpoint="/api/internal/voice-comparison-batch";
 async function call(method:"GET"|"POST",assessment?:string){
  const {data}=await supabase.auth.getSession();
@@ -43,6 +43,7 @@ export default function VoiceComparisonBatch(){
    {error&&<p role="alert">{error}</p>}
    {state&&<><p>記録済み {state.recorded} / {state.planned} 件（返信・解析の合計）</p>
      <p>採点用の回答 {state.cards.length} 件</p>
+     {!state.enabled&&<p role="alert">{state.disabledReason==="approval_expired"?"試験の承認期限が切れました。保存済みの記録は保持されています。":state.disabledReason==="disabled"?"試験は無効になっています。":"試験の承認設定を確認してください。"}</p>}
      <button disabled={busy||!state.enabled||state.active||!state.pending} onClick={()=>void start()}>一括試験を開始・再開</button>
      <button disabled={!busy} onClick={()=>{running.current=false}}>停止</button>
      {!state.pending&&<p>実行可能な項目はありません。欠測があれば合格ではありません。</p>}

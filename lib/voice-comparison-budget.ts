@@ -32,6 +32,20 @@ export function readApprovedBudget(raw:string|undefined, row:StoredBatch, person
   }
   return p;
 }
+/** UI readiness, never a substitute for the POST authorization check. */
+export function approvalAvailability(flag:string|undefined,raw:string|undefined,row:StoredBatch,now=Date.now()) {
+  if(flag!=="1")return "disabled";
+  if(!raw)return "approval_missing";
+  try {
+    const p=JSON.parse(raw);
+    if(!p || p.runId!==row.runId || !safeInt(p.expiresAt))return "approval_invalid";
+    if(p.expiresAt<=now)return "approval_expired";
+    // Validate all budget fields; actual persona is checked separately by GET and POST.
+    if(typeof p.personaSha256!=="string" || !p.personaSha256.trim())return "approval_invalid";
+    readApprovedBudget(raw,row,p.personaSha256,now);
+    return null;
+  }catch{return "approval_invalid";}
+}
 /** Deliberately conservative guard: UTF-8 length plus framing reserve, not provider tokenization.
  * Do not interpret this as a provider quota guarantee; actual usage is independently checked.
  */

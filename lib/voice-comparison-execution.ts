@@ -1,4 +1,4 @@
-import type { VoiceTrial, TrialState } from "./voice-comparison-plan.ts";
+import { isRetiredVoiceCandidate, type VoiceTrial, type TrialState } from "./voice-comparison-plan.ts";
 import type { ComparisonResult } from "./voice-comparison-provider.ts";
 
 export type TaskKind = "reply" | "analysis";
@@ -32,7 +32,7 @@ export async function executeNextVoiceAttempt(plan: readonly VoiceTrial[], store
   // Only analyze when this exact trial has a completed reply.
   let attempt: Attempt | undefined;
   for (const trial of plan) {
-    if (blocked.has(trial.provider)) continue;
+    if (isRetiredVoiceCandidate(trial.candidate) || blocked.has(trial.provider)) continue;
     const reply = snapshot.states[attemptId({trial,kind:"reply"})];
     const analysis = snapshot.states[attemptId({trial,kind:"analysis"})];
     if (reply === "succeeded" && (!analysis || analysis === "pending")) { attempt={trial,kind:"analysis"}; break; }

@@ -36,3 +36,13 @@ test("failed claim never invokes and uncertain response is not automatically rep
   assert.equal(await executeNextVoiceAttempt(plan,store,invoke),"idle");
   assert.equal(n,1);
 });
+test("retired candidate is not selected even when there are remaining calls",async()=>{
+  const plan=buildVoiceComparisonPlan(1).filter(t=>t.candidate==="cloudflare-qwen");
+  let calls=0;
+  const store:BatchStore={
+    async read(){return {states:{},blockedProviders:new Set(),remainingCalls:{gemini:1,groq:1,cloudflare:48}};},
+    async claim(){throw Error("retired claim");},async finish(){throw Error("retired finish");},async markUncertain(){throw Error("retired uncertain");}
+  };
+  assert.equal(await executeNextVoiceAttempt(plan,store,async()=>{calls++;return {status:200,outcome:"success"};}),"idle");
+  assert.equal(calls,0);
+});

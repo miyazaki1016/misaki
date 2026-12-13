@@ -1181,6 +1181,15 @@
       "vision_links": {
         "MISAKI-VISION-MEMORY": "実装"
       }
+    },
+    "278": {
+      "summary": "一括声テストの実接続失敗と安全停止",
+      "conclusion": "初回17返信全失敗・解析0。Qwen 8件410、GLM 8件約10秒/status nullと1件HTTP200ながら有効返信なし。承認期限切れ。旧結果・候補IDは保持し廃止モデルを再送しない。GLMの失敗分類を追加し予算は増やさない。実測成功・本番復旧は未判定。",
+      "evidence": [
+        "https://github.com/miyazaki1016/misaki/pull/278",
+        "https://github.com/miyazaki1016/misaki/issues/261",
+        "https://github.com/miyazaki1016/misaki/actions/runs/49171806908"
+      ]
     }
   }
 }

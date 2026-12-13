@@ -24,3 +24,19 @@ test("CAS admits one competing claim; pacing survives store instance changes; 42
 test("no configured budget means no calls; unsafe intervals rejected",()=>{
   assert.throws(()=>newStoredBatch("x",1,{gemini:{calls:1,intervalMs:0},groq:{calls:0,intervalMs:60000},cloudflare:{calls:0,intervalMs:60000}}));
 });
+test("retired candidate never claims; GLM timeout stops further provider requests and retains prior records",async()=>{
+ const plan=buildVoiceComparisonPlan(1),old=plan.find(t=>t.candidate==="cloudflare-qwen")!,glm=plan.find(t=>t.candidate==="cloudflare-glm")!;
+ let row=newStoredBatch("test",1,{gemini:{calls:0,intervalMs:60000},groq:{calls:0,intervalMs:60000},cloudflare:{calls:4,intervalMs:60000}});
+ row.states[old.id+":reply"]="failed";row.results[old.id+":reply"]={status:410,outcome:"failed"};row.spent.cloudflare=1;
+ let now=100000;
+ const repo:BatchRepository={async read(){return structuredClone(row)},async compareAndSet(rev,next){if(row.revision!==rev)return false;row=structuredClone(next);return true}};
+ const store=new DurableVoiceBatchStore(repo,()=>now);
+ const retired=plan.filter(t=>t.candidate==="cloudflare-qwen")[1];
+ assert.equal(await store.claim({trial:retired,kind:"reply"}),false);
+ assert.equal(row.spent.cloudflare,1);
+ assert.equal(await store.claim({trial:glm,kind:"reply"}),true);
+ await store.finish({trial:glm,kind:"reply"},{status:null,outcome:"failed",diagnostic:"timeout"});
+ now+=60000;
+ assert.equal(await store.claim({trial:plan.filter(t=>t.candidate==="cloudflare-glm")[1],kind:"reply"}),false);
+ assert.deepEqual(row.results[old.id+":reply"],{status:410,outcome:"failed"});
+});
