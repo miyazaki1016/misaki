@@ -484,3 +484,4 @@ PR #193 のDB変更5本が未適用。旧RPC撤去と登録確認時の期限切
 - 専用DB初回 run voice-20261212-initial rev35：17返信全失敗、解析0。Cloudflare Qwen 8件HTTP410（公式廃止2026-11-20）、GLM 8件約10秒/status null・1件200/入力4976/出力1200/合計6176/7568msだが有効返信なし。承認期限12/13 17:29 JST切れ。GLMの詳細原因は既存ログでは断定不能。
 - 旧Qwen候補IDと過去結果を保持し選択/claim/送信の3層で再送除外。GLM送信タイムアウト20秒（route上限25秒、出力上限1200と予算据置）、HTTP/timeout/length/reasoning-only/JSON失敗を区別、GLM timeout・HTTP410は提供元停止。承認切れ表示と開始無効化。ローカル声テスト24件成功、実APIなし。Cloudflare新Qwenは同一IDへ混ぜず別run・別予算で検討。公式 https://developers.cloudflare.com/workers-ai/models/qwen3-30b-a3b-fp8/ 。
 - 次：Draft最新HEADのCI・Museレビュー→所有者マージ承認→新承認・予算/候補確定、失敗17件は保持したまま安全な試験計画へ。本番・DB・秘密・課金・通常会話/記憶変更なし。診断 #272 は別案件。実測完了ではない。
+- Draft #279 初回HEAD a62d70d42259977fbbd9d81b3fe56af18d26d2e9：canonical 49172255327 の513件成功、tscでテストのspread引数型TS2556、build未実行。preflight 49172255334 は追加候補#278/#241を要求、原本確認とPR本文判断追加済み。テスト引数を明示型推論可能な形へ修正し、最新HEAD再検証待ち。

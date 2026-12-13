@@ -42,7 +42,7 @@ test("relationship analysis uses production evidence parser, not reply schema", 
 });
 test("GLM diagnostics distinguish timeout, retired HTTP model, length and reasoning-only output without leaking reasoning", async()=>{
   let calls=0;
-  const invoke=(mock:typeof fetch)=>runVoiceComparisonProvider("cloudflare-glm",input,credentials,async (...args)=>{calls++;return mock(...args);});
+  const invoke=(mock:typeof fetch)=>runVoiceComparisonProvider("cloudflare-glm",input,credentials,async (url,options)=>{calls++;return mock(url,options); });
   const timeout=await invoke(async()=>{throw new DOMException("private detail","TimeoutError");});
   assert.equal(timeout.diagnostic,"timeout"); assert.equal(timeout.status,null);
   const retired=await invoke(async()=>Response.json({}, {status:410}));
