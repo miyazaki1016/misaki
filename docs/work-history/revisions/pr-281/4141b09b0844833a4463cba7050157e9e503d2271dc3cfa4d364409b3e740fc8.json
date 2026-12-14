@@ -1,0 +1,527 @@
+{
+  "id": "pr-281",
+  "number": 281,
+  "title": "#261 GLM再試験のinternal routeと手動dispatchを追加",
+  "topics": [
+    "その他の開発"
+  ],
+  "purpose": "変更対象ファイルに関する開発。具体的な目的は原文・差分を確認",
+  "purpose_basis": "変更パスと表題による分類（意味の確定には原文を確認）",
+  "body": "#261 GLM再試験（Claude側実施）のinternal routeと手動dispatch\n\n承認済み設計（Issue #239 comment 7682572063 / 7682609085）に基づく実装。せいちゃん決定（2026-12-14）で実行もClaude側が担当する。\n\n## 対象ケース（state DB voice-20261212-initial から特定）\n- cap: daily/relevant/diverse（前回 HTTP 200・出力1,200トークン上限）\n- timeout-1: daily/standard/diverse（前回 約10秒タイムアウト）\n- timeout-2: action/standard/diverse（前回 約10秒タイムアウト）\n\n## 内容\n- `app/api/internal/glm-retest/route.ts` + `lib/glm-retest.ts`: 1POST=1ケース、ケースはサーバ側固定3件、maxTokensは1200/1800のみ、20秒タイムアウト（provider既存）。認証は既存MISAKI_DIAGNOSTIC_TOKEN＋コード内有効期限2026-12-16T14:00:00Z（以降404、env追加なし）。同一ケース・同一上限の再実行拒否（同一インスタンス内）、429で停止フラグ。返信本文は返さず長さのみ。DB書き込みなし（persona読み取りのみ）。\n- `lib/voice-comparison-provider.ts`: maxTokensオプション（既定1200で従来動作不変）とfinishReason露出を追加。\n- `.github/workflows/glm-retest-manual.yml` + `scripts/glm-retest-manual.mjs`: 手動dispatch（case, maxTokens）、secrets.MISAKI_DIAGNOSTIC_TOKEN使用、artifact保存、トークンはログに出さない。\n\n## 実行手順（マージ後）\n60秒以上間隔を空けて cap/1200 → timeout-1/1200 → timeout-2/1200 の順にdispatch。finish_lengthの場合のみ同ケースを1800で1回追加（別途承認）。429が出たら以降dispatchしない。最大6返信・解析0。\n\n## 検証\n新規5テスト、全526テスト成功、tsc成功。着手前照合はGLM再試験計画のREVIEW_RECORDED（run 49178721284）を再利用。\n\n\n<!-- history-preflight {\"decisions\": [{\"id\": \"pr-277\", \"decision\": \"extend\", \"reason\": \"声テスト一括比較のproviderとfixtureを再利用し、GLM再試験3ケース専用の実行経路を追加する\", \"evidence\": \"https://github.com/miyazaki1016/misaki/pull/277\"}, {\"id\": \"pr-279\", \"decision\": \"extend\", \"reason\": \"GLM 20秒化と失敗分類を前提に、その効果を測る再試験経路を追加する\", \"evidence\": \"https://github.com/miyazaki1016/misaki/pull/279\"}]} -->\n",
+  "snapshot_head": "8b195b2f3b10fa25723a9ce76a3010ceb51d007b",
+  "snapshot_consistent": true,
+  "head": "8b195b2f3b10fa25723a9ce76a3010ceb51d007b",
+  "base": "71fcabb8a3ac045b5fb28df4e6caa9f533f76f8a",
+  "base_ref": "main",
+  "head_ref": "feat/261-glm-retest",
+  "state": "merged",
+  "main_status": "mainに祖先コミットとして存在（機能受入・本番は別）",
+  "draft": false,
+  "merged_at": "2026-12-14T03:01:40Z",
+  "merge_commit_sha": "6aa0ec2a0d7b3556616392ba830e1f9c30155cc2",
+  "updated_at": "2026-12-14T03:01:40Z",
+  "code_facts": [
+    {
+      "file": ".github/workflows/glm-retest-manual.yml",
+      "kind": "テストの期待値・条件",
+      "expression": "# (hard-coded), after which it answers 404.",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b195b2f3b10fa25723a9ce76a3010ceb51d007b/.github/workflows/glm-retest-manual.yml"
+    },
+    {
+      "file": ".github/workflows/glm-retest-manual.yml",
+      "kind": "実行する検証コマンド",
+      "expression": "run: node scripts/glm-retest-manual.mjs",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b195b2f3b10fa25723a9ce76a3010ceb51d007b/.github/workflows/glm-retest-manual.yml"
+    },
+    {
+      "file": "app/api/internal/glm-retest/route.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "* Per-instance state is best-effort on serverless: it refuses a repeat",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b195b2f3b10fa25723a9ce76a3010ceb51d007b/app/api/internal/glm-retest/route.ts"
+    },
+    {
+      "file": "app/api/internal/glm-retest/route.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "* warm instance, but cannot guarantee it across instances. The caller",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b195b2f3b10fa25723a9ce76a3010ceb51d007b/app/api/internal/glm-retest/route.ts"
+    },
+    {
+      "file": "app/api/internal/glm-retest/route.ts",
+      "kind": "関数・クラス定義",
+      "expression": "export async function POST(request: Request) {",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b195b2f3b10fa25723a9ce76a3010ceb51d007b/app/api/internal/glm-retest/route.ts"
+    },
+    {
+      "file": "app/api/internal/glm-retest/route.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!expected || expected.length < 32 || !cloudflareToken || !cloudflareAccount",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b195b2f3b10fa25723a9ce76a3010ceb51d007b/app/api/internal/glm-retest/route.ts"
+    },
+    {
+      "file": "app/api/internal/glm-retest/route.ts",
+      "kind": "DB・ストレージ操作の呼出し",
+      "expression": "const a = Buffer.from(actual);",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b195b2f3b10fa25723a9ce76a3010ceb51d007b/app/api/internal/glm-retest/route.ts"
+    },
+    {
+      "file": "app/api/internal/glm-retest/route.ts",
+      "kind": "DB・ストレージ操作の呼出し",
+      "expression": "const b = Buffer.from(`Bearer ${expected}`);",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b195b2f3b10fa25723a9ce76a3010ceb51d007b/app/api/internal/glm-retest/route.ts"
+    },
+    {
+      "file": "app/api/internal/glm-retest/route.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (a.length !== b.length || !timingSafeEqual(a, b)) return json({ error: \"unauthorized\" }, 401);",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b195b2f3b10fa25723a9ce76a3010ceb51d007b/app/api/internal/glm-retest/route.ts"
+    },
+    {
+      "file": "app/api/internal/glm-retest/route.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!(caseId in glmRetestCases) || !glmRetestMaxTokens.includes(maxTokens)) {",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b195b2f3b10fa25723a9ce76a3010ceb51d007b/app/api/internal/glm-retest/route.ts"
+    },
+    {
+      "file": "app/api/internal/glm-retest/route.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (quotaStopped) return json({ error: \"quota_stopped\" }, 409);",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b195b2f3b10fa25723a9ce76a3010ceb51d007b/app/api/internal/glm-retest/route.ts"
+    },
+    {
+      "file": "app/api/internal/glm-retest/route.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (executed.has(stateKey)) return json({ error: \"already_executed\" }, 409);",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b195b2f3b10fa25723a9ce76a3010ceb51d007b/app/api/internal/glm-retest/route.ts"
+    },
+    {
+      "file": "app/api/internal/glm-retest/route.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!persona) return json({ error: \"persona_unavailable\" }, 503);",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b195b2f3b10fa25723a9ce76a3010ceb51d007b/app/api/internal/glm-retest/route.ts"
+    },
+    {
+      "file": "app/api/internal/glm-retest/route.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (result.outcome === \"quota_stop\") quotaStopped = true;",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b195b2f3b10fa25723a9ce76a3010ceb51d007b/app/api/internal/glm-retest/route.ts"
+    },
+    {
+      "file": "lib/glm-retest.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "export const GLM_RETEST_EXPIRES_AT_UTC = \"2026-12-16T14:00:00Z\";",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b195b2f3b10fa25723a9ce76a3010ceb51d007b/lib/glm-retest.ts"
+    },
+    {
+      "file": "lib/glm-retest.ts",
+      "kind": "関数・クラス定義",
+      "expression": "export function isGlmRetestWindowOpen(nowMs: number) {",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b195b2f3b10fa25723a9ce76a3010ceb51d007b/lib/glm-retest.ts"
+    },
+    {
+      "file": "lib/glm-retest.ts",
+      "kind": "関数・クラス定義",
+      "expression": "export async function runGlmRetestCase(",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b195b2f3b10fa25723a9ce76a3010ceb51d007b/lib/glm-retest.ts"
+    },
+    {
+      "file": "scripts/glm-retest-manual.mjs",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!token || !caseId || !maxTokens) {",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b195b2f3b10fa25723a9ce76a3010ceb51d007b/scripts/glm-retest-manual.mjs"
+    },
+    {
+      "file": "scripts/glm-retest-manual.mjs",
+      "kind": "HTTP要求",
+      "expression": "const response = await fetch(url, {",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b195b2f3b10fa25723a9ce76a3010ceb51d007b/scripts/glm-retest-manual.mjs"
+    },
+    {
+      "file": "scripts/glm-retest-manual.mjs",
+      "kind": "条件分岐・閾値",
+      "expression": "if (process.env.GITHUB_STEP_SUMMARY) {",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b195b2f3b10fa25723a9ce76a3010ceb51d007b/scripts/glm-retest-manual.mjs"
+    },
+    {
+      "file": "scripts/glm-retest-manual.mjs",
+      "kind": "条件分岐・閾値",
+      "expression": "if (result.outcome === \"quota_stop\") {",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b195b2f3b10fa25723a9ce76a3010ceb51d007b/scripts/glm-retest-manual.mjs"
+    },
+    {
+      "file": "tests/glm-retest.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "import assert from \"node:assert/strict\";",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b195b2f3b10fa25723a9ce76a3010ceb51d007b/tests/glm-retest.test.ts"
+    },
+    {
+      "file": "tests/glm-retest.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "import { test } from \"node:test\";",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b195b2f3b10fa25723a9ce76a3010ceb51d007b/tests/glm-retest.test.ts"
+    },
+    {
+      "file": "tests/glm-retest.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "test(\"cases are the fixed 3 from the initial run\", () => {",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b195b2f3b10fa25723a9ce76a3010ceb51d007b/tests/glm-retest.test.ts"
+    },
+    {
+      "file": "tests/glm-retest.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "assert.deepEqual(glmRetestCases.cap,",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b195b2f3b10fa25723a9ce76a3010ceb51d007b/tests/glm-retest.test.ts"
+    },
+    {
+      "file": "tests/glm-retest.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "assert.equal(glmRetestCases[\"timeout-1\"].scenario, \"daily\");",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b195b2f3b10fa25723a9ce76a3010ceb51d007b/tests/glm-retest.test.ts"
+    },
+    {
+      "file": "tests/glm-retest.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "assert.equal(glmRetestCases[\"timeout-2\"].scenario, \"action\");",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b195b2f3b10fa25723a9ce76a3010ceb51d007b/tests/glm-retest.test.ts"
+    },
+    {
+      "file": "tests/glm-retest.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "test(\"expiry boundary\", () => {",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b195b2f3b10fa25723a9ce76a3010ceb51d007b/tests/glm-retest.test.ts"
+    },
+    {
+      "file": "tests/glm-retest.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "assert.equal(isGlmRetestWindowOpen(expiry - 1), true);",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b195b2f3b10fa25723a9ce76a3010ceb51d007b/tests/glm-retest.test.ts"
+    },
+    {
+      "file": "tests/glm-retest.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "assert.equal(isGlmRetestWindowOpen(expiry), false);",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b195b2f3b10fa25723a9ce76a3010ceb51d007b/tests/glm-retest.test.ts"
+    },
+    {
+      "file": "tests/glm-retest.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "test(\"cap case at 1200 sends max_tokens and reports finish_length without reply text\", async () => {",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b195b2f3b10fa25723a9ce76a3010ceb51d007b/tests/glm-retest.test.ts"
+    },
+    {
+      "file": "tests/glm-retest.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "assert.equal(body.max_tokens, 1200);",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b195b2f3b10fa25723a9ce76a3010ceb51d007b/tests/glm-retest.test.ts"
+    },
+    {
+      "file": "tests/glm-retest.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "assert.equal(body.model, \"@cf/zai-org/glm-4.7-flash\");",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b195b2f3b10fa25723a9ce76a3010ceb51d007b/tests/glm-retest.test.ts"
+    }
+  ],
+  "files": [
+    {
+      "path": ".github/workflows/glm-retest-manual.yml",
+      "status": "modified",
+      "additions": 50,
+      "deletions": 0,
+      "patch": "diff --git a/.github/workflows/glm-retest-manual.yml b/.github/workflows/glm-retest-manual.yml\nnew file mode 100644\nindex 00000000..7bd20b56\n--- /dev/null\n+++ b/.github/workflows/glm-retest-manual.yml\n@@ -0,0 +1,50 @@\n+name: GLM retest (manual, one case)\n+# GLM retest (Issue #261), approved 2026-12-14. Dispatch once per case,\n+# at least 60s apart: cap/1200, timeout-1/1200, timeout-2/1200.\n+# A 1800 rerun is only for a finish_length case, with separate approval.\n+# Stop dispatching after any 429. The route expires 2026-12-16T14:00:00Z\n+# (hard-coded), after which it answers 404.\n+on:\n+  workflow_dispatch:\n+    inputs:\n+      case:\n+        description: Retest case\n+        type: choice\n+        options: ['cap', 'timeout-1', 'timeout-2']\n+        required: true\n+      maxTokens:\n+        description: Output token cap\n+        type: choice\n+        options: ['1200', '1800']\n+        required: true\n+permissions:\n+  contents: read\n+concurrency:\n+  group: glm-retest-manual\n+  cancel-in-progress: false\n+jobs:\n+  retest:\n+    if: github.ref == 'refs/heads/main' && github.run_attempt == 1\n+    runs-on: ubuntu-latest\n+    timeout-minutes: 5\n+    steps:\n+      - uses: actions/checkout@v4\n+        with:\n+          persist-credentials: false\n+      - uses: actions/setup-node@v4\n+        with:\n+          node-version: '22'\n+      - name: Run one GLM retest case against production route\n+        env:\n+          MISAKI_DIAGNOSTIC_TOKEN: ${{ secrets.MISAKI_DIAGNOSTIC_TOKEN }}\n+          GLM_CASE: ${{ inputs.case }}\n+          GLM_MAX_TOKENS: ${{ inputs.maxTokens }}\n+        run: node scripts/glm-retest-manual.mjs\n+      - name: Store retest result\n+        if: always()\n+        uses: actions/upload-artifact@v4\n+        with:\n+          name: glm-retest-${{ inputs.case }}-${{ inputs.maxTokens }}-result\n+          path: glm-retest-results.json\n+          if-no-files-found: ignore\n+          retention-days: 14\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b195b2f3b10fa25723a9ce76a3010ceb51d007b/.github/workflows/glm-retest-manual.yml",
+      "source": {
+        "path": ".github/workflows/glm-retest-manual.yml",
+        "coverage": "全文",
+        "text": "name: GLM retest (manual, one case)\n# GLM retest (Issue #261), approved 2026-12-14. Dispatch once per case,\n# at least 60s apart: cap/1200, timeout-1/1200, timeout-2/1200.\n# A 1800 rerun is only for a finish_length case, with separate approval.\n# Stop dispatching after any 429. The route expires 2026-12-16T14:00:00Z\n# (hard-coded), after which it answers 404.\non:\n  workflow_dispatch:\n    inputs:\n      case:\n        description: Retest case\n        type: choice\n        options: ['cap', 'timeout-1', 'timeout-2']\n        required: true\n      maxTokens:\n        description: Output token cap\n        type: choice\n        options: ['1200', '1800']\n        required: true\npermissions:\n  contents: read\nconcurrency:\n  group: glm-retest-manual\n  cancel-in-progress: false\njobs:\n  retest:\n    if: github.ref == 'refs/heads/main' && github.run_attempt == 1\n    runs-on: ubuntu-latest\n    timeout-minutes: 5\n    steps:\n      - uses: actions/checkout@v4\n        with:\n          persist-credentials: false\n      - uses: actions/setup-node@v4\n        with:\n          node-version: '22'\n      - name: Run one GLM retest case against production route\n        env:\n          MISAKI_DIAGNOSTIC_TOKEN: ${{ secrets.MISAKI_DIAGNOSTIC_TOKEN }}\n          GLM_CASE: ${{ inputs.case }}\n          GLM_MAX_TOKENS: ${{ inputs.maxTokens }}\n        run: node scripts/glm-retest-manual.mjs\n      - name: Store retest result\n        if: always()\n        uses: actions/upload-artifact@v4\n        with:\n          name: glm-retest-${{ inputs.case }}-${{ inputs.maxTokens }}-result\n          path: glm-retest-results.json\n          if-no-files-found: ignore\n          retention-days: 14\n",
+        "sha256": "07f89de7c08e5222167290e288a2a7cdba3b0d8898e7c80cc6503da60cacacbe"
+      }
+    },
+    {
+      "path": "app/api/internal/glm-retest/route.ts",
+      "status": "modified",
+      "additions": 65,
+      "deletions": 0,
+      "patch": "diff --git a/app/api/internal/glm-retest/route.ts b/app/api/internal/glm-retest/route.ts\nnew file mode 100644\nindex 00000000..966cb859\n--- /dev/null\n+++ b/app/api/internal/glm-retest/route.ts\n@@ -0,0 +1,65 @@\n+import { timingSafeEqual } from \"node:crypto\";\n+import { createServerSupabase } from \"../../../../lib/canonical-state\";\n+import {\n+  glmRetestCases, glmRetestMaxTokens, isGlmRetestWindowOpen, runGlmRetestCase,\n+  type GlmRetestCaseId, type GlmRetestMaxTokens,\n+} from \"../../../../lib/glm-retest\";\n+import { loadGlobalPersonaForEvaluation } from \"../../../../lib/persona/persona-store\";\n+\n+export const runtime = \"nodejs\";\n+export const maxDuration = 60;\n+const json = (data: object, status = 200) =>\n+  Response.json(data, { status, headers: { \"Cache-Control\": \"no-store\" } });\n+\n+/**\n+ * GLM retest (Issue #261), approved 2026-12-14. One POST runs one fixed\n+ * case at one token cap (20s timeout in the provider). Gated by\n+ * MISAKI_DIAGNOSTIC_TOKEN plus a hard-coded expiry\n+ * (GLM_RETEST_EXPIRES_AT_UTC in lib/glm-retest.ts). No DB writes:\n+ * persona is a read, reply text is never returned (length only).\n+ *\n+ * Per-instance state is best-effort on serverless: it refuses a repeat\n+ * of the same case+cap and latches a stop after any 429 on the same\n+ * warm instance, but cannot guarantee it across instances. The caller\n+ * must still follow the approved plan (60s intervals, max 6 replies,\n+ * 1,800 only after finish_length with separate approval, stop on 429).\n+ */\n+const executed = new Set<string>();\n+let quotaStopped = false;\n+\n+export async function POST(request: Request) {\n+  const expected = process.env.MISAKI_DIAGNOSTIC_TOKEN?.trim();\n+  const cloudflareToken = process.env.CLOUDFLARE_WORKERS_AI_TOKEN?.trim();\n+  const cloudflareAccount = process.env.CLOUDFLARE_ACCOUNT_ID?.trim();\n+  if (!expected || expected.length < 32 || !cloudflareToken || !cloudflareAccount\n+      || !isGlmRetestWindowOpen(Date.now())) {\n+    return json({ error: \"disabled\" }, 404);\n+  }\n+  const actual = request.headers.get(\"authorization\") ?? \"\";\n+  const a = Buffer.from(actual);\n+  const b = Buffer.from(`Bearer ${expected}`);\n+  if (a.length !== b.length || !timingSafeEqual(a, b)) return json({ error: \"unauthorized\" }, 401);\n+\n+  const params = new URL(request.url).searchParams;\n+  const caseId = params.get(\"case\") as GlmRetestCaseId;\n+  const maxTokens = Number(params.get(\"maxTokens\")) as GlmRetestMaxTokens;\n+  if (!(caseId in glmRetestCases) || !glmRetestMaxTokens.includes(maxTokens)) {\n+    return json({ error: \"invalid_case_or_max_tokens\" }, 400);\n+  }\n+  if (quotaStopped) return json({ error: \"quota_stopped\" }, 409);\n+  const stateKey = `${caseId}:${maxTokens}`;\n+  if (executed.has(stateKey)) return json({ error: \"already_executed\" }, 409);\n+  executed.add(stateKey);\n+\n+  try {\n+    const persona = await loadGlobalPersonaForEvaluation(createServerSupabase(), \"1.0.0\", \"chat\");\n+    if (!persona) return json({ error: \"persona_unavailable\" }, 503);\n+    const result = await runGlmRetestCase(caseId, maxTokens, persona,\n+      { cloudflareToken, cloudflareAccount });\n+    if (result.outcome === \"quota_stop\") quotaStopped = true;\n+    console.log(\"GLM_RETEST\", result);\n+    return json(result);\n+  } catch {\n+    return json({ error: \"glm_retest_unavailable\" }, 503);\n+  }\n+}\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b195b2f3b10fa25723a9ce76a3010ceb51d007b/app/api/internal/glm-retest/route.ts",
+      "source": {
+        "path": "app/api/internal/glm-retest/route.ts",
+        "coverage": "全文",
+        "text": "import { timingSafeEqual } from \"node:crypto\";\nimport { createServerSupabase } from \"../../../../lib/canonical-state\";\nimport {\n  glmRetestCases, glmRetestMaxTokens, isGlmRetestWindowOpen, runGlmRetestCase,\n  type GlmRetestCaseId, type GlmRetestMaxTokens,\n} from \"../../../../lib/glm-retest\";\nimport { loadGlobalPersonaForEvaluation } from \"../../../../lib/persona/persona-store\";\n\nexport const runtime = \"nodejs\";\nexport const maxDuration = 60;\nconst json = (data: object, status = 200) =>\n  Response.json(data, { status, headers: { \"Cache-Control\": \"no-store\" } });\n\n/**\n * GLM retest (Issue #261), approved 2026-12-14. One POST runs one fixed\n * case at one token cap (20s timeout in the provider). Gated by\n * MISAKI_DIAGNOSTIC_TOKEN plus a hard-coded expiry\n * (GLM_RETEST_EXPIRES_AT_UTC in lib/glm-retest.ts). No DB writes:\n * persona is a read, reply text is never returned (length only).\n *\n * Per-instance state is best-effort on serverless: it refuses a repeat\n * of the same case+cap and latches a stop after any 429 on the same\n * warm instance, but cannot guarantee it across instances. The caller\n * must still follow the approved plan (60s intervals, max 6 replies,\n * 1,800 only after finish_length with separate approval, stop on 429).\n */\nconst executed = new Set<string>();\nlet quotaStopped = false;\n\nexport async function POST(request: Request) {\n  const expected = process.env.MISAKI_DIAGNOSTIC_TOKEN?.trim();\n  const cloudflareToken = process.env.CLOUDFLARE_WORKERS_AI_TOKEN?.trim();\n  const cloudflareAccount = process.env.CLOUDFLARE_ACCOUNT_ID?.trim();\n  if (!expected || expected.length < 32 || !cloudflareToken || !cloudflareAccount\n      || !isGlmRetestWindowOpen(Date.now())) {\n    return json({ error: \"disabled\" }, 404);\n  }\n  const actual = request.headers.get(\"authorization\") ?? \"\";\n  const a = Buffer.from(actual);\n  const b = Buffer.from(`Bearer ${expected}`);\n  if (a.length !== b.length || !timingSafeEqual(a, b)) return json({ error: \"unauthorized\" }, 401);\n\n  const params = new URL(request.url).searchParams;\n  const caseId = params.get(\"case\") as GlmRetestCaseId;\n  const maxTokens = Number(params.get(\"maxTokens\")) as GlmRetestMaxTokens;\n  if (!(caseId in glmRetestCases) || !glmRetestMaxTokens.includes(maxTokens)) {\n    return json({ error: \"invalid_case_or_max_tokens\" }, 400);\n  }\n  if (quotaStopped) return json({ error: \"quota_stopped\" }, 409);\n  const stateKey = `${caseId}:${maxTokens}`;\n  if (executed.has(stateKey)) return json({ error: \"already_executed\" }, 409);\n  executed.add(stateKey);\n\n  try {\n    const persona = await loadGlobalPersonaForEvaluation(createServerSupabase(), \"1.0.0\", \"chat\");\n    if (!persona) return json({ error: \"persona_unavailable\" }, 503);\n    const result = await runGlmRetestCase(caseId, maxTokens, persona,\n      { cloudflareToken, cloudflareAccount });\n    if (result.outcome === \"quota_stop\") quotaStopped = true;\n    console.log(\"GLM_RETEST\", result);\n    return json(result);\n  } catch {\n    return json({ error: \"glm_retest_unavailable\" }, 503);\n  }\n}\n",
+        "sha256": "9dc10354a823408b27025f0b8bbf0c92d6ada56d2ec09146c586e0fe2c2a206c"
+      }
+    },
+    {
+      "path": "lib/glm-retest.ts",
+      "status": "modified",
+      "additions": 83,
+      "deletions": 0,
+      "patch": "diff --git a/lib/glm-retest.ts b/lib/glm-retest.ts\nnew file mode 100644\nindex 00000000..0fb8930b\n--- /dev/null\n+++ b/lib/glm-retest.ts\n@@ -0,0 +1,83 @@\n+import { buildVoiceComparisonInput, type VoicePrompt } from \"./voice-comparison-input.ts\";\n+import { runVoiceComparisonProvider } from \"./voice-comparison-provider.ts\";\n+\n+/**\n+ * GLM retest (Issue #261), approved design 2026-12-14 (Issue #239\n+ * comment 7682572063). The initial voice run (voice-20261212-initial)\n+ * failed all 9 Cloudflare GLM replies: 1 hit the 1,200-token output cap\n+ * (daily/relevant/diverse, HTTP 200, outputTokens 1200) and 8 timed out\n+ * at the then 10s limit. PR #279 raised the GLM timeout to 20s.\n+ *\n+ * Retest scope is fixed server-side to exactly 3 of those cases:\n+ * the output-cap case plus two representative timeout cases. Each runs\n+ * once at 20s / 1,200 tokens; only a finish_length result may be rerun\n+ * once at 20s / 1,800 tokens (separate approval). Max 6 replies, no\n+ * analysis, stop on 429. Inputs are the same synthetic fixtures as the\n+ * initial run; no real conversation, memory, or DB writes.\n+ *\n+ * Hard-coded expiry so the route closes itself without env changes.\n+ */\n+export const GLM_RETEST_EXPIRES_AT_UTC = \"2026-12-16T14:00:00Z\";\n+export function isGlmRetestWindowOpen(nowMs: number) {\n+  return nowMs < Date.parse(GLM_RETEST_EXPIRES_AT_UTC);\n+}\n+\n+export const glmRetestCases = {\n+  cap: { scenario: \"daily\", prompt: \"relevant\", load: \"diverse\", priorFailure: \"finish_length\" },\n+  \"timeout-1\": { scenario: \"daily\", prompt: \"standard\", load: \"diverse\", priorFailure: \"timeout\" },\n+  \"timeout-2\": { scenario: \"action\", prompt: \"standard\", load: \"diverse\", priorFailure: \"timeout\" },\n+} as const;\n+export type GlmRetestCaseId = keyof typeof glmRetestCases;\n+export const glmRetestMaxTokens = [1200, 1800] as const;\n+export type GlmRetestMaxTokens = typeof glmRetestMaxTokens[number];\n+\n+export type GlmRetestResult = {\n+  caseId: GlmRetestCaseId;\n+  scenario: string;\n+  prompt: VoicePrompt;\n+  load: string;\n+  priorFailure: string;\n+  maxTokens: GlmRetestMaxTokens;\n+  startedAt: string;\n+  status: number | null;\n+  category: string | null;\n+  outcome: \"success\" | \"failed\" | \"quota_stop\" | \"not_configured\";\n+  finishReason: string | null;\n+  latencyMs: number;\n+  usage: { inputTokens: number | null; outputTokens: number | null; reasoningTokens: number | null; totalTokens: number | null };\n+  replyLength: number | null;\n+};\n+\n+export async function runGlmRetestCase(\n+  caseId: GlmRetestCaseId,\n+  maxTokens: GlmRetestMaxTokens,\n+  persona: string,\n+  credentials: { cloudflareToken?: string; cloudflareAccount?: string },\n+  requestFetch: typeof fetch = fetch,\n+): Promise<GlmRetestResult> {\n+  const spec = glmRetestCases[caseId];\n+  const { input } = buildVoiceComparisonInput(persona, spec.scenario, spec.prompt, spec.load);\n+  const startedAt = new Date().toISOString();\n+  const r = await runVoiceComparisonProvider(\"cloudflare-glm\", input, credentials, requestFetch, { maxTokens });\n+  return {\n+    caseId,\n+    scenario: spec.scenario,\n+    prompt: spec.prompt,\n+    load: spec.load,\n+    priorFailure: spec.priorFailure,\n+    maxTokens,\n+    startedAt,\n+    status: r.status,\n+    category: r.diagnostic ?? null,\n+    outcome: r.status === 429 ? \"quota_stop\" : r.outcome,\n+    finishReason: r.finishReason ?? null,\n+    latencyMs: r.latencyMs,\n+    usage: {\n+      inputTokens: r.inputTokens,\n+      outputTokens: r.outputTokens,\n+      reasoningTokens: r.reasoningTokens,\n+      totalTokens: r.totalTokens,\n+    },\n+    replyLength: r.text ? r.text.length : null,\n+  };\n+}\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b195b2f3b10fa25723a9ce76a3010ceb51d007b/lib/glm-retest.ts",
+      "source": {
+        "path": "lib/glm-retest.ts",
+        "coverage": "全文",
+        "text": "import { buildVoiceComparisonInput, type VoicePrompt } from \"./voice-comparison-input.ts\";\nimport { runVoiceComparisonProvider } from \"./voice-comparison-provider.ts\";\n\n/**\n * GLM retest (Issue #261), approved design 2026-12-14 (Issue #239\n * comment 7682572063). The initial voice run (voice-20261212-initial)\n * failed all 9 Cloudflare GLM replies: 1 hit the 1,200-token output cap\n * (daily/relevant/diverse, HTTP 200, outputTokens 1200) and 8 timed out\n * at the then 10s limit. PR #279 raised the GLM timeout to 20s.\n *\n * Retest scope is fixed server-side to exactly 3 of those cases:\n * the output-cap case plus two representative timeout cases. Each runs\n * once at 20s / 1,200 tokens; only a finish_length result may be rerun\n * once at 20s / 1,800 tokens (separate approval). Max 6 replies, no\n * analysis, stop on 429. Inputs are the same synthetic fixtures as the\n * initial run; no real conversation, memory, or DB writes.\n *\n * Hard-coded expiry so the route closes itself without env changes.\n */\nexport const GLM_RETEST_EXPIRES_AT_UTC = \"2026-12-16T14:00:00Z\";\nexport function isGlmRetestWindowOpen(nowMs: number) {\n  return nowMs < Date.parse(GLM_RETEST_EXPIRES_AT_UTC);\n}\n\nexport const glmRetestCases = {\n  cap: { scenario: \"daily\", prompt: \"relevant\", load: \"diverse\", priorFailure: \"finish_length\" },\n  \"timeout-1\": { scenario: \"daily\", prompt: \"standard\", load: \"diverse\", priorFailure: \"timeout\" },\n  \"timeout-2\": { scenario: \"action\", prompt: \"standard\", load: \"diverse\", priorFailure: \"timeout\" },\n} as const;\nexport type GlmRetestCaseId = keyof typeof glmRetestCases;\nexport const glmRetestMaxTokens = [1200, 1800] as const;\nexport type GlmRetestMaxTokens = typeof glmRetestMaxTokens[number];\n\nexport type GlmRetestResult = {\n  caseId: GlmRetestCaseId;\n  scenario: string;\n  prompt: VoicePrompt;\n  load: string;\n  priorFailure: string;\n  maxTokens: GlmRetestMaxTokens;\n  startedAt: string;\n  status: number | null;\n  category: string | null;\n  outcome: \"success\" | \"failed\" | \"quota_stop\" | \"not_configured\";\n  finishReason: string | null;\n  latencyMs: number;\n  usage: { inputTokens: number | null; outputTokens: number | null; reasoningTokens: number | null; totalTokens: number | null };\n  replyLength: number | null;\n};\n\nexport async function runGlmRetestCase(\n  caseId: GlmRetestCaseId,\n  maxTokens: GlmRetestMaxTokens,\n  persona: string,\n  credentials: { cloudflareToken?: string; cloudflareAccount?: string },\n  requestFetch: typeof fetch = fetch,\n): Promise<GlmRetestResult> {\n  const spec = glmRetestCases[caseId];\n  const { input } = buildVoiceComparisonInput(persona, spec.scenario, spec.prompt, spec.load);\n  const startedAt = new Date().toISOString();\n  const r = await runVoiceComparisonProvider(\"cloudflare-glm\", input, credentials, requestFetch, { maxTokens });\n  return {\n    caseId,\n    scenario: spec.scenario,\n    prompt: spec.prompt,\n    load: spec.load,\n    priorFailure: spec.priorFailure,\n    maxTokens,\n    startedAt,\n    status: r.status,\n    category: r.diagnostic ?? null,\n    outcome: r.status === 429 ? \"quota_stop\" : r.outcome,\n    finishReason: r.finishReason ?? null,\n    latencyMs: r.latencyMs,\n    usage: {\n      inputTokens: r.inputTokens,\n      outputTokens: r.outputTokens,\n      reasoningTokens: r.reasoningTokens,\n      totalTokens: r.totalTokens,\n    },\n    replyLength: r.text ? r.text.length : null,\n  };\n}\n",
+        "sha256": "704443faaabfa49fb380726e4aa6ee877b7420c29955a7e3a2b7bcfe88fbadeb"
+      }
+    },
+    {
+      "path": "lib/voice-comparison-provider.ts",
+      "status": "modified",
+      "additions": 5,
+      "deletions": 2,
+      "patch": "diff --git a/lib/voice-comparison-provider.ts b/lib/voice-comparison-provider.ts\nindex 11b8406e..5bc1b769 100644\n--- a/lib/voice-comparison-provider.ts\n+++ b/lib/voice-comparison-provider.ts\n@@ -17,6 +17,7 @@ export type ComparisonResult = {\n   outputTokens: number | null; reasoningTokens: number | null; totalTokens: number | null;\n   retryAfter: string | null; outcome: \"success\" | \"failed\" | \"not_configured\";\n   text: string | null;\n+  finishReason?: string | null;\n   diagnostic?: \"retired_model\" | \"timeout\" | \"transport_error\" | \"http_error\" | \"finish_length\" | \"finish_other\" | \"reasoning_only\" | \"invalid_json\" | \"invalid_content\";\n };\n const count = (v: unknown) => typeof v === \"number\" && Number.isSafeInteger(v) && v >= 0 ? v : null;\n@@ -24,7 +25,8 @@ const safeText = (v: unknown) => typeof v === \"string\" && v.trim() && !/<\\/?thin\n \n /** Single attempt only; the caller must enforce durable provider budgets before dispatch. */\n export async function runVoiceComparisonProvider(candidate: VoiceTrial[\"candidate\"], input: ComparisonInput,\n-  credentials: Credentials, requestFetch: typeof fetch = fetch): Promise<ComparisonResult> {\n+  credentials: Credentials, requestFetch: typeof fetch = fetch,\n+  options: { maxTokens?: number } = {}): Promise<ComparisonResult> {\n   const start = performance.now();\n   const result: ComparisonResult = { status: null, latencyMs: 0, inputTokens: null, outputTokens: null,\n     reasoningTokens: null, totalTokens: null, retryAfter: null, outcome: \"failed\", text: null };\n@@ -59,7 +61,7 @@ export async function runVoiceComparisonProvider(candidate: VoiceTrial[\"candidat\n           { role: \"system\", content: input.systemInstruction },\n           ...input.contents.map(({role, parts}) => ({ role: role === \"model\" ? \"assistant\" : \"user\", content: parts.map(p => p.text).join(\"\\n\") })),\n           { role: \"user\", content: input.userText },\n-        ], response_format: { type: \"json_object\" }, ...(cloudflare ? { max_tokens: 1200 } : { max_completion_tokens: 1200 }),\n+        ], response_format: { type: \"json_object\" }, ...(cloudflare ? { max_tokens: options.maxTokens ?? 1200 } : { max_completion_tokens: options.maxTokens ?? 1200 }),\n           ...(candidate === \"groq-a\" ? { reasoning_effort: \"none\", reasoning_format: \"hidden\" } :\n             candidate === \"groq-b\" ? { reasoning_effort: \"low\", include_reasoning: false } : {}) }),\n       });\n@@ -72,6 +74,7 @@ export async function runVoiceComparisonProvider(candidate: VoiceTrial[\"candidat\n       result.reasoningTokens = count(data?.usage?.completion_tokens_details?.reasoning_tokens);\n       result.totalTokens = count(data?.usage?.total_tokens);\n       const choice = data?.choices?.[0];\n+      result.finishReason = typeof choice?.finish_reason === \"string\" ? choice.finish_reason : null;\n       result.text = choice?.finish_reason === \"stop\" ? safeText(choice?.message?.content) : null;\n       if (!result.text) {\n         if (choice?.finish_reason === \"length\") result.diagnostic = \"finish_length\";\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b195b2f3b10fa25723a9ce76a3010ceb51d007b/lib/voice-comparison-provider.ts",
+      "source": {
+        "path": "lib/voice-comparison-provider.ts",
+        "coverage": "全文",
+        "text": "import { GEMINI_CHAT_MODEL, generateGeminiJson, type GeminiJsonRequest } from \"./gemini-json-generator.ts\";\nimport { isRetiredVoiceCandidate, type VoiceTrial } from \"./voice-comparison-plan.ts\";\nimport { parseRelationshipEvidenceResponse, relationshipEvidenceRequest } from \"./relationship-analyzer-v1.ts\";\nimport type { Turn } from \"./relationship-engine-v1.ts\";\n\nexport type ComparisonInput = Pick<GeminiJsonRequest, \"systemInstruction\" | \"contents\" | \"userText\" | \"responseSchema\">;\ntype Credentials = { gemini?: string; groq?: string; cloudflareToken?: string; cloudflareAccount?: string };\nexport const comparisonModels = {\n  gemini: GEMINI_CHAT_MODEL,\n  \"groq-a\": \"qwen/qwen3.8-27b\",\n  \"groq-b\": \"openai/gpt-oss-120b\",\n  \"cloudflare-glm\": \"@cf/zai-org/glm-4.7-flash\",\n  \"cloudflare-qwen\": \"@cf/qwen/qwen3-30b-a3b-fp8\",\n} as const;\nexport type ComparisonResult = {\n  status: number | null; latencyMs: number; inputTokens: number | null;\n  outputTokens: number | null; reasoningTokens: number | null; totalTokens: number | null;\n  retryAfter: string | null; outcome: \"success\" | \"failed\" | \"not_configured\";\n  text: string | null;\n  finishReason?: string | null;\n  diagnostic?: \"retired_model\" | \"timeout\" | \"transport_error\" | \"http_error\" | \"finish_length\" | \"finish_other\" | \"reasoning_only\" | \"invalid_json\" | \"invalid_content\";\n};\nconst count = (v: unknown) => typeof v === \"number\" && Number.isSafeInteger(v) && v >= 0 ? v : null;\nconst safeText = (v: unknown) => typeof v === \"string\" && v.trim() && !/<\\/?think(?:ing)?\\b/i.test(v) ? v : null;\n\n/** Single attempt only; the caller must enforce durable provider budgets before dispatch. */\nexport async function runVoiceComparisonProvider(candidate: VoiceTrial[\"candidate\"], input: ComparisonInput,\n  credentials: Credentials, requestFetch: typeof fetch = fetch,\n  options: { maxTokens?: number } = {}): Promise<ComparisonResult> {\n  const start = performance.now();\n  const result: ComparisonResult = { status: null, latencyMs: 0, inputTokens: null, outputTokens: null,\n    reasoningTokens: null, totalTokens: null, retryAfter: null, outcome: \"failed\", text: null };\n  const finish = () => ({ ...result, latencyMs: Math.max(0, Math.round(performance.now() - start)) });\n  if (isRetiredVoiceCandidate(candidate)) { result.diagnostic = \"retired_model\"; return finish(); }\n  try {\n    if (candidate === \"gemini\") {\n      if (!credentials.gemini) { result.outcome = \"not_configured\"; return finish(); }\n      const response = await generateGeminiJson({ ...input, apiKey: credentials.gemini,\n        requestFetch, maxOutputTokens: 1200, timeoutMs: 10_000, totalTimeoutMs: 10_000, transientRetryDelaysMs: [], timeoutRetryDelaysMs: [],\n        classifyTransportFailures: true, telemetrySink: row => {\n          result.status = row.http_status; result.inputTokens = row.prompt_tokens;\n          result.outputTokens = row.candidate_tokens; result.reasoningTokens = row.thoughts_tokens;\n          result.totalTokens = row.total_tokens;\n        } });\n      result.status = response.status || null;\n      result.text = response.ok ? safeText(response.text) : null;\n    } else {\n      const cloudflare = candidate.startsWith(\"cloudflare-\");\n      const key = cloudflare ? credentials.cloudflareToken : credentials.groq;\n      const account = credentials.cloudflareAccount;\n      if (!key || (cloudflare && (!account || !/^[a-f0-9]{32}$/i.test(account)))) {\n        result.outcome = \"not_configured\"; return finish();\n      }\n      const endpoint = cloudflare\n        ? `https://api.cloudflare.com/client/v4/accounts/${account}/ai/v1/chat/completions`\n        : \"https://api.groq.com/openai/v1/chat/completions\";\n      const response = await requestFetch(endpoint, {\n        method: \"POST\", redirect: \"error\", headers: { Authorization: `Bearer ${key}`, \"Content-Type\": \"application/json\" },\n        signal: AbortSignal.timeout(candidate === \"cloudflare-glm\" ? 20_000 : 10_000),\n        body: JSON.stringify({ model: comparisonModels[candidate], messages: [\n          { role: \"system\", content: input.systemInstruction },\n          ...input.contents.map(({role, parts}) => ({ role: role === \"model\" ? \"assistant\" : \"user\", content: parts.map(p => p.text).join(\"\\n\") })),\n          { role: \"user\", content: input.userText },\n        ], response_format: { type: \"json_object\" }, ...(cloudflare ? { max_tokens: options.maxTokens ?? 1200 } : { max_completion_tokens: options.maxTokens ?? 1200 }),\n          ...(candidate === \"groq-a\" ? { reasoning_effort: \"none\", reasoning_format: \"hidden\" } :\n            candidate === \"groq-b\" ? { reasoning_effort: \"low\", include_reasoning: false } : {}) }),\n      });\n      result.status = response.status;\n      result.retryAfter = response.headers.get(\"retry-after\")?.slice(0,128) ?? null;\n      if (!response.ok) { result.diagnostic = \"http_error\"; return finish(); }\n      const data = await response.json();\n      result.inputTokens = count(data?.usage?.prompt_tokens);\n      result.outputTokens = count(data?.usage?.completion_tokens);\n      result.reasoningTokens = count(data?.usage?.completion_tokens_details?.reasoning_tokens);\n      result.totalTokens = count(data?.usage?.total_tokens);\n      const choice = data?.choices?.[0];\n      result.finishReason = typeof choice?.finish_reason === \"string\" ? choice.finish_reason : null;\n      result.text = choice?.finish_reason === \"stop\" ? safeText(choice?.message?.content) : null;\n      if (!result.text) {\n        if (choice?.finish_reason === \"length\") result.diagnostic = \"finish_length\";\n        else if (choice?.finish_reason !== \"stop\") result.diagnostic = \"finish_other\";\n        else if (!choice?.message?.content && (choice?.message?.reasoning_content || choice?.message?.reasoning || (result.reasoningTokens ?? 0) > 0)) result.diagnostic = \"reasoning_only\";\n        else result.diagnostic = \"invalid_content\";\n      }\n    }\n    if (result.text) {\n      try {\n        const parsed = JSON.parse(result.text);\n        if (parsed && typeof parsed === \"object\" && !Array.isArray(parsed)) result.outcome = \"success\";\n        else {result.text = null; result.diagnostic = \"invalid_content\";}\n      } catch {result.text = null; result.diagnostic = \"invalid_json\";}\n    }\n  } catch (error) {\n    result.text = null;\n    result.diagnostic = error instanceof Error && [\"TimeoutError\",\"AbortError\"].includes(error.name)\n      ? \"timeout\" : result.status === 200 ? \"invalid_json\" : \"transport_error\";\n  }\n  if (result.outcome === \"failed\" && !result.diagnostic) result.diagnostic = result.status === null ? \"transport_error\" : result.status !== 200 ? \"http_error\" : \"invalid_content\";\n  return finish();\n}\n\n/** Same evidence prompt/parser as production; no canonical write-path is invoked. */\nexport async function compareRelationshipEvidence(candidate: VoiceTrial[\"candidate\"], turn: Turn,\n  credentials: Credentials, requestFetch?: typeof fetch) {\n  const result = await runVoiceComparisonProvider(candidate, relationshipEvidenceRequest(turn), credentials, requestFetch);\n  if (result.outcome !== \"success\" || !result.text) return { ...result, evidence: null };\n  try { return { ...result, evidence: parseRelationshipEvidenceResponse(result.text, turn) }; }\n  catch { return { ...result, outcome: \"failed\" as const, text: null, evidence: null }; }\n}\n",
+        "sha256": "78726ac660908c0660d960616cbcb3c2803425523b91b1e76386eedcf35ce4aa"
+      }
+    },
+    {
+      "path": "scripts/glm-retest-manual.mjs",
+      "status": "modified",
+      "additions": 38,
+      "deletions": 0,
+      "patch": "diff --git a/scripts/glm-retest-manual.mjs b/scripts/glm-retest-manual.mjs\nnew file mode 100644\nindex 00000000..b31a5827\n--- /dev/null\n+++ b/scripts/glm-retest-manual.mjs\n@@ -0,0 +1,38 @@\n+// GLM retest caller (Issue #261). Dispatch once per case, at least 60s\n+// apart: cap/1200, timeout-1/1200, timeout-2/1200. A 1800 rerun is only\n+// for a case whose 1200 result was finish_length, with separate approval.\n+// The diagnostic token comes from the workflow secret and is never logged.\n+import { writeFileSync, appendFileSync } from \"node:fs\";\n+\n+const token = process.env.MISAKI_DIAGNOSTIC_TOKEN;\n+const caseId = process.env.GLM_CASE;\n+const maxTokens = process.env.GLM_MAX_TOKENS;\n+if (!token || !caseId || !maxTokens) {\n+  console.error(\"missing required env\");\n+  process.exit(1);\n+}\n+\n+const url = `https://misaki38-ai.com/api/internal/glm-retest?case=${encodeURIComponent(caseId)}&maxTokens=${encodeURIComponent(maxTokens)}`;\n+let result;\n+try {\n+  const response = await fetch(url, {\n+    method: \"POST\",\n+    headers: { Authorization: `Bearer ${token}` },\n+    signal: AbortSignal.timeout(60_000),\n+  });\n+  const body = await response.json().catch(() => null);\n+  result = { httpStatus: response.status, ...(body ?? { error: \"invalid_response\" }) };\n+} catch (error) {\n+  result = { httpStatus: null, error: error?.name === \"TimeoutError\" ? \"caller_timeout\" : \"transport_error\" };\n+}\n+\n+writeFileSync(\"glm-retest-results.json\", JSON.stringify(result, null, 2));\n+console.log(JSON.stringify(result));\n+if (process.env.GITHUB_STEP_SUMMARY) {\n+  appendFileSync(process.env.GITHUB_STEP_SUMMARY,\n+    `## GLM retest ${caseId} / ${maxTokens}\\n\\n\\`\\`\\`json\\n${JSON.stringify(result, null, 2)}\\n\\`\\`\\`\\n`);\n+}\n+if (result.outcome === \"quota_stop\") {\n+  console.error(\"429 quota_stop: do not dispatch further cases\");\n+  process.exit(2);\n+}\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b195b2f3b10fa25723a9ce76a3010ceb51d007b/scripts/glm-retest-manual.mjs",
+      "source": {
+        "path": "scripts/glm-retest-manual.mjs",
+        "coverage": "全文",
+        "text": "// GLM retest caller (Issue #261). Dispatch once per case, at least 60s\n// apart: cap/1200, timeout-1/1200, timeout-2/1200. A 1800 rerun is only\n// for a case whose 1200 result was finish_length, with separate approval.\n// The diagnostic token comes from the workflow secret and is never logged.\nimport { writeFileSync, appendFileSync } from \"node:fs\";\n\nconst token = process.env.MISAKI_DIAGNOSTIC_TOKEN;\nconst caseId = process.env.GLM_CASE;\nconst maxTokens = process.env.GLM_MAX_TOKENS;\nif (!token || !caseId || !maxTokens) {\n  console.error(\"missing required env\");\n  process.exit(1);\n}\n\nconst url = `https://misaki38-ai.com/api/internal/glm-retest?case=${encodeURIComponent(caseId)}&maxTokens=${encodeURIComponent(maxTokens)}`;\nlet result;\ntry {\n  const response = await fetch(url, {\n    method: \"POST\",\n    headers: { Authorization: `Bearer ${token}` },\n    signal: AbortSignal.timeout(60_000),\n  });\n  const body = await response.json().catch(() => null);\n  result = { httpStatus: response.status, ...(body ?? { error: \"invalid_response\" }) };\n} catch (error) {\n  result = { httpStatus: null, error: error?.name === \"TimeoutError\" ? \"caller_timeout\" : \"transport_error\" };\n}\n\nwriteFileSync(\"glm-retest-results.json\", JSON.stringify(result, null, 2));\nconsole.log(JSON.stringify(result));\nif (process.env.GITHUB_STEP_SUMMARY) {\n  appendFileSync(process.env.GITHUB_STEP_SUMMARY,\n    `## GLM retest ${caseId} / ${maxTokens}\\n\\n\\`\\`\\`json\\n${JSON.stringify(result, null, 2)}\\n\\`\\`\\`\\n`);\n}\nif (result.outcome === \"quota_stop\") {\n  console.error(\"429 quota_stop: do not dispatch further cases\");\n  process.exit(2);\n}\n",
+        "sha256": "d147c686740adb5ddc6ea28b1e665185bb77d4883cd08eaa6df03c6e8ff8b86b"
+      }
+    },
+    {
+      "path": "tests/glm-retest.test.ts",
+      "status": "modified",
+      "additions": 55,
+      "deletions": 0,
+      "patch": "diff --git a/tests/glm-retest.test.ts b/tests/glm-retest.test.ts\nnew file mode 100644\nindex 00000000..478ec03e\n--- /dev/null\n+++ b/tests/glm-retest.test.ts\n@@ -0,0 +1,55 @@\n+import assert from \"node:assert/strict\";\n+import { test } from \"node:test\";\n+import {\n+  GLM_RETEST_EXPIRES_AT_UTC, glmRetestCases, isGlmRetestWindowOpen, runGlmRetestCase,\n+} from \"../lib/glm-retest.ts\";\n+\n+const creds = { cloudflareToken: \"stub\", cloudflareAccount: \"a\".repeat(32) };\n+const okBody = (finish: string, content = '{\"reply\":\"うん\"}') => Response.json({\n+  choices: [{ finish_reason: finish, message: { content } }],\n+  usage: { prompt_tokens: 4976, completion_tokens: 1200, total_tokens: 6176 },\n+});\n+\n+test(\"cases are the fixed 3 from the initial run\", () => {\n+  assert.deepEqual(glmRetestCases.cap,\n+    { scenario: \"daily\", prompt: \"relevant\", load: \"diverse\", priorFailure: \"finish_length\" });\n+  assert.equal(glmRetestCases[\"timeout-1\"].scenario, \"daily\");\n+  assert.equal(glmRetestCases[\"timeout-2\"].scenario, \"action\");\n+});\n+\n+test(\"expiry boundary\", () => {\n+  const expiry = Date.parse(GLM_RETEST_EXPIRES_AT_UTC);\n+  assert.equal(isGlmRetestWindowOpen(expiry - 1), true);\n+  assert.equal(isGlmRetestWindowOpen(expiry), false);\n+});\n+\n+test(\"cap case at 1200 sends max_tokens and reports finish_length without reply text\", async () => {\n+  let body: any;\n+  const r = await runGlmRetestCase(\"cap\", 1200, \"persona-fixture\", creds,\n+    async (_url, options) => { body = JSON.parse(String(options?.body)); return okBody(\"length\", \"partial\"); });\n+  assert.equal(body.max_tokens, 1200);\n+  assert.equal(body.model, \"@cf/zai-org/glm-4.7-flash\");\n+  assert.equal(r.outcome, \"failed\");\n+  assert.equal(r.category, \"finish_length\");\n+  assert.equal(r.finishReason, \"length\");\n+  assert.equal(r.usage.outputTokens, 1200);\n+  assert.equal(r.replyLength, null);\n+  assert.equal(JSON.stringify(r).includes(\"partial\"), false);\n+});\n+\n+test(\"1800 rerun sends max_tokens 1800 and can succeed\", async () => {\n+  let body: any;\n+  const r = await runGlmRetestCase(\"cap\", 1800, \"persona-fixture\", creds,\n+    async (_url, options) => { body = JSON.parse(String(options?.body)); return okBody(\"stop\"); });\n+  assert.equal(body.max_tokens, 1800);\n+  assert.equal(r.outcome, \"success\");\n+  assert.equal(r.replyLength, '{\"reply\":\"うん\"}'.length);\n+  assert.equal(JSON.stringify(r).includes(\"うん\"), false);\n+});\n+\n+test(\"429 becomes quota_stop\", async () => {\n+  const r = await runGlmRetestCase(\"timeout-1\", 1200, \"p\", creds,\n+    async () => new Response(\"{}\", { status: 429 }));\n+  assert.equal(r.outcome, \"quota_stop\");\n+  assert.equal(r.status, 429);\n+});\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b195b2f3b10fa25723a9ce76a3010ceb51d007b/tests/glm-retest.test.ts",
+      "source": {
+        "path": "tests/glm-retest.test.ts",
+        "coverage": "全文",
+        "text": "import assert from \"node:assert/strict\";\nimport { test } from \"node:test\";\nimport {\n  GLM_RETEST_EXPIRES_AT_UTC, glmRetestCases, isGlmRetestWindowOpen, runGlmRetestCase,\n} from \"../lib/glm-retest.ts\";\n\nconst creds = { cloudflareToken: \"stub\", cloudflareAccount: \"a\".repeat(32) };\nconst okBody = (finish: string, content = '{\"reply\":\"うん\"}') => Response.json({\n  choices: [{ finish_reason: finish, message: { content } }],\n  usage: { prompt_tokens: 4976, completion_tokens: 1200, total_tokens: 6176 },\n});\n\ntest(\"cases are the fixed 3 from the initial run\", () => {\n  assert.deepEqual(glmRetestCases.cap,\n    { scenario: \"daily\", prompt: \"relevant\", load: \"diverse\", priorFailure: \"finish_length\" });\n  assert.equal(glmRetestCases[\"timeout-1\"].scenario, \"daily\");\n  assert.equal(glmRetestCases[\"timeout-2\"].scenario, \"action\");\n});\n\ntest(\"expiry boundary\", () => {\n  const expiry = Date.parse(GLM_RETEST_EXPIRES_AT_UTC);\n  assert.equal(isGlmRetestWindowOpen(expiry - 1), true);\n  assert.equal(isGlmRetestWindowOpen(expiry), false);\n});\n\ntest(\"cap case at 1200 sends max_tokens and reports finish_length without reply text\", async () => {\n  let body: any;\n  const r = await runGlmRetestCase(\"cap\", 1200, \"persona-fixture\", creds,\n    async (_url, options) => { body = JSON.parse(String(options?.body)); return okBody(\"length\", \"partial\"); });\n  assert.equal(body.max_tokens, 1200);\n  assert.equal(body.model, \"@cf/zai-org/glm-4.7-flash\");\n  assert.equal(r.outcome, \"failed\");\n  assert.equal(r.category, \"finish_length\");\n  assert.equal(r.finishReason, \"length\");\n  assert.equal(r.usage.outputTokens, 1200);\n  assert.equal(r.replyLength, null);\n  assert.equal(JSON.stringify(r).includes(\"partial\"), false);\n});\n\ntest(\"1800 rerun sends max_tokens 1800 and can succeed\", async () => {\n  let body: any;\n  const r = await runGlmRetestCase(\"cap\", 1800, \"persona-fixture\", creds,\n    async (_url, options) => { body = JSON.parse(String(options?.body)); return okBody(\"stop\"); });\n  assert.equal(body.max_tokens, 1800);\n  assert.equal(r.outcome, \"success\");\n  assert.equal(r.replyLength, '{\"reply\":\"うん\"}'.length);\n  assert.equal(JSON.stringify(r).includes(\"うん\"), false);\n});\n\ntest(\"429 becomes quota_stop\", async () => {\n  const r = await runGlmRetestCase(\"timeout-1\", 1200, \"p\", creds,\n    async () => new Response(\"{}\", { status: 429 }));\n  assert.equal(r.outcome, \"quota_stop\");\n  assert.equal(r.status, 429);\n});\n",
+        "sha256": "72ecac6e1bbe11cdb651070c84c6f5e3aab98d7b4a40b4c3964bc2ce5717848e"
+      }
+    }
+  ],
+  "file_count": 6,
+  "reported_file_count": 6,
+  "commits": [
+    {
+      "sha": "8b195b2f3b10fa25723a9ce76a3010ceb51d007b",
+      "message": "#261 GLM再試験のinternal routeと手動dispatchを追加\n",
+      "url": "https://github.com/miyazaki1016/misaki/commit/8b195b2f3b10fa25723a9ce76a3010ceb51d007b"
+    }
+  ],
+  "comments": [],
+  "reviews": [],
+  "runs": [
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "8b195b2f3b10fa25723a9ce76a3010ceb51d007b",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/misaki/actions/runs/49202425147",
+      "id": 49202425147,
+      "updated_at": "2026-12-14T03:02:00Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "PR promotion classification (review only)",
+      "head_sha": "8b195b2f3b10fa25723a9ce76a3010ceb51d007b",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/misaki/actions/runs/49202425097",
+      "id": 49202425097,
+      "updated_at": "2026-12-14T03:01:53Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "8b195b2f3b10fa25723a9ce76a3010ceb51d007b",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/misaki/actions/runs/49202210293",
+      "id": 49202210293,
+      "updated_at": "2026-12-14T03:00:22Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "PR promotion classification (review only)",
+      "head_sha": "8b195b2f3b10fa25723a9ce76a3010ceb51d007b",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/misaki/actions/runs/49202073422",
+      "id": 49202073422,
+      "updated_at": "2026-12-14T02:58:49Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "8b195b2f3b10fa25723a9ce76a3010ceb51d007b",
+      "conclusion": "failure",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/misaki/actions/runs/49202073416",
+      "id": 49202073416,
+      "updated_at": "2026-12-14T02:59:02Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Canonical relationship integration tests",
+      "head_sha": "8b195b2f3b10fa25723a9ce76a3010ceb51d007b",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/misaki/actions/runs/49202073410",
+      "id": 49202073410,
+      "updated_at": "2026-12-14T02:59:57Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Development inventory (read-only)",
+      "head_sha": "8b195b2f3b10fa25723a9ce76a3010ceb51d007b",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/misaki/actions/runs/49202069755",
+      "id": 49202069755,
+      "updated_at": "2026-12-14T02:59:43Z",
+      "event": "create"
+    },
+    {
+      "name": "Development inventory (read-only)",
+      "head_sha": "6aa0ec2a0d7b3556616392ba830e1f9c30155cc2",
+      "conclusion": null,
+      "status": "in_progress",
+      "url": "https://github.com/miyazaki1016/misaki/actions/runs/49202430425",
+      "id": 49202430425,
+      "updated_at": "2026-12-14T03:01:47Z",
+      "event": "push"
+    },
+    {
+      "name": "Ledger facts proposal PR (review required)",
+      "head_sha": "6aa0ec2a0d7b3556616392ba830e1f9c30155cc2",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/misaki/actions/runs/49202430420",
+      "id": 49202430420,
+      "updated_at": "2026-12-14T03:02:07Z",
+      "event": "push"
+    }
+  ],
+  "symbols": [
+    "GLM_RETEST_EXPIRES_AT_UTC",
+    "POST",
+    "a",
+    "account",
+    "actual",
+    "b",
+    "body",
+    "caseId",
+    "choice",
+    "cloudflare",
+    "cloudflareAccount",
+    "cloudflareToken",
+    "compareRelationshipEvidence",
+    "comparisonModels",
+    "count",
+    "creds",
+    "data",
+    "endpoint",
+    "executed",
+    "expected",
+    "expiry",
+    "finish",
+    "glmRetestCases",
+    "glmRetestMaxTokens",
+    "isGlmRetestWindowOpen",
+    "json",
+    "key",
+    "maxDuration",
+    "maxTokens",
+    "okBody",
+    "params",
+    "parsed",
+    "persona",
+    "quotaStopped",
+    "r",
+    "response",
+    "result",
+    "runGlmRetestCase",
+    "runVoiceComparisonProvider",
+    "runtime",
+    "safeText",
+    "spec",
+    "start",
+    "startedAt",
+    "stateKey",
+    "token",
+    "url"
+  ],
+  "related_sources": [],
+  "curated": {},
+  "implementation": "変更差分を取得。実装の受入完了は未認定",
+  "verification": "Actionsの成否は実行単位の事実。製品の受入検証とは別",
+  "production": "未確認（main統合／Vercelプレビューから推定しない）",
+  "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
+  "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
+  "fingerprint": "4b330dc8ef738a69e101248a438aee99fb71b7652ccb5846af988e2b2c9a8561",
+  "ci_digest": "296732ed9da1de68a92af5f2847975f2320ac829ba832a183196af51c716cf5e",
+  "collected_at": "2026-12-14T03:02:07.005606+00:00",
+  "decisions": [
+    {
+      "kind": "test",
+      "title": "expiry boundary",
+      "condition": "expiry boundary",
+      "behavior": "return nowMs < Date.parse(GLM_RETEST_EXPIRES_AT_UTC);",
+      "verification": "テストの期待値: assert.equal(isGlmRetestWindowOpen(expiry - 1), true) ／ assert.equal(isGlmRetestWindowOpen(expiry), false) ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/misaki/blob/8b195b2f3b10fa25723a9ce76a3010ceb51d007b/lib/glm-retest.ts#L21",
+        "https://github.com/miyazaki1016/misaki/blob/8b195b2f3b10fa25723a9ce76a3010ceb51d007b/tests/glm-retest.test.ts#L20"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "cap case at 1200 sends max_tokens and reports finish_length without reply text",
+      "condition": "cap case at 1200 sends max_tokens and reports finish_length without reply text",
+      "behavior": "return {",
+      "verification": "テストの期待値: assert.equal(body.max_tokens, 1200) ／ assert.equal(body.model, \"@cf/zai-org/glm-4.7-flash\") ／ assert.equal(r.outcome, \"failed\") ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/misaki/blob/8b195b2f3b10fa25723a9ce76a3010ceb51d007b/lib/glm-retest.ts#L51",
+        "https://github.com/miyazaki1016/misaki/blob/8b195b2f3b10fa25723a9ce76a3010ceb51d007b/tests/glm-retest.test.ts#L26"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "1800 rerun sends max_tokens 1800 and can succeed",
+      "condition": "1800 rerun sends max_tokens 1800 and can succeed",
+      "behavior": "return {",
+      "verification": "テストの期待値: assert.equal(body.max_tokens, 1800) ／ assert.equal(r.outcome, \"success\") ／ assert.equal(r.replyLength, '{\"reply\":\"うん\"}'.length) ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/misaki/blob/8b195b2f3b10fa25723a9ce76a3010ceb51d007b/lib/glm-retest.ts#L51",
+        "https://github.com/miyazaki1016/misaki/blob/8b195b2f3b10fa25723a9ce76a3010ceb51d007b/tests/glm-retest.test.ts#L40"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "429 becomes quota_stop",
+      "condition": "429 becomes quota_stop",
+      "behavior": "return {",
+      "verification": "テストの期待値: assert.equal(r.outcome, \"quota_stop\") ／ assert.equal(r.status, 429) ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/misaki/blob/8b195b2f3b10fa25723a9ce76a3010ceb51d007b/lib/glm-retest.ts#L51",
+        "https://github.com/miyazaki1016/misaki/blob/8b195b2f3b10fa25723a9ce76a3010ceb51d007b/tests/glm-retest.test.ts#L50"
+      ]
+    }
+  ]
+}
