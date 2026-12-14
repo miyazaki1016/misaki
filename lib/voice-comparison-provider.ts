@@ -17,6 +17,7 @@ export type ComparisonResult = {
   outputTokens: number | null; reasoningTokens: number | null; totalTokens: number | null;
   retryAfter: string | null; outcome: "success" | "failed" | "not_configured";
   text: string | null;
+  finishReason?: string | null;
   diagnostic?: "retired_model" | "timeout" | "transport_error" | "http_error" | "finish_length" | "finish_other" | "reasoning_only" | "invalid_json" | "invalid_content";
 };
 const count = (v: unknown) => typeof v === "number" && Number.isSafeInteger(v) && v >= 0 ? v : null;
@@ -24,7 +25,8 @@ const safeText = (v: unknown) => typeof v === "string" && v.trim() && !/<\/?thin
 
 /** Single attempt only; the caller must enforce durable provider budgets before dispatch. */
 export async function runVoiceComparisonProvider(candidate: VoiceTrial["candidate"], input: ComparisonInput,
-  credentials: Credentials, requestFetch: typeof fetch = fetch): Promise<ComparisonResult> {
+  credentials: Credentials, requestFetch: typeof fetch = fetch,
+  options: { maxTokens?: number } = {}): Promise<ComparisonResult> {
   const start = performance.now();
   const result: ComparisonResult = { status: null, latencyMs: 0, inputTokens: null, outputTokens: null,
     reasoningTokens: null, totalTokens: null, retryAfter: null, outcome: "failed", text: null };
@@ -59,7 +61,7 @@ export async function runVoiceComparisonProvider(candidate: VoiceTrial["candidat
           { role: "system", content: input.systemInstruction },
           ...input.contents.map(({role, parts}) => ({ role: role === "model" ? "assistant" : "user", content: parts.map(p => p.text).join("\n") })),
           { role: "user", content: input.userText },
-        ], response_format: { type: "json_object" }, ...(cloudflare ? { max_tokens: 1200 } : { max_completion_tokens: 1200 }),
+        ], response_format: { type: "json_object" }, ...(cloudflare ? { max_tokens: options.maxTokens ?? 1200 } : { max_completion_tokens: options.maxTokens ?? 1200 }),
           ...(candidate === "groq-a" ? { reasoning_effort: "none", reasoning_format: "hidden" } :
             candidate === "groq-b" ? { reasoning_effort: "low", include_reasoning: false } : {}) }),
       });
@@ -72,6 +74,7 @@ export async function runVoiceComparisonProvider(candidate: VoiceTrial["candidat
       result.reasoningTokens = count(data?.usage?.completion_tokens_details?.reasoning_tokens);
       result.totalTokens = count(data?.usage?.total_tokens);
       const choice = data?.choices?.[0];
+      result.finishReason = typeof choice?.finish_reason === "string" ? choice.finish_reason : null;
       result.text = choice?.finish_reason === "stop" ? safeText(choice?.message?.content) : null;
       if (!result.text) {
         if (choice?.finish_reason === "length") result.diagnostic = "finish_length";
