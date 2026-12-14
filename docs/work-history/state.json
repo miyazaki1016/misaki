@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "repository": "miyazaki1016/misaki",
-  "generated_at": "2026-12-14T03:02:07.005606+00:00",
+  "generated_at": "2026-12-14T15:38:30.497499+00:00",
   "cases": {
     "pr-281": {
       "id": "pr-281",
@@ -122387,7 +122387,7 @@
     "pr_cases": 232,
     "branches": 75,
     "errors": [],
-    "api_calls": 10
+    "api_calls": 1
   },
   "main_sha": "6aa0ec2a0d7b3556616392ba830e1f9c30155cc2",
   "resume": [
