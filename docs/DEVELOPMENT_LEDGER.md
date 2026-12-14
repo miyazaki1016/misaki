@@ -481,6 +481,7 @@ PR #193 のDB変更5本が未適用。旧RPC撤去と登録確認時の期限切
 | #278 | 声テストの予算判定を入力単位・モデル別に修正 (#261) | merged | `b133c17cda48c363759402639613a9c3dbcf8825` | 2026-12-12T07:57:59Z |
 | #279 | #261 声テストの廃止候補停止・GLM失敗分類と承認期限表示 | merged | `19fcc3bc23a81fa02c2aa33e67cc7f431ab16d15` | 2026-12-13T23:15:07Z |
 | #280 | #272 Gemini 503本番形状再現テストのinternal route | merged | `8b70a25624eb2eb217ac7457c47adc1f4bf24aee` | 2026-12-14T02:55:39Z |
+| #281 | #261 GLM再試験のinternal routeと手動dispatchを追加 | merged | `8b195b2f3b10fa25723a9ce76a3010ceb51d007b` | 2026-12-14T03:01:40Z |
 <!-- INVENTORY_FACTS_END -->
 
 
