@@ -1,7 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { createServerSupabase } from "../../../../lib/canonical-state";
 import {
-  reproOrder, reproSlots, runReproAnalysis, runReproControl, runReproReply,
+  isReproWindowOpen, reproOrder, reproSlots, runReproAnalysis, runReproControl, runReproReply,
   type ReproSlot, type ReproStage,
 } from "../../../../lib/gemini-repro";
 import { loadGlobalPersonaForEvaluation } from "../../../../lib/persona/persona-store";
@@ -15,8 +15,9 @@ const json = (data: object, status = 200) =>
  * One-night Gemini 503 reproduction test (Issue #272), approved 2026-12-14.
  * One POST runs one stage of one slot (control / reply / analysis), so each
  * request stays within 60s. Caps: 3 slots x (1 + 3 + 3) = 21 calls max.
- * Gated by MISAKI_DIAGNOSTIC_TOKEN plus an explicit expiry
- * MISAKI_REPRO_UNTIL_UTC (must be within 48h). No DB writes: persona is a
+ * Gated by MISAKI_DIAGNOSTIC_TOKEN plus a hard-coded expiry
+ * (REPRO_EXPIRES_AT_UTC in lib/gemini-repro.ts; no env addition needed
+ * for tonight's run). No DB writes: persona is a
  * read, telemetry sink is in-memory, reply text is held only in module
  * memory between the reply and analysis stages and never returned.
  *
@@ -31,11 +32,8 @@ let quotaStopped = false;
 
 export async function POST(request: Request) {
   const expected = process.env.MISAKI_DIAGNOSTIC_TOKEN?.trim();
-  const until = Date.parse(process.env.MISAKI_REPRO_UNTIL_UTC ?? "");
   const key = process.env.GEMINI_API_KEY?.trim();
-  const now = Date.now();
-  if (!expected || expected.length < 32 || !key || !Number.isFinite(until) ||
-      now >= until || until - now > 48 * 3600_000) {
+  if (!expected || expected.length < 32 || !key || !isReproWindowOpen(Date.now())) {
     return json({ error: "disabled" }, 404);
   }
   const actual = request.headers.get("authorization") ?? "";

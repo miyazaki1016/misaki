@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { reproOrder, runReproAnalysis, runReproControl, runReproReply } from "../lib/gemini-repro.ts";
+import { isReproWindowOpen, REPRO_EXPIRES_AT_UTC, reproOrder, runReproAnalysis, runReproControl, runReproReply } from "../lib/gemini-repro.ts";
 
 const ok = (text: string) => Response.json({
   candidates: [{ content: { parts: [{ text }] } }],
@@ -90,4 +90,12 @@ test("non-retryable HTTP error is not retried", async () => {
   assert.equal(calls, 1);
   assert.equal(result.outcome, "failed");
   assert.equal(result.attempts[0].category, "HTTP_ERROR");
+});
+
+test("hard-coded expiry closes the window at 2026-12-15T14:00:00Z", () => {
+  const expiry = Date.parse(REPRO_EXPIRES_AT_UTC);
+  assert.equal(REPRO_EXPIRES_AT_UTC, "2026-12-15T14:00:00Z");
+  assert.equal(isReproWindowOpen(expiry - 1), true);
+  assert.equal(isReproWindowOpen(expiry), false);
+  assert.equal(isReproWindowOpen(expiry + 3600_000), false);
 });

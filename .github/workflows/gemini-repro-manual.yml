@@ -1,0 +1,50 @@
+name: Gemini 503 repro (manual, one slot)
+# One-night production-shape reproduction test (Issue #272), approved
+# 2026-12-14. Dispatch once per slot at 20:15 / 21:15 / 22:15 JST with
+# order control-first / reply-first / control-first. The route itself
+# expires 2026-12-15T14:00:00Z (hard-coded), after which it answers 404.
+on:
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: Slot number (1, 2 or 3)
+        type: choice
+        options: ['1', '2', '3']
+        required: true
+      order:
+        description: Stage order for this slot
+        type: choice
+        options: ['control-first', 'reply-first']
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: gemini-repro-manual
+  cancel-in-progress: false
+jobs:
+  repro:
+    if: github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    # 3 stages x 60s + 10s gap + setup; generous headroom.
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run one repro slot against production route
+        env:
+          MISAKI_DIAGNOSTIC_TOKEN: ${{ secrets.MISAKI_DIAGNOSTIC_TOKEN }}
+          REPRO_SLOT: ${{ inputs.slot }}
+          REPRO_ORDER: ${{ inputs.order }}
+        run: node scripts/gemini-repro-manual.mjs
+      - name: Store repro result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gemini-repro-slot-${{ inputs.slot }}-result
+          path: gemini-repro-results.json
+          if-no-files-found: ignore
+          retention-days: 14

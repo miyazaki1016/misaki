@@ -12,6 +12,17 @@ import { buildVoiceComparisonInput } from "./voice-comparison-input.ts";
  * latches a per-instance stop flag).
  */
 export const reproSlots = [1, 2, 3] as const;
+/**
+ * Hard expiry baked into code instead of an env var: the Vercel env could
+ * not be set from the Muse side and the diagnostic token value is not
+ * available there either, so tonight's run must need no env addition and
+ * no token handoff. After this instant the route answers 404; removing
+ * the route entirely is the follow-up cleanup.
+ */
+export const REPRO_EXPIRES_AT_UTC = "2026-12-15T14:00:00Z";
+export function isReproWindowOpen(nowMs: number): boolean {
+  return nowMs < Date.parse(REPRO_EXPIRES_AT_UTC);
+}
 export type ReproSlot = typeof reproSlots[number];
 export type ReproStage = "control" | "reply" | "analysis";
 /** Approved order per slot: D->F, F->D, D->F. */
