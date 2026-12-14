@@ -1,0 +1,50 @@
+name: GLM retest (manual, one case)
+# GLM retest (Issue #261), approved 2026-12-14. Dispatch once per case,
+# at least 60s apart: cap/1200, timeout-1/1200, timeout-2/1200.
+# A 1800 rerun is only for a finish_length case, with separate approval.
+# Stop dispatching after any 429. The route expires 2026-12-16T14:00:00Z
+# (hard-coded), after which it answers 404.
+on:
+  workflow_dispatch:
+    inputs:
+      case:
+        description: Retest case
+        type: choice
+        options: ['cap', 'timeout-1', 'timeout-2']
+        required: true
+      maxTokens:
+        description: Output token cap
+        type: choice
+        options: ['1200', '1800']
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: glm-retest-manual
+  cancel-in-progress: false
+jobs:
+  retest:
+    if: github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run one GLM retest case against production route
+        env:
+          MISAKI_DIAGNOSTIC_TOKEN: ${{ secrets.MISAKI_DIAGNOSTIC_TOKEN }}
+          GLM_CASE: ${{ inputs.case }}
+          GLM_MAX_TOKENS: ${{ inputs.maxTokens }}
+        run: node scripts/glm-retest-manual.mjs
+      - name: Store retest result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: glm-retest-${{ inputs.case }}-${{ inputs.maxTokens }}-result
+          path: glm-retest-results.json
+          if-no-files-found: ignore
+          retention-days: 14
