@@ -1,0 +1,654 @@
+{
+  "id": "pr-280",
+  "number": 280,
+  "title": "#272 Gemini 503本番形状再現テストのinternal route",
+  "topics": [
+    "その他の開発"
+  ],
+  "purpose": "変更対象ファイルに関する開発。具体的な目的は原文・差分を確認",
+  "purpose_basis": "変更パスと表題による分類（意味の確定には原文を確認）",
+  "body": "関連 #272。承認済み設計（#239 comment 7682572063 / 7682609085）をClaude側で実装。\n\n## 内容\n- `POST /api/internal/gemini-repro?slot=1..3&stage=control|reply|analysis`\n- F=本番形状（返信: responseSchema/maxOutputTokensなし・30秒/総40秒・待ち2秒→5秒・最大3回、解析: スキーマあり・10秒・最大3回）、D=従来normalフィラー診断（30秒期限で測定）\n- 順序は呼び出し側が D→F / F→D / D→F（10秒以上間隔）。上限は各枠7回・1夜21回をサーバ側の段階分割と試行上限で担保。429で即停止（同一インスタンスでは以降も拒否）\n- 認証は既存 MISAKI_DIAGNOSTIC_TOKEN、有効期限は新規 env MISAKI_REPRO_UNTIL_UTC（48時間以内のみ有効）\n- 合成入力のみ（voice fixture standard/diverse + persona 1.0.0読み取り）。DB書き込み・テレメトリsink・返信本文の返却なし\n\n## 検証\n- 新規テスト7件、全520テスト成功、tsc成功、next build成功（ローカル）\n\n実API実行・マージ・env設定は別途承認。",
+  "snapshot_head": "8b70a25624eb2eb217ac7457c47adc1f4bf24aee",
+  "snapshot_consistent": true,
+  "head": "8b70a25624eb2eb217ac7457c47adc1f4bf24aee",
+  "base": "489dad57aac7c74e28fcec300cdeb7315989f097",
+  "base_ref": "main",
+  "head_ref": "feat/272-gemini-repro",
+  "state": "merged",
+  "main_status": "mainに祖先コミットとして存在（機能受入・本番は別）",
+  "draft": false,
+  "merged_at": "2026-12-14T02:55:39Z",
+  "merge_commit_sha": "71fcabb8a3ac045b5fb28df4e6caa9f533f76f8a",
+  "updated_at": "2026-12-14T02:55:39Z",
+  "code_facts": [
+    {
+      "file": ".github/workflows/gemini-repro-manual.yml",
+      "kind": "テストの期待値・条件",
+      "expression": "# One-night production-shape reproduction test (Issue #272), approved",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/.github/workflows/gemini-repro-manual.yml"
+    },
+    {
+      "file": ".github/workflows/gemini-repro-manual.yml",
+      "kind": "テストの期待値・条件",
+      "expression": "# expires 2026-12-15T14:00:00Z (hard-coded), after which it answers 404.",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/.github/workflows/gemini-repro-manual.yml"
+    },
+    {
+      "file": ".github/workflows/gemini-repro-manual.yml",
+      "kind": "実行する検証コマンド",
+      "expression": "run: node scripts/gemini-repro-manual.mjs",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/.github/workflows/gemini-repro-manual.yml"
+    },
+    {
+      "file": "app/api/internal/gemini-repro/route.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "* One-night Gemini 503 reproduction test (Issue #272), approved 2026-12-14.",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/app/api/internal/gemini-repro/route.ts"
+    },
+    {
+      "file": "app/api/internal/gemini-repro/route.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "* Per-instance state below is best-effort on serverless: it refuses a repeat",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/app/api/internal/gemini-repro/route.ts"
+    },
+    {
+      "file": "app/api/internal/gemini-repro/route.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "* instance, but cannot guarantee it across instances. The caller must still",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/app/api/internal/gemini-repro/route.ts"
+    },
+    {
+      "file": "app/api/internal/gemini-repro/route.ts",
+      "kind": "関数・クラス定義",
+      "expression": "export async function POST(request: Request) {",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/app/api/internal/gemini-repro/route.ts"
+    },
+    {
+      "file": "app/api/internal/gemini-repro/route.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!expected || expected.length < 32 || !key || !isReproWindowOpen(Date.now())) {",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/app/api/internal/gemini-repro/route.ts"
+    },
+    {
+      "file": "app/api/internal/gemini-repro/route.ts",
+      "kind": "DB・ストレージ操作の呼出し",
+      "expression": "const a = Buffer.from(actual);",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/app/api/internal/gemini-repro/route.ts"
+    },
+    {
+      "file": "app/api/internal/gemini-repro/route.ts",
+      "kind": "DB・ストレージ操作の呼出し",
+      "expression": "const b = Buffer.from(`Bearer ${expected}`);",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/app/api/internal/gemini-repro/route.ts"
+    },
+    {
+      "file": "app/api/internal/gemini-repro/route.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (a.length !== b.length || !timingSafeEqual(a, b)) return json({ error: \"unauthorized\" }, 401);",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/app/api/internal/gemini-repro/route.ts"
+    },
+    {
+      "file": "app/api/internal/gemini-repro/route.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!reproSlots.includes(slot) || !reproOrder[slot].includes(stage)) {",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/app/api/internal/gemini-repro/route.ts"
+    },
+    {
+      "file": "app/api/internal/gemini-repro/route.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (quotaStopped) return json({ error: \"quota_stopped\" }, 409);",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/app/api/internal/gemini-repro/route.ts"
+    },
+    {
+      "file": "app/api/internal/gemini-repro/route.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (executed.has(stateKey)) return json({ error: \"already_executed\" }, 409);",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/app/api/internal/gemini-repro/route.ts"
+    },
+    {
+      "file": "app/api/internal/gemini-repro/route.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (stage === \"analysis\" && !pendingReplies.has(slot)) {",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/app/api/internal/gemini-repro/route.ts"
+    },
+    {
+      "file": "lib/gemini-repro.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "* One-night production-shape reproduction test for Gemini 503s (Issue #272).",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/lib/gemini-repro.ts"
+    },
+    {
+      "file": "lib/gemini-repro.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "export const REPRO_EXPIRES_AT_UTC = \"2026-12-15T14:00:00Z\";",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/lib/gemini-repro.ts"
+    },
+    {
+      "file": "lib/gemini-repro.ts",
+      "kind": "関数・クラス定義",
+      "expression": "export function isReproWindowOpen(nowMs: number): boolean {",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/lib/gemini-repro.ts"
+    },
+    {
+      "file": "lib/gemini-repro.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "const RETRYABLE = new Set([502, 503, 504]);",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/lib/gemini-repro.ts"
+    },
+    {
+      "file": "lib/gemini-repro.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "const TRANSIENT_WAITS_MS = [2_000, 5_000];",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/lib/gemini-repro.ts"
+    },
+    {
+      "file": "lib/gemini-repro.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "const TIMEOUT_WAIT_MS = 2_000;",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/lib/gemini-repro.ts"
+    },
+    {
+      "file": "lib/gemini-repro.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "const MAX_ATTEMPTS = 3;",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/lib/gemini-repro.ts"
+    },
+    {
+      "file": "lib/gemini-repro.ts",
+      "kind": "関数・クラス定義",
+      "expression": "function categoryOf(status: number | null, transportFailure?: string): string | null {",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/lib/gemini-repro.ts"
+    },
+    {
+      "file": "lib/gemini-repro.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (transportFailure === \"timeout\") return \"TIMEOUT\";",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/lib/gemini-repro.ts"
+    },
+    {
+      "file": "lib/gemini-repro.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (transportFailure === \"network\") return \"TRANSPORT_ERROR\";",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/lib/gemini-repro.ts"
+    },
+    {
+      "file": "lib/gemini-repro.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (status === 503) return \"UNAVAILABLE\";",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/lib/gemini-repro.ts"
+    },
+    {
+      "file": "lib/gemini-repro.ts",
+      "kind": "条件分岐・閾値",
+      "expression": "if (status === 429) return \"RESOURCE_EXHAUSTED\";",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/lib/gemini-repro.ts"
+    },
+    {
+      "file": "scripts/gemini-repro-manual.mjs",
+      "kind": "テストの期待値・条件",
+      "expression": "// Manual one-slot runner for the Gemini 503 reproduction test (Issue #272).",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/scripts/gemini-repro-manual.mjs"
+    },
+    {
+      "file": "scripts/gemini-repro-manual.mjs",
+      "kind": "条件分岐・閾値",
+      "expression": "const ENDPOINT = \"https://misaki38-ai.com/api/internal/gemini-repro\";",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/scripts/gemini-repro-manual.mjs"
+    },
+    {
+      "file": "scripts/gemini-repro-manual.mjs",
+      "kind": "条件分岐・閾値",
+      "expression": "const RESULT_FILE = \"gemini-repro-results.json\";",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/scripts/gemini-repro-manual.mjs"
+    },
+    {
+      "file": "scripts/gemini-repro-manual.mjs",
+      "kind": "条件分岐・閾値",
+      "expression": "const STAGE_TIMEOUT_MS = 60_000;",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/scripts/gemini-repro-manual.mjs"
+    },
+    {
+      "file": "scripts/gemini-repro-manual.mjs",
+      "kind": "条件分岐・閾値",
+      "expression": "const GAP_MS = 10_000;",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/scripts/gemini-repro-manual.mjs"
+    },
+    {
+      "file": "scripts/gemini-repro-manual.mjs",
+      "kind": "関数・クラス定義",
+      "expression": "export function stagePlan(order) {",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/scripts/gemini-repro-manual.mjs"
+    },
+    {
+      "file": "scripts/gemini-repro-manual.mjs",
+      "kind": "条件分岐・閾値",
+      "expression": "if (order === \"control-first\") return [\"control\", \"reply\", \"analysis\"];",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/scripts/gemini-repro-manual.mjs"
+    },
+    {
+      "file": "scripts/gemini-repro-manual.mjs",
+      "kind": "条件分岐・閾値",
+      "expression": "if (order === \"reply-first\") return [\"reply\", \"analysis\", \"control\"];",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/scripts/gemini-repro-manual.mjs"
+    },
+    {
+      "file": "scripts/gemini-repro-manual.mjs",
+      "kind": "関数・クラス定義",
+      "expression": "export async function runSlot({ slot, order, token, fetchImpl = fetch, sleep = realSleep, onStage }) {",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/scripts/gemini-repro-manual.mjs"
+    },
+    {
+      "file": "scripts/gemini-repro-manual.mjs",
+      "kind": "条件分岐・閾値",
+      "expression": "if (![1, 2, 3].includes(slot)) throw new Error(`invalid slot: ${slot}`);",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/scripts/gemini-repro-manual.mjs"
+    },
+    {
+      "file": "scripts/gemini-repro-manual.mjs",
+      "kind": "条件分岐・閾値",
+      "expression": "if (!token || token.length < 32) throw new Error(\"diagnostic token missing or too short\");",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/scripts/gemini-repro-manual.mjs"
+    },
+    {
+      "file": "scripts/gemini-repro-manual.mjs",
+      "kind": "条件分岐・閾値",
+      "expression": "if (stopped) break;",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/scripts/gemini-repro-manual.mjs"
+    },
+    {
+      "file": "tests/gemini-repro.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "import assert from \"node:assert/strict\";",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/tests/gemini-repro.test.ts"
+    },
+    {
+      "file": "tests/gemini-repro.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "import { test } from \"node:test\";",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/tests/gemini-repro.test.ts"
+    },
+    {
+      "file": "tests/gemini-repro.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "test(\"order is D->F, F->D, D->F\", () => {",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/tests/gemini-repro.test.ts"
+    },
+    {
+      "file": "tests/gemini-repro.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "assert.deepEqual(reproOrder[1], [\"control\", \"reply\", \"analysis\"]);",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/tests/gemini-repro.test.ts"
+    },
+    {
+      "file": "tests/gemini-repro.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "assert.deepEqual(reproOrder[2], [\"reply\", \"analysis\", \"control\"]);",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/tests/gemini-repro.test.ts"
+    },
+    {
+      "file": "tests/gemini-repro.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "assert.deepEqual(reproOrder[3], [\"control\", \"reply\", \"analysis\"]);",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/tests/gemini-repro.test.ts"
+    },
+    {
+      "file": "tests/gemini-repro.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "test(\"reply sends production shape: no schema, no maxOutputTokens, multi-turn contents\", async () => {",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/tests/gemini-repro.test.ts"
+    },
+    {
+      "file": "tests/gemini-repro.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "assert.equal(result.outcome, \"success\");",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/tests/gemini-repro.test.ts"
+    },
+    {
+      "file": "tests/gemini-repro.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "assert.equal(result.attempts.length, 1);",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/tests/gemini-repro.test.ts"
+    },
+    {
+      "file": "tests/gemini-repro.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "assert.equal(result.attempts[0].usage.prompt_tokens, 8000);",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/tests/gemini-repro.test.ts"
+    },
+    {
+      "file": "tests/gemini-repro.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "assert.equal(replyText, \"うん、休憩だね\");",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/tests/gemini-repro.test.ts"
+    },
+    {
+      "file": "tests/gemini-repro.test.ts",
+      "kind": "テストの期待値・条件",
+      "expression": "assert.equal(body.generationConfig.responseSchema, undefined);",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/tests/gemini-repro.test.ts"
+    }
+  ],
+  "files": [
+    {
+      "path": ".github/workflows/gemini-repro-manual.yml",
+      "status": "modified",
+      "additions": 50,
+      "deletions": 0,
+      "patch": "diff --git a/.github/workflows/gemini-repro-manual.yml b/.github/workflows/gemini-repro-manual.yml\nnew file mode 100644\nindex 00000000..e64b9f31\n--- /dev/null\n+++ b/.github/workflows/gemini-repro-manual.yml\n@@ -0,0 +1,50 @@\n+name: Gemini 503 repro (manual, one slot)\n+# One-night production-shape reproduction test (Issue #272), approved\n+# 2026-12-14. Dispatch once per slot at 20:15 / 21:15 / 22:15 JST with\n+# order control-first / reply-first / control-first. The route itself\n+# expires 2026-12-15T14:00:00Z (hard-coded), after which it answers 404.\n+on:\n+  workflow_dispatch:\n+    inputs:\n+      slot:\n+        description: Slot number (1, 2 or 3)\n+        type: choice\n+        options: ['1', '2', '3']\n+        required: true\n+      order:\n+        description: Stage order for this slot\n+        type: choice\n+        options: ['control-first', 'reply-first']\n+        required: true\n+permissions:\n+  contents: read\n+concurrency:\n+  group: gemini-repro-manual\n+  cancel-in-progress: false\n+jobs:\n+  repro:\n+    if: github.ref == 'refs/heads/main' && github.run_attempt == 1\n+    runs-on: ubuntu-latest\n+    # 3 stages x 60s + 10s gap + setup; generous headroom.\n+    timeout-minutes: 10\n+    steps:\n+      - uses: actions/checkout@v4\n+        with:\n+          persist-credentials: false\n+      - uses: actions/setup-node@v4\n+        with:\n+          node-version: '22'\n+      - name: Run one repro slot against production route\n+        env:\n+          MISAKI_DIAGNOSTIC_TOKEN: ${{ secrets.MISAKI_DIAGNOSTIC_TOKEN }}\n+          REPRO_SLOT: ${{ inputs.slot }}\n+          REPRO_ORDER: ${{ inputs.order }}\n+        run: node scripts/gemini-repro-manual.mjs\n+      - name: Store repro result\n+        if: always()\n+        uses: actions/upload-artifact@v4\n+        with:\n+          name: gemini-repro-slot-${{ inputs.slot }}-result\n+          path: gemini-repro-results.json\n+          if-no-files-found: ignore\n+          retention-days: 14\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/.github/workflows/gemini-repro-manual.yml",
+      "source": {
+        "path": ".github/workflows/gemini-repro-manual.yml",
+        "coverage": "全文",
+        "text": "name: Gemini 503 repro (manual, one slot)\n# One-night production-shape reproduction test (Issue #272), approved\n# 2026-12-14. Dispatch once per slot at 20:15 / 21:15 / 22:15 JST with\n# order control-first / reply-first / control-first. The route itself\n# expires 2026-12-15T14:00:00Z (hard-coded), after which it answers 404.\non:\n  workflow_dispatch:\n    inputs:\n      slot:\n        description: Slot number (1, 2 or 3)\n        type: choice\n        options: ['1', '2', '3']\n        required: true\n      order:\n        description: Stage order for this slot\n        type: choice\n        options: ['control-first', 'reply-first']\n        required: true\npermissions:\n  contents: read\nconcurrency:\n  group: gemini-repro-manual\n  cancel-in-progress: false\njobs:\n  repro:\n    if: github.ref == 'refs/heads/main' && github.run_attempt == 1\n    runs-on: ubuntu-latest\n    # 3 stages x 60s + 10s gap + setup; generous headroom.\n    timeout-minutes: 10\n    steps:\n      - uses: actions/checkout@v4\n        with:\n          persist-credentials: false\n      - uses: actions/setup-node@v4\n        with:\n          node-version: '22'\n      - name: Run one repro slot against production route\n        env:\n          MISAKI_DIAGNOSTIC_TOKEN: ${{ secrets.MISAKI_DIAGNOSTIC_TOKEN }}\n          REPRO_SLOT: ${{ inputs.slot }}\n          REPRO_ORDER: ${{ inputs.order }}\n        run: node scripts/gemini-repro-manual.mjs\n      - name: Store repro result\n        if: always()\n        uses: actions/upload-artifact@v4\n        with:\n          name: gemini-repro-slot-${{ inputs.slot }}-result\n          path: gemini-repro-results.json\n          if-no-files-found: ignore\n          retention-days: 14\n",
+        "sha256": "5f642d6eb36c1950718e3c407257b33c3fa46c105b9523ca220a3c1e40c4dfaf"
+      }
+    },
+    {
+      "path": "app/api/internal/gemini-repro/route.ts",
+      "status": "modified",
+      "additions": 79,
+      "deletions": 0,
+      "patch": "diff --git a/app/api/internal/gemini-repro/route.ts b/app/api/internal/gemini-repro/route.ts\nnew file mode 100644\nindex 00000000..52983cd0\n--- /dev/null\n+++ b/app/api/internal/gemini-repro/route.ts\n@@ -0,0 +1,79 @@\n+import { timingSafeEqual } from \"node:crypto\";\n+import { createServerSupabase } from \"../../../../lib/canonical-state\";\n+import {\n+  isReproWindowOpen, reproOrder, reproSlots, runReproAnalysis, runReproControl, runReproReply,\n+  type ReproSlot, type ReproStage,\n+} from \"../../../../lib/gemini-repro\";\n+import { loadGlobalPersonaForEvaluation } from \"../../../../lib/persona/persona-store\";\n+\n+export const runtime = \"nodejs\";\n+export const maxDuration = 60;\n+const json = (data: object, status = 200) =>\n+  Response.json(data, { status, headers: { \"Cache-Control\": \"no-store\" } });\n+\n+/**\n+ * One-night Gemini 503 reproduction test (Issue #272), approved 2026-12-14.\n+ * One POST runs one stage of one slot (control / reply / analysis), so each\n+ * request stays within 60s. Caps: 3 slots x (1 + 3 + 3) = 21 calls max.\n+ * Gated by MISAKI_DIAGNOSTIC_TOKEN plus a hard-coded expiry\n+ * (REPRO_EXPIRES_AT_UTC in lib/gemini-repro.ts; no env addition needed\n+ * for tonight's run). No DB writes: persona is a\n+ * read, telemetry sink is in-memory, reply text is held only in module\n+ * memory between the reply and analysis stages and never returned.\n+ *\n+ * Per-instance state below is best-effort on serverless: it refuses a repeat\n+ * of the same slot+stage and latches a stop after any 429 on the same warm\n+ * instance, but cannot guarantee it across instances. The caller must still\n+ * follow the approved schedule and stop on 429.\n+ */\n+const executed = new Set<string>();\n+const pendingReplies = new Map<number, { userText: string; replyText: string }>();\n+let quotaStopped = false;\n+\n+export async function POST(request: Request) {\n+  const expected = process.env.MISAKI_DIAGNOSTIC_TOKEN?.trim();\n+  const key = process.env.GEMINI_API_KEY?.trim();\n+  if (!expected || expected.length < 32 || !key || !isReproWindowOpen(Date.now())) {\n+    return json({ error: \"disabled\" }, 404);\n+  }\n+  const actual = request.headers.get(\"authorization\") ?? \"\";\n+  const a = Buffer.from(actual);\n+  const b = Buffer.from(`Bearer ${expected}`);\n+  if (a.length !== b.length || !timingSafeEqual(a, b)) return json({ error: \"unauthorized\" }, 401);\n+\n+  const params = new URL(request.url).searchParams;\n+  const slot = Number(params.get(\"slot\")) as ReproSlot;\n+  const stage = params.get(\"stage\") as ReproStage;\n+  if (!reproSlots.includes(slot) || !reproOrder[slot].includes(stage)) {\n+    return json({ error: \"invalid_slot_or_stage\" }, 400);\n+  }\n+  if (quotaStopped) return json({ error: \"quota_stopped\" }, 409);\n+  const stateKey = `${slot}:${stage}`;\n+  if (executed.has(stateKey)) return json({ error: \"already_executed\" }, 409);\n+  if (stage === \"analysis\" && !pendingReplies.has(slot)) {\n+    return json({ error: \"reply_not_available\" }, 409);\n+  }\n+  executed.add(stateKey);\n+\n+  try {\n+    let result;\n+    if (stage === \"control\") {\n+      result = await runReproControl(slot, key);\n+    } else if (stage === \"reply\") {\n+      const persona = await loadGlobalPersonaForEvaluation(createServerSupabase(), \"1.0.0\", \"chat\");\n+      if (!persona) return json({ error: \"persona_unavailable\" }, 503);\n+      const reply = await runReproReply(slot, key, persona);\n+      if (reply.replyText) pendingReplies.set(slot, { userText: reply.userText, replyText: reply.replyText });\n+      result = reply.result;\n+    } else {\n+      const pending = pendingReplies.get(slot)!;\n+      pendingReplies.delete(slot);\n+      result = await runReproAnalysis(slot, key, pending.userText, pending.replyText);\n+    }\n+    if (result.outcome === \"quota_stop\") quotaStopped = true;\n+    console.log(\"GEMINI_REPRO\", result);\n+    return json(result);\n+  } catch {\n+    return json({ error: \"repro_unavailable\" }, 503);\n+  }\n+}\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/app/api/internal/gemini-repro/route.ts",
+      "source": {
+        "path": "app/api/internal/gemini-repro/route.ts",
+        "coverage": "全文",
+        "text": "import { timingSafeEqual } from \"node:crypto\";\nimport { createServerSupabase } from \"../../../../lib/canonical-state\";\nimport {\n  isReproWindowOpen, reproOrder, reproSlots, runReproAnalysis, runReproControl, runReproReply,\n  type ReproSlot, type ReproStage,\n} from \"../../../../lib/gemini-repro\";\nimport { loadGlobalPersonaForEvaluation } from \"../../../../lib/persona/persona-store\";\n\nexport const runtime = \"nodejs\";\nexport const maxDuration = 60;\nconst json = (data: object, status = 200) =>\n  Response.json(data, { status, headers: { \"Cache-Control\": \"no-store\" } });\n\n/**\n * One-night Gemini 503 reproduction test (Issue #272), approved 2026-12-14.\n * One POST runs one stage of one slot (control / reply / analysis), so each\n * request stays within 60s. Caps: 3 slots x (1 + 3 + 3) = 21 calls max.\n * Gated by MISAKI_DIAGNOSTIC_TOKEN plus a hard-coded expiry\n * (REPRO_EXPIRES_AT_UTC in lib/gemini-repro.ts; no env addition needed\n * for tonight's run). No DB writes: persona is a\n * read, telemetry sink is in-memory, reply text is held only in module\n * memory between the reply and analysis stages and never returned.\n *\n * Per-instance state below is best-effort on serverless: it refuses a repeat\n * of the same slot+stage and latches a stop after any 429 on the same warm\n * instance, but cannot guarantee it across instances. The caller must still\n * follow the approved schedule and stop on 429.\n */\nconst executed = new Set<string>();\nconst pendingReplies = new Map<number, { userText: string; replyText: string }>();\nlet quotaStopped = false;\n\nexport async function POST(request: Request) {\n  const expected = process.env.MISAKI_DIAGNOSTIC_TOKEN?.trim();\n  const key = process.env.GEMINI_API_KEY?.trim();\n  if (!expected || expected.length < 32 || !key || !isReproWindowOpen(Date.now())) {\n    return json({ error: \"disabled\" }, 404);\n  }\n  const actual = request.headers.get(\"authorization\") ?? \"\";\n  const a = Buffer.from(actual);\n  const b = Buffer.from(`Bearer ${expected}`);\n  if (a.length !== b.length || !timingSafeEqual(a, b)) return json({ error: \"unauthorized\" }, 401);\n\n  const params = new URL(request.url).searchParams;\n  const slot = Number(params.get(\"slot\")) as ReproSlot;\n  const stage = params.get(\"stage\") as ReproStage;\n  if (!reproSlots.includes(slot) || !reproOrder[slot].includes(stage)) {\n    return json({ error: \"invalid_slot_or_stage\" }, 400);\n  }\n  if (quotaStopped) return json({ error: \"quota_stopped\" }, 409);\n  const stateKey = `${slot}:${stage}`;\n  if (executed.has(stateKey)) return json({ error: \"already_executed\" }, 409);\n  if (stage === \"analysis\" && !pendingReplies.has(slot)) {\n    return json({ error: \"reply_not_available\" }, 409);\n  }\n  executed.add(stateKey);\n\n  try {\n    let result;\n    if (stage === \"control\") {\n      result = await runReproControl(slot, key);\n    } else if (stage === \"reply\") {\n      const persona = await loadGlobalPersonaForEvaluation(createServerSupabase(), \"1.0.0\", \"chat\");\n      if (!persona) return json({ error: \"persona_unavailable\" }, 503);\n      const reply = await runReproReply(slot, key, persona);\n      if (reply.replyText) pendingReplies.set(slot, { userText: reply.userText, replyText: reply.replyText });\n      result = reply.result;\n    } else {\n      const pending = pendingReplies.get(slot)!;\n      pendingReplies.delete(slot);\n      result = await runReproAnalysis(slot, key, pending.userText, pending.replyText);\n    }\n    if (result.outcome === \"quota_stop\") quotaStopped = true;\n    console.log(\"GEMINI_REPRO\", result);\n    return json(result);\n  } catch {\n    return json({ error: \"repro_unavailable\" }, 503);\n  }\n}\n",
+        "sha256": "487f20d30e7c549ac0960d4d05cce1f48db264052605ceac6c79191104db9dae"
+      }
+    },
+    {
+      "path": "lib/gemini-repro.ts",
+      "status": "modified",
+      "additions": 199,
+      "deletions": 0,
+      "patch": "diff --git a/lib/gemini-repro.ts b/lib/gemini-repro.ts\nnew file mode 100644\nindex 00000000..3341637d\n--- /dev/null\n+++ b/lib/gemini-repro.ts\n@@ -0,0 +1,199 @@\n+import { runGeminiDiagnostic } from \"./gemini-diagnostic.ts\";\n+import { generateGeminiJson, GEMINI_CHAT_MODEL, type GeminiJsonRequest } from \"./gemini-json-generator.ts\";\n+import { normalizeGeminiUsage, type GeminiUsage } from \"./gemini-usage-telemetry.ts\";\n+import { relationshipEvidenceRequest } from \"./relationship-analyzer-v1.ts\";\n+import { buildVoiceComparisonInput } from \"./voice-comparison-input.ts\";\n+\n+/**\n+ * One-night production-shape reproduction test for Gemini 503s (Issue #272).\n+ * Synthetic input only. No DB writes, no telemetry sink, no reply text returned.\n+ * Caps: per slot control 1 + reply 3 + analysis 3 = 7 calls; 3 slots = 21.\n+ * A 429 anywhere stops everything (caller must not continue; the route also\n+ * latches a per-instance stop flag).\n+ */\n+export const reproSlots = [1, 2, 3] as const;\n+/**\n+ * Hard expiry baked into code instead of an env var: the Vercel env could\n+ * not be set from the Muse side and the diagnostic token value is not\n+ * available there either, so tonight's run must need no env addition and\n+ * no token handoff. After this instant the route answers 404; removing\n+ * the route entirely is the follow-up cleanup.\n+ */\n+export const REPRO_EXPIRES_AT_UTC = \"2026-12-15T14:00:00Z\";\n+export function isReproWindowOpen(nowMs: number): boolean {\n+  return nowMs < Date.parse(REPRO_EXPIRES_AT_UTC);\n+}\n+export type ReproSlot = typeof reproSlots[number];\n+export type ReproStage = \"control\" | \"reply\" | \"analysis\";\n+/** Approved order per slot: D->F, F->D, D->F. */\n+export const reproOrder: Record<ReproSlot, readonly ReproStage[]> = {\n+  1: [\"control\", \"reply\", \"analysis\"],\n+  2: [\"reply\", \"analysis\", \"control\"],\n+  3: [\"control\", \"reply\", \"analysis\"],\n+};\n+\n+export type ReproAttempt = {\n+  stage: ReproStage;\n+  attempt: number;\n+  startedAt: string;\n+  status: number | null;\n+  category: string | null;\n+  generated: boolean;\n+  latencyMs: number;\n+  usage: GeminiUsage;\n+};\n+\n+export type ReproStageResult = {\n+  slot: ReproSlot;\n+  stage: ReproStage;\n+  model: string;\n+  attempts: ReproAttempt[];\n+  /** Final outcome of the stage. \"not_run\" is never returned by a stage call. */\n+  outcome: \"success\" | \"failed\" | \"quota_stop\";\n+  /** Reply stage only: whether a usable reply exists for the analysis stage. */\n+  replyAvailable?: boolean;\n+};\n+\n+type Deps = {\n+  requestFetch?: typeof fetch;\n+  sleep?: (ms: number) => Promise<void>;\n+  now?: () => number;\n+};\n+\n+const realSleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));\n+const RETRYABLE = new Set([502, 503, 504]);\n+const TRANSIENT_WAITS_MS = [2_000, 5_000];\n+const TIMEOUT_WAIT_MS = 2_000;\n+const MAX_ATTEMPTS = 3;\n+\n+function categoryOf(status: number | null, transportFailure?: string): string | null {\n+  if (transportFailure === \"timeout\") return \"TIMEOUT\";\n+  if (transportFailure === \"network\") return \"TRANSPORT_ERROR\";\n+  if (status === 503) return \"UNAVAILABLE\";\n+  if (status === 429) return \"RESOURCE_EXHAUSTED\";\n+  if (status !== null && status >= 500) return \"INTERNAL\";\n+  if (status !== null && status >= 400) return \"HTTP_ERROR\";\n+  return null;\n+}\n+\n+type StageInput = Pick<GeminiJsonRequest, \"systemInstruction\" | \"contents\" | \"userText\" | \"responseSchema\">;\n+\n+/**\n+ * Runs one stage with production retry timing but a hard cap of 3 physical\n+ * attempts and an immediate stop on 429. The shared adapter's own retries are\n+ * disabled so attempt counting here is exact; the request body each attempt\n+ * is identical to production's.\n+ */\n+async function runStage(\n+  stage: \"reply\" | \"analysis\",\n+  slot: ReproSlot,\n+  apiKey: string,\n+  input: StageInput,\n+  perAttemptTimeoutMs: number,\n+  totalTimeoutMs: number | undefined,\n+  deps: Deps,\n+): Promise<{ result: ReproStageResult; text: string | null }> {\n+  const sleep = deps.sleep ?? realSleep;\n+  const now = deps.now ?? Date.now;\n+  const attempts: ReproAttempt[] = [];\n+  const deadline = totalTimeoutMs === undefined ? Infinity : now() + totalTimeoutMs;\n+  let transientWaits = 0;\n+  let text: string | null = null;\n+  let outcome: ReproStageResult[\"outcome\"] = \"failed\";\n+\n+  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {\n+    const remaining = deadline - now();\n+    if (remaining <= 0) break;\n+    const startedAt = new Date(now()).toISOString();\n+    const start = now();\n+    let usage = normalizeGeminiUsage(null);\n+    const response = await generateGeminiJson({\n+      ...input,\n+      apiKey,\n+      requestFetch: deps.requestFetch,\n+      timeoutMs: Math.min(perAttemptTimeoutMs, Math.max(1, remaining)),\n+      transientRetryDelaysMs: [],\n+      timeoutRetryDelaysMs: [],\n+      classifyTransportFailures: true,\n+      // In-memory collector only; never the production DB sink.\n+      telemetrySink: (row) => { usage = normalizeGeminiUsage({\n+        promptTokenCount: row.prompt_tokens, candidatesTokenCount: row.candidate_tokens,\n+        thoughtsTokenCount: row.thoughts_tokens, totalTokenCount: row.total_tokens,\n+        cachedContentTokenCount: row.cached_tokens,\n+      }); },\n+    }).catch(() => null);\n+    const latencyMs = Math.max(0, Math.round(now() - start));\n+    if (!response) {\n+      attempts.push({ stage, attempt, startedAt, status: null, category: \"TRANSPORT_ERROR\", generated: false, latencyMs, usage });\n+      break;\n+    }\n+    const generated = response.ok && typeof response.text === \"string\" && response.text.trim().length > 0;\n+    attempts.push({\n+      stage, attempt, startedAt,\n+      status: response.status === 0 ? null : response.status,\n+      category: generated ? null : categoryOf(response.status === 0 ? null : response.status, response.transportFailure),\n+      generated, latencyMs, usage,\n+    });\n+    if (response.status === 429) { outcome = \"quota_stop\"; break; }\n+    if (generated) { outcome = \"success\"; text = response.text; break; }\n+    if (attempt === MAX_ATTEMPTS) break;\n+    const isTimeout = response.transportFailure === \"timeout\";\n+    if (!isTimeout && !RETRYABLE.has(response.status)) break;\n+    const wait = isTimeout ? TIMEOUT_WAIT_MS : TRANSIENT_WAITS_MS[Math.min(transientWaits++, TRANSIENT_WAITS_MS.length - 1)];\n+    if (now() + wait >= deadline) break;\n+    await sleep(wait);\n+  }\n+  return { result: { slot, stage, model: GEMINI_CHAT_MODEL, attempts, outcome }, text };\n+}\n+\n+export async function runReproControl(slot: ReproSlot, apiKey: string, deps: Deps = {}): Promise<ReproStageResult> {\n+  // D: legacy normal filler diagnostic, measured with the same 30s deadline\n+  // as the production reply first attempt (not the old 15s).\n+  const fetchImpl = deps.requestFetch;\n+  const originalFetch = globalThis.fetch;\n+  if (fetchImpl) globalThis.fetch = fetchImpl;\n+  try {\n+    const r = await runGeminiDiagnostic(apiKey, \"normal\", 30_000);\n+    return {\n+      slot, stage: \"control\", model: r.model,\n+      attempts: [{\n+        stage: \"control\", attempt: 1, startedAt: r.startedAt, status: r.status,\n+        category: r.category, generated: r.generated, latencyMs: r.latencyMs, usage: r.usage,\n+      }],\n+      outcome: r.status === 429 ? \"quota_stop\" : r.generated ? \"success\" : \"failed\",\n+    };\n+  } finally {\n+    if (fetchImpl) globalThis.fetch = originalFetch;\n+  }\n+}\n+\n+/** F reply: production shape — no responseSchema, no maxOutputTokens. */\n+export async function runReproReply(\n+  slot: ReproSlot, apiKey: string, persona: string, deps: Deps = {},\n+): Promise<{ result: ReproStageResult; replyText: string | null; userText: string }> {\n+  const { input } = buildVoiceComparisonInput(persona, \"daily\", \"standard\", \"diverse\");\n+  const { result, text } = await runStage(\"reply\", slot, apiKey, input, 30_000, 40_000, deps);\n+  let replyText: string | null = null;\n+  if (result.outcome === \"success\" && text) {\n+    try {\n+      const parsed = JSON.parse(text);\n+      replyText = typeof parsed?.reply === \"string\" && parsed.reply.trim() ? parsed.reply : text;\n+    } catch { replyText = text; }\n+  }\n+  result.replyAvailable = replyText !== null;\n+  return { result, replyText, userText: input.userText };\n+}\n+\n+/** F analysis: production evidence request — schema is sent, 10s per attempt. */\n+export async function runReproAnalysis(\n+  slot: ReproSlot, apiKey: string, userText: string, replyText: string, deps: Deps = {},\n+): Promise<ReproStageResult> {\n+  const turn = {\n+    requestId: `gemini-repro-slot-${slot}`,\n+    message: userText,\n+    reply: replyText,\n+    savedAt: new Date((deps.now ?? Date.now)()).toISOString(),\n+  };\n+  const { result } = await runStage(\"analysis\", slot, apiKey, relationshipEvidenceRequest(turn), 10_000, undefined, deps);\n+  return result;\n+}\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/lib/gemini-repro.ts",
+      "source": {
+        "path": "lib/gemini-repro.ts",
+        "coverage": "全文",
+        "text": "import { runGeminiDiagnostic } from \"./gemini-diagnostic.ts\";\nimport { generateGeminiJson, GEMINI_CHAT_MODEL, type GeminiJsonRequest } from \"./gemini-json-generator.ts\";\nimport { normalizeGeminiUsage, type GeminiUsage } from \"./gemini-usage-telemetry.ts\";\nimport { relationshipEvidenceRequest } from \"./relationship-analyzer-v1.ts\";\nimport { buildVoiceComparisonInput } from \"./voice-comparison-input.ts\";\n\n/**\n * One-night production-shape reproduction test for Gemini 503s (Issue #272).\n * Synthetic input only. No DB writes, no telemetry sink, no reply text returned.\n * Caps: per slot control 1 + reply 3 + analysis 3 = 7 calls; 3 slots = 21.\n * A 429 anywhere stops everything (caller must not continue; the route also\n * latches a per-instance stop flag).\n */\nexport const reproSlots = [1, 2, 3] as const;\n/**\n * Hard expiry baked into code instead of an env var: the Vercel env could\n * not be set from the Muse side and the diagnostic token value is not\n * available there either, so tonight's run must need no env addition and\n * no token handoff. After this instant the route answers 404; removing\n * the route entirely is the follow-up cleanup.\n */\nexport const REPRO_EXPIRES_AT_UTC = \"2026-12-15T14:00:00Z\";\nexport function isReproWindowOpen(nowMs: number): boolean {\n  return nowMs < Date.parse(REPRO_EXPIRES_AT_UTC);\n}\nexport type ReproSlot = typeof reproSlots[number];\nexport type ReproStage = \"control\" | \"reply\" | \"analysis\";\n/** Approved order per slot: D->F, F->D, D->F. */\nexport const reproOrder: Record<ReproSlot, readonly ReproStage[]> = {\n  1: [\"control\", \"reply\", \"analysis\"],\n  2: [\"reply\", \"analysis\", \"control\"],\n  3: [\"control\", \"reply\", \"analysis\"],\n};\n\nexport type ReproAttempt = {\n  stage: ReproStage;\n  attempt: number;\n  startedAt: string;\n  status: number | null;\n  category: string | null;\n  generated: boolean;\n  latencyMs: number;\n  usage: GeminiUsage;\n};\n\nexport type ReproStageResult = {\n  slot: ReproSlot;\n  stage: ReproStage;\n  model: string;\n  attempts: ReproAttempt[];\n  /** Final outcome of the stage. \"not_run\" is never returned by a stage call. */\n  outcome: \"success\" | \"failed\" | \"quota_stop\";\n  /** Reply stage only: whether a usable reply exists for the analysis stage. */\n  replyAvailable?: boolean;\n};\n\ntype Deps = {\n  requestFetch?: typeof fetch;\n  sleep?: (ms: number) => Promise<void>;\n  now?: () => number;\n};\n\nconst realSleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));\nconst RETRYABLE = new Set([502, 503, 504]);\nconst TRANSIENT_WAITS_MS = [2_000, 5_000];\nconst TIMEOUT_WAIT_MS = 2_000;\nconst MAX_ATTEMPTS = 3;\n\nfunction categoryOf(status: number | null, transportFailure?: string): string | null {\n  if (transportFailure === \"timeout\") return \"TIMEOUT\";\n  if (transportFailure === \"network\") return \"TRANSPORT_ERROR\";\n  if (status === 503) return \"UNAVAILABLE\";\n  if (status === 429) return \"RESOURCE_EXHAUSTED\";\n  if (status !== null && status >= 500) return \"INTERNAL\";\n  if (status !== null && status >= 400) return \"HTTP_ERROR\";\n  return null;\n}\n\ntype StageInput = Pick<GeminiJsonRequest, \"systemInstruction\" | \"contents\" | \"userText\" | \"responseSchema\">;\n\n/**\n * Runs one stage with production retry timing but a hard cap of 3 physical\n * attempts and an immediate stop on 429. The shared adapter's own retries are\n * disabled so attempt counting here is exact; the request body each attempt\n * is identical to production's.\n */\nasync function runStage(\n  stage: \"reply\" | \"analysis\",\n  slot: ReproSlot,\n  apiKey: string,\n  input: StageInput,\n  perAttemptTimeoutMs: number,\n  totalTimeoutMs: number | undefined,\n  deps: Deps,\n): Promise<{ result: ReproStageResult; text: string | null }> {\n  const sleep = deps.sleep ?? realSleep;\n  const now = deps.now ?? Date.now;\n  const attempts: ReproAttempt[] = [];\n  const deadline = totalTimeoutMs === undefined ? Infinity : now() + totalTimeoutMs;\n  let transientWaits = 0;\n  let text: string | null = null;\n  let outcome: ReproStageResult[\"outcome\"] = \"failed\";\n\n  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {\n    const remaining = deadline - now();\n    if (remaining <= 0) break;\n    const startedAt = new Date(now()).toISOString();\n    const start = now();\n    let usage = normalizeGeminiUsage(null);\n    const response = await generateGeminiJson({\n      ...input,\n      apiKey,\n      requestFetch: deps.requestFetch,\n      timeoutMs: Math.min(perAttemptTimeoutMs, Math.max(1, remaining)),\n      transientRetryDelaysMs: [],\n      timeoutRetryDelaysMs: [],\n      classifyTransportFailures: true,\n      // In-memory collector only; never the production DB sink.\n      telemetrySink: (row) => { usage = normalizeGeminiUsage({\n        promptTokenCount: row.prompt_tokens, candidatesTokenCount: row.candidate_tokens,\n        thoughtsTokenCount: row.thoughts_tokens, totalTokenCount: row.total_tokens,\n        cachedContentTokenCount: row.cached_tokens,\n      }); },\n    }).catch(() => null);\n    const latencyMs = Math.max(0, Math.round(now() - start));\n    if (!response) {\n      attempts.push({ stage, attempt, startedAt, status: null, category: \"TRANSPORT_ERROR\", generated: false, latencyMs, usage });\n      break;\n    }\n    const generated = response.ok && typeof response.text === \"string\" && response.text.trim().length > 0;\n    attempts.push({\n      stage, attempt, startedAt,\n      status: response.status === 0 ? null : response.status,\n      category: generated ? null : categoryOf(response.status === 0 ? null : response.status, response.transportFailure),\n      generated, latencyMs, usage,\n    });\n    if (response.status === 429) { outcome = \"quota_stop\"; break; }\n    if (generated) { outcome = \"success\"; text = response.text; break; }\n    if (attempt === MAX_ATTEMPTS) break;\n    const isTimeout = response.transportFailure === \"timeout\";\n    if (!isTimeout && !RETRYABLE.has(response.status)) break;\n    const wait = isTimeout ? TIMEOUT_WAIT_MS : TRANSIENT_WAITS_MS[Math.min(transientWaits++, TRANSIENT_WAITS_MS.length - 1)];\n    if (now() + wait >= deadline) break;\n    await sleep(wait);\n  }\n  return { result: { slot, stage, model: GEMINI_CHAT_MODEL, attempts, outcome }, text };\n}\n\nexport async function runReproControl(slot: ReproSlot, apiKey: string, deps: Deps = {}): Promise<ReproStageResult> {\n  // D: legacy normal filler diagnostic, measured with the same 30s deadline\n  // as the production reply first attempt (not the old 15s).\n  const fetchImpl = deps.requestFetch;\n  const originalFetch = globalThis.fetch;\n  if (fetchImpl) globalThis.fetch = fetchImpl;\n  try {\n    const r = await runGeminiDiagnostic(apiKey, \"normal\", 30_000);\n    return {\n      slot, stage: \"control\", model: r.model,\n      attempts: [{\n        stage: \"control\", attempt: 1, startedAt: r.startedAt, status: r.status,\n        category: r.category, generated: r.generated, latencyMs: r.latencyMs, usage: r.usage,\n      }],\n      outcome: r.status === 429 ? \"quota_stop\" : r.generated ? \"success\" : \"failed\",\n    };\n  } finally {\n    if (fetchImpl) globalThis.fetch = originalFetch;\n  }\n}\n\n/** F reply: production shape — no responseSchema, no maxOutputTokens. */\nexport async function runReproReply(\n  slot: ReproSlot, apiKey: string, persona: string, deps: Deps = {},\n): Promise<{ result: ReproStageResult; replyText: string | null; userText: string }> {\n  const { input } = buildVoiceComparisonInput(persona, \"daily\", \"standard\", \"diverse\");\n  const { result, text } = await runStage(\"reply\", slot, apiKey, input, 30_000, 40_000, deps);\n  let replyText: string | null = null;\n  if (result.outcome === \"success\" && text) {\n    try {\n      const parsed = JSON.parse(text);\n      replyText = typeof parsed?.reply === \"string\" && parsed.reply.trim() ? parsed.reply : text;\n    } catch { replyText = text; }\n  }\n  result.replyAvailable = replyText !== null;\n  return { result, replyText, userText: input.userText };\n}\n\n/** F analysis: production evidence request — schema is sent, 10s per attempt. */\nexport async function runReproAnalysis(\n  slot: ReproSlot, apiKey: string, userText: string, replyText: string, deps: Deps = {},\n): Promise<ReproStageResult> {\n  const turn = {\n    requestId: `gemini-repro-slot-${slot}`,\n    message: userText,\n    reply: replyText,\n    savedAt: new Date((deps.now ?? Date.now)()).toISOString(),\n  };\n  const { result } = await runStage(\"analysis\", slot, apiKey, relationshipEvidenceRequest(turn), 10_000, undefined, deps);\n  return result;\n}\n",
+        "sha256": "78071b1a7402a8407badc8fa49b78b63c316b5aeb32d164a4c432839932cac12"
+      }
+    },
+    {
+      "path": "scripts/gemini-repro-manual.mjs",
+      "status": "modified",
+      "additions": 107,
+      "deletions": 0,
+      "patch": "diff --git a/scripts/gemini-repro-manual.mjs b/scripts/gemini-repro-manual.mjs\nnew file mode 100644\nindex 00000000..0a290ac8\n--- /dev/null\n+++ b/scripts/gemini-repro-manual.mjs\n@@ -0,0 +1,107 @@\n+// Manual one-slot runner for the Gemini 503 reproduction test (Issue #272).\n+// Calls the production internal route stage by stage with the existing\n+// diagnostic token (GitHub secret MISAKI_DIAGNOSTIC_TOKEN), so no token\n+// value ever needs to change hands. The token is never logged.\n+//\n+// Order (approved design):\n+//   control-first: control -> 10s -> reply -> analysis (only if reply ok)\n+//   reply-first:   reply -> analysis (only if reply ok) -> 10s -> control\n+// A 429 (outcome \"quota_stop\") stops all remaining stages immediately.\n+// Results are written to gemini-repro-results.json after every stage and\n+// appended to the job summary when GITHUB_STEP_SUMMARY is set.\n+import { appendFile, writeFile } from \"node:fs/promises\";\n+import { pathToFileURL } from \"node:url\";\n+\n+const ENDPOINT = \"https://misaki38-ai.com/api/internal/gemini-repro\";\n+const RESULT_FILE = \"gemini-repro-results.json\";\n+const STAGE_TIMEOUT_MS = 60_000;\n+const GAP_MS = 10_000;\n+\n+export function stagePlan(order) {\n+  if (order === \"control-first\") return [\"control\", \"reply\", \"analysis\"];\n+  if (order === \"reply-first\") return [\"reply\", \"analysis\", \"control\"];\n+  throw new Error(`invalid order: ${order}`);\n+}\n+\n+const realSleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));\n+\n+export async function runSlot({ slot, order, token, fetchImpl = fetch, sleep = realSleep, onStage }) {\n+  if (![1, 2, 3].includes(slot)) throw new Error(`invalid slot: ${slot}`);\n+  if (!token || token.length < 32) throw new Error(\"diagnostic token missing or too short\");\n+  const results = [];\n+  let replyOk = false;\n+  let stopped = false;\n+  for (const [index, stage] of stagePlan(order).entries()) {\n+    if (stopped) break;\n+    if (stage === \"analysis\" && !replyOk) {\n+      results.push({ slot, stage, outcome: \"not_run\", reason: \"reply_not_available\" });\n+      await onStage?.(results);\n+      continue;\n+    }\n+    // 10s gap before the second group: control-first waits before reply,\n+    // reply-first waits before control. Reply->analysis runs back to back,\n+    // matching the production sequence.\n+    const needsGap = (order === \"control-first\" && stage === \"reply\") ||\n+      (order === \"reply-first\" && stage === \"control\");\n+    if (needsGap && index > 0) await sleep(GAP_MS);\n+\n+    let row;\n+    try {\n+      const res = await fetchImpl(`${ENDPOINT}?slot=${slot}&stage=${stage}`, {\n+        method: \"POST\",\n+        headers: { Authorization: `Bearer ${token}` },\n+        redirect: \"error\",\n+        signal: AbortSignal.timeout(STAGE_TIMEOUT_MS),\n+      });\n+      const body = await res.json().catch(() => null);\n+      row = body && typeof body === \"object\"\n+        ? { slot, stage, httpStatus: res.status, ...body }\n+        : { slot, stage, httpStatus: res.status, outcome: \"failed\", error: \"invalid_response\" };\n+    } catch (error) {\n+      row = {\n+        slot, stage, httpStatus: null, outcome: \"failed\",\n+        error: error?.name === \"TimeoutError\" ? \"stage_timeout\" : \"transport_error\",\n+      };\n+    }\n+    results.push(row);\n+    await onStage?.(results);\n+    if (stage === \"reply\") replyOk = row.outcome === \"success\" && row.replyAvailable !== false;\n+    if (row.outcome === \"quota_stop\") stopped = true;\n+  }\n+  return results;\n+}\n+\n+async function main() {\n+  const slot = Number(process.env.REPRO_SLOT);\n+  const order = process.env.REPRO_ORDER ?? \"\";\n+  const token = process.env.MISAKI_DIAGNOSTIC_TOKEN ?? \"\";\n+  const persist = async (results) => {\n+    await writeFile(RESULT_FILE, JSON.stringify({ slot, order, results }, null, 2));\n+  };\n+  let results;\n+  try {\n+    results = await runSlot({ slot, order, token, onStage: persist });\n+  } catch (error) {\n+    console.error(\"Repro runner stopped:\", error instanceof Error ? error.message : \"unknown failure\");\n+    process.exitCode = 1;\n+    return;\n+  }\n+  await persist(results);\n+  for (const row of results) console.log(JSON.stringify(row));\n+  if (process.env.GITHUB_STEP_SUMMARY) {\n+    const lines = results.map((r) =>\n+      `| ${r.stage} | ${r.outcome ?? \"-\"} | ${r.httpStatus ?? \"-\"} | ${(r.attempts ?? []).map((a) => `${a.status ?? \"null\"}/${a.category ?? \"ok\"}`).join(\", \") || \"-\"} |`);\n+    await appendFile(process.env.GITHUB_STEP_SUMMARY, [\n+      `## Gemini 503 repro slot ${slot} (${order})`, \"\",\n+      \"| stage | outcome | http | attempts (status/category) |\",\n+      \"|---|---|---|---|\", ...lines, \"\",\n+    ].join(\"\\n\"));\n+  }\n+  if (results.some((r) => r.outcome === \"quota_stop\")) {\n+    console.error(\"429 quota_stop: remaining stages were not run.\");\n+  }\n+}\n+\n+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {\n+  await main();\n+}\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/scripts/gemini-repro-manual.mjs",
+      "source": {
+        "path": "scripts/gemini-repro-manual.mjs",
+        "coverage": "全文",
+        "text": "// Manual one-slot runner for the Gemini 503 reproduction test (Issue #272).\n// Calls the production internal route stage by stage with the existing\n// diagnostic token (GitHub secret MISAKI_DIAGNOSTIC_TOKEN), so no token\n// value ever needs to change hands. The token is never logged.\n//\n// Order (approved design):\n//   control-first: control -> 10s -> reply -> analysis (only if reply ok)\n//   reply-first:   reply -> analysis (only if reply ok) -> 10s -> control\n// A 429 (outcome \"quota_stop\") stops all remaining stages immediately.\n// Results are written to gemini-repro-results.json after every stage and\n// appended to the job summary when GITHUB_STEP_SUMMARY is set.\nimport { appendFile, writeFile } from \"node:fs/promises\";\nimport { pathToFileURL } from \"node:url\";\n\nconst ENDPOINT = \"https://misaki38-ai.com/api/internal/gemini-repro\";\nconst RESULT_FILE = \"gemini-repro-results.json\";\nconst STAGE_TIMEOUT_MS = 60_000;\nconst GAP_MS = 10_000;\n\nexport function stagePlan(order) {\n  if (order === \"control-first\") return [\"control\", \"reply\", \"analysis\"];\n  if (order === \"reply-first\") return [\"reply\", \"analysis\", \"control\"];\n  throw new Error(`invalid order: ${order}`);\n}\n\nconst realSleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));\n\nexport async function runSlot({ slot, order, token, fetchImpl = fetch, sleep = realSleep, onStage }) {\n  if (![1, 2, 3].includes(slot)) throw new Error(`invalid slot: ${slot}`);\n  if (!token || token.length < 32) throw new Error(\"diagnostic token missing or too short\");\n  const results = [];\n  let replyOk = false;\n  let stopped = false;\n  for (const [index, stage] of stagePlan(order).entries()) {\n    if (stopped) break;\n    if (stage === \"analysis\" && !replyOk) {\n      results.push({ slot, stage, outcome: \"not_run\", reason: \"reply_not_available\" });\n      await onStage?.(results);\n      continue;\n    }\n    // 10s gap before the second group: control-first waits before reply,\n    // reply-first waits before control. Reply->analysis runs back to back,\n    // matching the production sequence.\n    const needsGap = (order === \"control-first\" && stage === \"reply\") ||\n      (order === \"reply-first\" && stage === \"control\");\n    if (needsGap && index > 0) await sleep(GAP_MS);\n\n    let row;\n    try {\n      const res = await fetchImpl(`${ENDPOINT}?slot=${slot}&stage=${stage}`, {\n        method: \"POST\",\n        headers: { Authorization: `Bearer ${token}` },\n        redirect: \"error\",\n        signal: AbortSignal.timeout(STAGE_TIMEOUT_MS),\n      });\n      const body = await res.json().catch(() => null);\n      row = body && typeof body === \"object\"\n        ? { slot, stage, httpStatus: res.status, ...body }\n        : { slot, stage, httpStatus: res.status, outcome: \"failed\", error: \"invalid_response\" };\n    } catch (error) {\n      row = {\n        slot, stage, httpStatus: null, outcome: \"failed\",\n        error: error?.name === \"TimeoutError\" ? \"stage_timeout\" : \"transport_error\",\n      };\n    }\n    results.push(row);\n    await onStage?.(results);\n    if (stage === \"reply\") replyOk = row.outcome === \"success\" && row.replyAvailable !== false;\n    if (row.outcome === \"quota_stop\") stopped = true;\n  }\n  return results;\n}\n\nasync function main() {\n  const slot = Number(process.env.REPRO_SLOT);\n  const order = process.env.REPRO_ORDER ?? \"\";\n  const token = process.env.MISAKI_DIAGNOSTIC_TOKEN ?? \"\";\n  const persist = async (results) => {\n    await writeFile(RESULT_FILE, JSON.stringify({ slot, order, results }, null, 2));\n  };\n  let results;\n  try {\n    results = await runSlot({ slot, order, token, onStage: persist });\n  } catch (error) {\n    console.error(\"Repro runner stopped:\", error instanceof Error ? error.message : \"unknown failure\");\n    process.exitCode = 1;\n    return;\n  }\n  await persist(results);\n  for (const row of results) console.log(JSON.stringify(row));\n  if (process.env.GITHUB_STEP_SUMMARY) {\n    const lines = results.map((r) =>\n      `| ${r.stage} | ${r.outcome ?? \"-\"} | ${r.httpStatus ?? \"-\"} | ${(r.attempts ?? []).map((a) => `${a.status ?? \"null\"}/${a.category ?? \"ok\"}`).join(\", \") || \"-\"} |`);\n    await appendFile(process.env.GITHUB_STEP_SUMMARY, [\n      `## Gemini 503 repro slot ${slot} (${order})`, \"\",\n      \"| stage | outcome | http | attempts (status/category) |\",\n      \"|---|---|---|---|\", ...lines, \"\",\n    ].join(\"\\n\"));\n  }\n  if (results.some((r) => r.outcome === \"quota_stop\")) {\n    console.error(\"429 quota_stop: remaining stages were not run.\");\n  }\n}\n\nif (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {\n  await main();\n}\n",
+        "sha256": "aed975d89adce25bae5c76f0628db516d129e9880ab1d1594aeb0e1aa9157ba6"
+      }
+    },
+    {
+      "path": "tests/gemini-repro.test.ts",
+      "status": "modified",
+      "additions": 101,
+      "deletions": 0,
+      "patch": "diff --git a/tests/gemini-repro.test.ts b/tests/gemini-repro.test.ts\nnew file mode 100644\nindex 00000000..52d4b98b\n--- /dev/null\n+++ b/tests/gemini-repro.test.ts\n@@ -0,0 +1,101 @@\n+import assert from \"node:assert/strict\";\n+import { test } from \"node:test\";\n+import { isReproWindowOpen, REPRO_EXPIRES_AT_UTC, reproOrder, runReproAnalysis, runReproControl, runReproReply } from \"../lib/gemini-repro.ts\";\n+\n+const ok = (text: string) => Response.json({\n+  candidates: [{ content: { parts: [{ text }] } }],\n+  usageMetadata: { promptTokenCount: 8000, candidatesTokenCount: 50, totalTokenCount: 8050 },\n+});\n+const noSleep = async () => {};\n+\n+test(\"order is D->F, F->D, D->F\", () => {\n+  assert.deepEqual(reproOrder[1], [\"control\", \"reply\", \"analysis\"]);\n+  assert.deepEqual(reproOrder[2], [\"reply\", \"analysis\", \"control\"]);\n+  assert.deepEqual(reproOrder[3], [\"control\", \"reply\", \"analysis\"]);\n+});\n+\n+test(\"reply sends production shape: no schema, no maxOutputTokens, multi-turn contents\", async () => {\n+  let body: any;\n+  const { result, replyText } = await runReproReply(1, \"stub\", \"persona-fixture\", {\n+    sleep: noSleep,\n+    requestFetch: async (_url, options) => { body = JSON.parse(String(options?.body)); return ok('{\"reply\":\"うん、休憩だね\"}'); },\n+  });\n+  assert.equal(result.outcome, \"success\");\n+  assert.equal(result.attempts.length, 1);\n+  assert.equal(result.attempts[0].usage.prompt_tokens, 8000);\n+  assert.equal(replyText, \"うん、休憩だね\");\n+  assert.equal(body.generationConfig.responseSchema, undefined);\n+  assert.equal(body.generationConfig.maxOutputTokens, undefined);\n+  assert.equal(body.generationConfig.responseMimeType, \"application/json\");\n+  assert.ok(body.contents.length > 2);\n+  assert.ok(body.systemInstruction.parts[0].text.includes(\"persona-fixture\"));\n+  // Reply text must not leak into the returned result.\n+  assert.equal(JSON.stringify(result).includes(\"うん、休憩だね\"), false);\n+});\n+\n+test(\"reply retries 503 up to 3 attempts with production waits, then fails\", async () => {\n+  const waits: number[] = [];\n+  let calls = 0;\n+  const { result, replyText } = await runReproReply(1, \"stub\", \"p\", {\n+    sleep: async (ms) => { waits.push(ms); },\n+    requestFetch: async () => { calls++; return Response.json({ error: { status: \"UNAVAILABLE\" } }, { status: 503 }); },\n+  });\n+  assert.equal(calls, 3);\n+  assert.deepEqual(waits, [2000, 5000]);\n+  assert.equal(result.outcome, \"failed\");\n+  assert.equal(result.replyAvailable, false);\n+  assert.equal(replyText, null);\n+  assert.deepEqual(result.attempts.map((a) => a.category), [\"UNAVAILABLE\", \"UNAVAILABLE\", \"UNAVAILABLE\"]);\n+});\n+\n+test(\"429 stops immediately without retry in every stage\", async () => {\n+  let calls = 0;\n+  const fetch429 = async () => { calls++; return Response.json({}, { status: 429 }); };\n+  const reply = await runReproReply(2, \"stub\", \"p\", { sleep: noSleep, requestFetch: fetch429 });\n+  assert.equal(reply.result.outcome, \"quota_stop\");\n+  assert.equal(calls, 1);\n+  const analysis = await runReproAnalysis(2, \"stub\", \"好き。\", \"うん\", { sleep: noSleep, requestFetch: fetch429 });\n+  assert.equal(analysis.outcome, \"quota_stop\");\n+  assert.equal(calls, 2);\n+});\n+\n+test(\"analysis sends the evidence schema\", async () => {\n+  let body: any;\n+  const result = await runReproAnalysis(1, \"stub\", \"好き。でも恋愛じゃない\", \"わかった\", {\n+    sleep: noSleep,\n+    requestFetch: async (_url, options) => { body = JSON.parse(String(options?.body)); return ok('{\"evidence\":[]}'); },\n+  });\n+  assert.equal(result.outcome, \"success\");\n+  assert.ok(body.generationConfig.responseSchema);\n+  assert.equal(body.generationConfig.maxOutputTokens, undefined);\n+});\n+\n+test(\"control is one filler diagnostic call\", async () => {\n+  let body: any; let calls = 0;\n+  const result = await runReproControl(1, \"stub\", {\n+    requestFetch: async (_url, options) => { calls++; body = JSON.parse(String(options?.body)); return ok('{\"reply\":\"こんにちは\"}'); },\n+  });\n+  assert.equal(calls, 1);\n+  assert.equal(result.outcome, \"success\");\n+  assert.ok(body.systemInstruction.parts[0].text.length > 30000);\n+  assert.equal(body.contents.length, 1);\n+});\n+\n+test(\"non-retryable HTTP error is not retried\", async () => {\n+  let calls = 0;\n+  const { result } = await runReproReply(3, \"stub\", \"p\", {\n+    sleep: noSleep,\n+    requestFetch: async () => { calls++; return Response.json({}, { status: 400 }); },\n+  });\n+  assert.equal(calls, 1);\n+  assert.equal(result.outcome, \"failed\");\n+  assert.equal(result.attempts[0].category, \"HTTP_ERROR\");\n+});\n+\n+test(\"hard-coded expiry closes the window at 2026-12-15T14:00:00Z\", () => {\n+  const expiry = Date.parse(REPRO_EXPIRES_AT_UTC);\n+  assert.equal(REPRO_EXPIRES_AT_UTC, \"2026-12-15T14:00:00Z\");\n+  assert.equal(isReproWindowOpen(expiry - 1), true);\n+  assert.equal(isReproWindowOpen(expiry), false);\n+  assert.equal(isReproWindowOpen(expiry + 3600_000), false);\n+});\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/tests/gemini-repro.test.ts",
+      "source": {
+        "path": "tests/gemini-repro.test.ts",
+        "coverage": "全文",
+        "text": "import assert from \"node:assert/strict\";\nimport { test } from \"node:test\";\nimport { isReproWindowOpen, REPRO_EXPIRES_AT_UTC, reproOrder, runReproAnalysis, runReproControl, runReproReply } from \"../lib/gemini-repro.ts\";\n\nconst ok = (text: string) => Response.json({\n  candidates: [{ content: { parts: [{ text }] } }],\n  usageMetadata: { promptTokenCount: 8000, candidatesTokenCount: 50, totalTokenCount: 8050 },\n});\nconst noSleep = async () => {};\n\ntest(\"order is D->F, F->D, D->F\", () => {\n  assert.deepEqual(reproOrder[1], [\"control\", \"reply\", \"analysis\"]);\n  assert.deepEqual(reproOrder[2], [\"reply\", \"analysis\", \"control\"]);\n  assert.deepEqual(reproOrder[3], [\"control\", \"reply\", \"analysis\"]);\n});\n\ntest(\"reply sends production shape: no schema, no maxOutputTokens, multi-turn contents\", async () => {\n  let body: any;\n  const { result, replyText } = await runReproReply(1, \"stub\", \"persona-fixture\", {\n    sleep: noSleep,\n    requestFetch: async (_url, options) => { body = JSON.parse(String(options?.body)); return ok('{\"reply\":\"うん、休憩だね\"}'); },\n  });\n  assert.equal(result.outcome, \"success\");\n  assert.equal(result.attempts.length, 1);\n  assert.equal(result.attempts[0].usage.prompt_tokens, 8000);\n  assert.equal(replyText, \"うん、休憩だね\");\n  assert.equal(body.generationConfig.responseSchema, undefined);\n  assert.equal(body.generationConfig.maxOutputTokens, undefined);\n  assert.equal(body.generationConfig.responseMimeType, \"application/json\");\n  assert.ok(body.contents.length > 2);\n  assert.ok(body.systemInstruction.parts[0].text.includes(\"persona-fixture\"));\n  // Reply text must not leak into the returned result.\n  assert.equal(JSON.stringify(result).includes(\"うん、休憩だね\"), false);\n});\n\ntest(\"reply retries 503 up to 3 attempts with production waits, then fails\", async () => {\n  const waits: number[] = [];\n  let calls = 0;\n  const { result, replyText } = await runReproReply(1, \"stub\", \"p\", {\n    sleep: async (ms) => { waits.push(ms); },\n    requestFetch: async () => { calls++; return Response.json({ error: { status: \"UNAVAILABLE\" } }, { status: 503 }); },\n  });\n  assert.equal(calls, 3);\n  assert.deepEqual(waits, [2000, 5000]);\n  assert.equal(result.outcome, \"failed\");\n  assert.equal(result.replyAvailable, false);\n  assert.equal(replyText, null);\n  assert.deepEqual(result.attempts.map((a) => a.category), [\"UNAVAILABLE\", \"UNAVAILABLE\", \"UNAVAILABLE\"]);\n});\n\ntest(\"429 stops immediately without retry in every stage\", async () => {\n  let calls = 0;\n  const fetch429 = async () => { calls++; return Response.json({}, { status: 429 }); };\n  const reply = await runReproReply(2, \"stub\", \"p\", { sleep: noSleep, requestFetch: fetch429 });\n  assert.equal(reply.result.outcome, \"quota_stop\");\n  assert.equal(calls, 1);\n  const analysis = await runReproAnalysis(2, \"stub\", \"好き。\", \"うん\", { sleep: noSleep, requestFetch: fetch429 });\n  assert.equal(analysis.outcome, \"quota_stop\");\n  assert.equal(calls, 2);\n});\n\ntest(\"analysis sends the evidence schema\", async () => {\n  let body: any;\n  const result = await runReproAnalysis(1, \"stub\", \"好き。でも恋愛じゃない\", \"わかった\", {\n    sleep: noSleep,\n    requestFetch: async (_url, options) => { body = JSON.parse(String(options?.body)); return ok('{\"evidence\":[]}'); },\n  });\n  assert.equal(result.outcome, \"success\");\n  assert.ok(body.generationConfig.responseSchema);\n  assert.equal(body.generationConfig.maxOutputTokens, undefined);\n});\n\ntest(\"control is one filler diagnostic call\", async () => {\n  let body: any; let calls = 0;\n  const result = await runReproControl(1, \"stub\", {\n    requestFetch: async (_url, options) => { calls++; body = JSON.parse(String(options?.body)); return ok('{\"reply\":\"こんにちは\"}'); },\n  });\n  assert.equal(calls, 1);\n  assert.equal(result.outcome, \"success\");\n  assert.ok(body.systemInstruction.parts[0].text.length > 30000);\n  assert.equal(body.contents.length, 1);\n});\n\ntest(\"non-retryable HTTP error is not retried\", async () => {\n  let calls = 0;\n  const { result } = await runReproReply(3, \"stub\", \"p\", {\n    sleep: noSleep,\n    requestFetch: async () => { calls++; return Response.json({}, { status: 400 }); },\n  });\n  assert.equal(calls, 1);\n  assert.equal(result.outcome, \"failed\");\n  assert.equal(result.attempts[0].category, \"HTTP_ERROR\");\n});\n\ntest(\"hard-coded expiry closes the window at 2026-12-15T14:00:00Z\", () => {\n  const expiry = Date.parse(REPRO_EXPIRES_AT_UTC);\n  assert.equal(REPRO_EXPIRES_AT_UTC, \"2026-12-15T14:00:00Z\");\n  assert.equal(isReproWindowOpen(expiry - 1), true);\n  assert.equal(isReproWindowOpen(expiry), false);\n  assert.equal(isReproWindowOpen(expiry + 3600_000), false);\n});\n",
+        "sha256": "3b1b1dd23b7bef609dc6774bbcb777042ed9f7631b4a1c05b614132116bb4ff9"
+      }
+    }
+  ],
+  "file_count": 5,
+  "reported_file_count": 5,
+  "commits": [
+    {
+      "sha": "335680edcec0165faa9ebb3ca5ca42e451e230bc",
+      "message": "#272 Gemini 503本番形状再現テストのinternal routeを追加\n",
+      "url": "https://github.com/miyazaki1016/misaki/commit/335680edcec0165faa9ebb3ca5ca42e451e230bc"
+    },
+    {
+      "sha": "8b70a25624eb2eb217ac7457c47adc1f4bf24aee",
+      "message": "#272 再現テストをenv追加なしで実行可能に（期限定数化+手動ワークフロー）\n\n- MISAKI_REPRO_UNTIL_UTCゲートを廃止し、コード内定数REPRO_EXPIRES_AT_UTC（2026-12-15T14:00:00Z）で期限切れ後は404\n- workflow_dispatchでslot/orderを指定し、既存secrets.MISAKI_DIAGNOSTIC_TOKENで本番routeを段階実行するワークフローとスクリプトを追加（429で残り段階停止、結果artifact+job summary）\n",
+      "url": "https://github.com/miyazaki1016/misaki/commit/8b70a25624eb2eb217ac7457c47adc1f4bf24aee"
+    }
+  ],
+  "comments": [],
+  "reviews": [],
+  "runs": [
+    {
+      "name": "PR promotion classification (review only)",
+      "head_sha": "8b70a25624eb2eb217ac7457c47adc1f4bf24aee",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/misaki/actions/runs/49201743379",
+      "id": 49201743379,
+      "updated_at": "2026-12-14T02:55:47Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "8b70a25624eb2eb217ac7457c47adc1f4bf24aee",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/misaki/actions/runs/49201743401",
+      "id": 49201743401,
+      "updated_at": "2026-12-14T02:55:55Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "PR promotion classification (review only)",
+      "head_sha": "8b70a25624eb2eb217ac7457c47adc1f4bf24aee",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/misaki/actions/runs/49199464058",
+      "id": 49199464058,
+      "updated_at": "2026-12-14T02:35:42Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "8b70a25624eb2eb217ac7457c47adc1f4bf24aee",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/misaki/actions/runs/49199464131",
+      "id": 49199464131,
+      "updated_at": "2026-12-14T02:35:50Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Canonical relationship integration tests",
+      "head_sha": "8b70a25624eb2eb217ac7457c47adc1f4bf24aee",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/misaki/actions/runs/49199464044",
+      "id": 49199464044,
+      "updated_at": "2026-12-14T02:36:58Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Ledger facts proposal PR (review required)",
+      "head_sha": "71fcabb8a3ac045b5fb28df4e6caa9f533f76f8a",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/misaki/actions/runs/49201748976",
+      "id": 49201748976,
+      "updated_at": "2026-12-14T02:56:02Z",
+      "event": "push"
+    },
+    {
+      "name": "Development inventory (read-only)",
+      "head_sha": "71fcabb8a3ac045b5fb28df4e6caa9f533f76f8a",
+      "conclusion": null,
+      "status": "in_progress",
+      "url": "https://github.com/miyazaki1016/misaki/actions/runs/49201748851",
+      "id": 49201748851,
+      "updated_at": "2026-12-14T02:55:45Z",
+      "event": "push"
+    }
+  ],
+  "symbols": [
+    "ENDPOINT",
+    "GAP_MS",
+    "MAX_ATTEMPTS",
+    "POST",
+    "REPRO_EXPIRES_AT_UTC",
+    "RESULT_FILE",
+    "RETRYABLE",
+    "STAGE_TIMEOUT_MS",
+    "TIMEOUT_WAIT_MS",
+    "TRANSIENT_WAITS_MS",
+    "a",
+    "actual",
+    "analysis",
+    "attempt",
+    "attempts",
+    "b",
+    "body",
+    "calls",
+    "categoryOf",
+    "deadline",
+    "executed",
+    "expected",
+    "expiry",
+    "fetch429",
+    "fetchImpl",
+    "generated",
+    "isReproWindowOpen",
+    "isTimeout",
+    "json",
+    "key",
+    "latencyMs",
+    "lines",
+    "main",
+    "maxDuration",
+    "needsGap",
+    "noSleep",
+    "now",
+    "ok",
+    "order",
+    "originalFetch",
+    "outcome",
+    "params",
+    "parsed",
+    "pending",
+    "pendingReplies",
+    "persist",
+    "persona",
+    "quotaStopped",
+    "r",
+    "realSleep",
+    "remaining",
+    "reply",
+    "replyOk",
+    "replyText",
+    "reproOrder",
+    "reproSlots",
+    "res",
+    "response",
+    "result",
+    "results"
+  ],
+  "related_sources": [],
+  "curated": {},
+  "implementation": "変更差分を取得。実装の受入完了は未認定",
+  "verification": "Actionsの成否は実行単位の事実。製品の受入検証とは別",
+  "production": "未確認（main統合／Vercelプレビューから推定しない）",
+  "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
+  "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
+  "fingerprint": "394f0a64398bf6833d7fe3d3ef9cef566c71efd0faa5c010c93694e8fab660d0",
+  "ci_digest": "c291fdda4d37a83e5e8162a942547eb19379a6336bc2aa30d329a66869900fed",
+  "collected_at": "2026-12-14T02:55:59.328708+00:00",
+  "decisions": [
+    {
+      "kind": "test",
+      "title": "reply sends production shape: no schema, no maxOutputTokens, multi-turn contents",
+      "condition": "reply sends production shape: no schema, no maxOutputTokens, multi-turn contents",
+      "behavior": "if (result.outcome === \"success\" && text) { ／ return { result, replyText, userText: input.userText };",
+      "verification": "テストの期待値: assert.equal(result.outcome, \"success\") ／ assert.equal(result.attempts.length, 1) ／ assert.equal(result.attempts[0].usage.prompt_tokens, 8000) ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/lib/gemini-repro.ts#L171",
+        "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/tests/gemini-repro.test.ts#L17"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "reply retries 503 up to 3 attempts with production waits, then fails",
+      "condition": "reply retries 503 up to 3 attempts with production waits, then fails",
+      "behavior": "if (result.outcome === \"success\" && text) { ／ return { result, replyText, userText: input.userText };",
+      "verification": "テストの期待値: assert.equal(calls, 3) ／ assert.deepEqual(waits, [2000, 5000]) ／ assert.equal(result.outcome, \"failed\") ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/lib/gemini-repro.ts#L171",
+        "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/tests/gemini-repro.test.ts#L36"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "429 stops immediately without retry in every stage",
+      "condition": "429 stops immediately without retry in every stage",
+      "behavior": "if (result.outcome === \"success\" && text) { ／ return { result, replyText, userText: input.userText };",
+      "verification": "テストの期待値: assert.equal(reply.result.outcome, \"quota_stop\") ／ assert.equal(calls, 1) ／ assert.equal(analysis.outcome, \"quota_stop\") ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/lib/gemini-repro.ts#L171",
+        "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/tests/gemini-repro.test.ts#L51"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "analysis sends the evidence schema",
+      "condition": "analysis sends the evidence schema",
+      "behavior": "return result;",
+      "verification": "テストの期待値: assert.equal(result.outcome, \"success\") ／ assert.ok(body.generationConfig.responseSchema) ／ assert.equal(body.generationConfig.maxOutputTokens, undefined) ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/lib/gemini-repro.ts#L188",
+        "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/tests/gemini-repro.test.ts#L62"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "control is one filler diagnostic call",
+      "condition": "control is one filler diagnostic call",
+      "behavior": "if (fetchImpl) globalThis.fetch = fetchImpl; ／ return { ／ if (fetchImpl) globalThis.fetch = originalFetch;",
+      "verification": "テストの期待値: assert.equal(calls, 1) ／ assert.equal(result.outcome, \"success\") ／ assert.ok(body.systemInstruction.parts[0].text.length > 30000) ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/lib/gemini-repro.ts#L149",
+        "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/tests/gemini-repro.test.ts#L73"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "non-retryable HTTP error is not retried",
+      "condition": "non-retryable HTTP error is not retried",
+      "behavior": "if (result.outcome === \"success\" && text) { ／ return { result, replyText, userText: input.userText };",
+      "verification": "テストの期待値: assert.equal(calls, 1) ／ assert.equal(result.outcome, \"failed\") ／ assert.equal(result.attempts[0].category, \"HTTP_ERROR\") ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/lib/gemini-repro.ts#L171",
+        "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/tests/gemini-repro.test.ts#L84"
+      ]
+    },
+    {
+      "kind": "test",
+      "title": "hard-coded expiry closes the window at 2026-12-15T14:00:00Z",
+      "condition": "hard-coded expiry closes the window at 2026-12-15T14:00:00Z",
+      "behavior": "return nowMs < Date.parse(REPRO_EXPIRES_AT_UTC);",
+      "verification": "テストの期待値: assert.equal(REPRO_EXPIRES_AT_UTC, \"2026-12-15T14:00:00Z\") ／ assert.equal(isReproWindowOpen(expiry - 1), true) ／ assert.equal(isReproWindowOpen(expiry), false) ／ 実行証拠: 個別の実行結果は未確認",
+      "remaining": "呼び出し元・本番採用・実機を確認",
+      "links": [
+        "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/lib/gemini-repro.ts#L23",
+        "https://github.com/miyazaki1016/misaki/blob/8b70a25624eb2eb217ac7457c47adc1f4bf24aee/tests/gemini-repro.test.ts#L95"
+      ]
+    }
+  ]
+}

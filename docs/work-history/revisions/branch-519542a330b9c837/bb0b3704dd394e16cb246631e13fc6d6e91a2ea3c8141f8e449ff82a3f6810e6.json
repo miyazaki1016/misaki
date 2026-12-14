@@ -1,0 +1,20 @@
+{
+  "id": "branch-519542a330b9c837",
+  "title": "feat/240-lp-photos",
+  "head": "c4f5e43838ebd0585fd3f77d50a4bbb8f01c1cdf",
+  "head_ref": "feat/240-lp-photos",
+  "linked_prs": [
+    241
+  ],
+  "files": [],
+  "commits": "",
+  "topics": [
+    "その他の開発"
+  ],
+  "state": "ブランチ差分（PR関連あり）",
+  "production": "未確認",
+  "implementation": "mainとの差分を収録。差分ゼロも記録",
+  "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
+  "fingerprint": "3f1a8f874b5041c2cadb4a1fe2a824a5a07a6ded252f0df8d9af541a1379a37c",
+  "collected_at": "2026-12-14T02:55:59.328708+00:00"
+}
