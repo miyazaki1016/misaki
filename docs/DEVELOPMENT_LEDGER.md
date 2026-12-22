@@ -485,3 +485,11 @@ PR #193 のDB変更5本が未適用。旧RPC撤去と登録確認時の期限切
 - 旧Qwen候補IDと過去結果を保持し選択/claim/送信の3層で再送除外。GLM送信タイムアウト20秒（route上限25秒、出力上限1200と予算据置）、HTTP/timeout/length/reasoning-only/JSON失敗を区別、GLM timeout・HTTP410は提供元停止。承認切れ表示と開始無効化。ローカル声テスト24件成功、実APIなし。Cloudflare新Qwenは同一IDへ混ぜず別run・別予算で検討。公式 https://developers.cloudflare.com/workers-ai/models/qwen3-30b-a3b-fp8/ 。
 - 次：Draft最新HEADのCI・Museレビュー→所有者マージ承認→新承認・予算/候補確定、失敗17件は保持したまま安全な試験計画へ。本番・DB・秘密・課金・通常会話/記憶変更なし。診断 #272 は別案件。実測完了ではない。
 - Draft #279 初回HEAD a62d70d42259977fbbd9d81b3fe56af18d26d2e9：canonical 49172255327 の513件成功、tscでテストのspread引数型TS2556、build未実行。preflight 49172255334 は追加候補#278/#241を要求、原本確認とPR本文判断追加済み。テスト引数を明示型推論可能な形へ修正し、最新HEAD再検証待ち。
+
+## 2026-12-22｜#282 匿名初回返信のHTTP 500（P0、修正案レビュー予定）
+- 目的・範囲：[Issue #282](https://github.com/miyazaki1016/misaki/issues/282)。本番DB・main・デプロイ・実証アカウント変更は禁止、巡回停止維持。
+- 着手前照合：[50968015335](https://github.com/miyazaki1016/misaki/actions/runs/50968015335) NO_STRONG_MATCH／confirmed／success、Issue本文SHA-256独立一致。既存匿名の期限・復旧・登録経路を保持する（#131、#100等）。
+- 本番 READY と main は 6aa0ec2a0d7b3556616392ba830e1f9c30155cc2。Vercel Hobbyのログ保存期限により該当時刻取得不可。Supabaseのpostgresログでは 02:24:08.598 UTC・02:26:55.327 UTC に permission denied for table users。service_role は auth.users のSELECT/UPDATEともfalse、両RPCおよび既存guardのEXECUTEはtrue。
+- 原因：本番の complete_misaki_temporary_turn は既存サービス専用guardを使用しているが、20261006200002_forget_control_v1.sql の write_misaki_temporary_root 再定義が直接auth.usersをFOR UPDATEする旧処理へ戻していた。現在の本番writerも一致。既存guard migration 20260928032921 は本番に導入済み。直接権限追加や公開関数の昇格はしない。
+- 修正：branch fix/282-anonymous-temporary-root-auth-guard。writerの認可行のみ既存guard呼び出しへ。guard未導入環境では明示的に停止する。SQL以外の本番経路は変更しない。ローカル隔離PGlite試験1件PASS（実際のservice_roleで修正前に権限エラー、修正後に初回receipt／未返金／再送同一、CAS、登録済み拒否、失効rootの再生成拒否、forget payload検証、権限非拡大）。実本番検証ではない。
+- 次：Draft PRの最新HEADとCI・preflightを照合し、レビュー。DB適用は既存guardとwriter定義を再確認した上で別承認、承認後に新規匿名で1通・通常テストアカウントで回帰確認・同一request記録照合。復旧確定まで未完了。
