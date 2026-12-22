@@ -4,6 +4,14 @@
 
 **案件の状態・担当・次の一手を更新する場所はここ。** 状態を変える際は、確認日・PRやブランチ・該当ファイル・検証証拠を残す。main、本番、実機は別々に判定する。
 
+## 2026-12-22｜#285 匿名返信の生成後500（隔離修正・Muse監査待ち）
+
+- [Issue #285](https://github.com/miyazaki1016/misaki/issues/285) ／ [Draft PR #287](https://github.com/miyazaki1016/misaki/pull/287) ／ `fix/285-anonymous-revision-race`。着手前照合 [50990338156](https://github.com/miyazaki1016/misaki/actions/runs/50990338156) REVIEW_RECORDED/confirmed/success・最新本文SHA-256独立一致。起点main `000247101043258945aa6a743e094a12f898d714`。#284の認可修正と別。#286の台帳末尾とは別位置に記録し、共有コード・DB関数を上書きしない。
+- [相関報告](https://github.com/miyazaki1016/misaki/issues/285#issuecomment-7939990674)：2件とも生成成功・complete RPC 400、postgres temporary state changed・返金。同一仮想ユーザーの直前解析成功時刻とwriter 200が近接、ただし個々のwriter所属は未確定。実証アカウント不接触。
+- 旧コードで履歴loadのrevision更新だけでも500、真の履歴削除のCAS競合も再現。厳密に全意味状態が同一のCAS競合だけ同じreceipt・同じ封印結果で最大1回再試行。実編集/別タブ/期限/忘却の拒否を維持。匿名の利用枠確保後に既存認可guardのfenceを通って正本を取得し、同一IDの未完了receiptがある間は後段関係性writerを保留（放置receiptで永続停止しない10分上限）。後段pendingを保持・新しい完了起動を集約。既存ガードのロックを本番の関数定義で確認。新RPC二本はsecurity invoker、service_role限定、auth.users直接権限追加なし。
+- 隔離PGlite（実writer・既存guardモデル）、履歴更新と真の競合、匿名継続・回復・期限・返金・登録済み回帰：ローカル全532件成功後に別タブ競合＋同一receipt再送テストを追加し対象4件成功、型検査・Next build成功。実SQL同時接続・実モデル・本番未検証。
+- 次: Draft PRの最新HEAD必要CIと変更パス再照合、Muse独立最終監査PASS。#284/#286の先行反映を確認し、#285の新RPCはコードが依存するため監査・CI後に本番の定義/ACLとmigration履歴を照合し該当migrationのみ先に適用・読み返す。その後mainマージとVercel反映を記録し、Museの3人の複数ターン再実測・receipt/解析・3回異常なしを待つ。main・本番DB・実通知・課金・実証アカウント変更なし。#239従来巡回停止。
+
 ## Gemini 503の原因切り分け（2026-12-11）
 
 - [Issue #272](https://github.com/miyazaki1016/misaki/issues/272) は親 #261 の軽量化・Groq予備を一時保留して障害を独立診断する。親の復帰位置は [Draft #271](https://github.com/miyazaki1016/misaki/pull/271) HEAD `851988173746e311e47a2283783feda12d93aa8b` の合成比較（実モデル品質未確認）。503診断後に復帰する。
@@ -484,7 +492,7 @@ PR #193 のDB変更5本が未適用。旧RPC撤去と登録確認時の期限切
 | #281 | #261 GLM再試験のinternal routeと手動dispatchを追加 | merged | `8b195b2f3b10fa25723a9ce76a3010ceb51d007b` | 2026-12-14T03:01:40Z |
 | #283 | #282 匿名チャット500：既存匿名認可ガードを復元 | merged | `c5828dea2ece3c8b7ee6a48891b0b86a3137c348` | 2026-12-22T04:47:07Z |
 | #286 | #284 メール保存と関連RPCの既存認可ガード復元 | merged | `824dcb39402a27b7757bdf1bcdc0747725f6016f` | 2026-12-22T09:05:58Z |
-| #287 | #285 匿名返信保存のrevision競合を分離しCASを維持 | open | `912a179d8b3b4b34b981c88d717fc202a181f08a` | 2026-12-22T08:23:46Z |
+| #287 | #285 匿名返信保存のrevision競合を分離しCASを維持 | merged | `912a179d8b3b4b34b981c88d717fc202a181f08a` | 2026-12-22T09:12:38Z |
 | #289 | 【常設・マージ禁止】美咲 仮想ユーザー異常 Muse ⇄ ChatGPT 郵便受け | open | `29dc9843353dacf970519161ba42fd50414a128c` | 2026-12-22T08:34:27Z |
 <!-- INVENTORY_FACTS_END -->
 
