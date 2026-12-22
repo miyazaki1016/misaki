@@ -6,14 +6,14 @@ const vm = require('node:vm');
 const ts = require('typescript');
 const rootPath = path.resolve(__dirname, '..');
 
-function harness({ failure = false, outside = false, importRace = false, expiredRoot = false, permanent } = {}) {
+function harness({ failure = false, outside = false, importRace = false, expiredRoot = false, permanent, busy = false } = {}) {
   const turn = { requestId: 'turn-3', message: '美咲、体調は大丈夫？', reply: 'ありがとう', savedAt: '2026-10-03T00:00:00Z' };
   let root; let models = 0; let writes = 0; let imports = 0; let failed = failure; let attempts = 0;
   const evidence = { type: 'care', axis: 'affection', polarity: 1, strength: 70, confidence: .95, interpretation: 'direct', subject: 'user_to_misaki', supportingTurn: '体調は大丈夫' };
   const cache = new Map();
   const canonical = {
     async loadTemporaryRoot(user) { if (user !== 'owner') throw Error('wrong_owner'); return structuredClone(root); },
-    async editTemporaryRoot(user, state) { assert.equal(user, 'owner'); assert.equal(state.temporaryRevision, root.temporaryRevision); root = { ...state, temporaryRevision: String(Number(root.temporaryRevision) + 1) }; writes++; },
+    async editTemporaryRootWhenIdle(user, state) { assert.equal(user, 'owner'); if (busy) return false; assert.equal(state.temporaryRevision, root.temporaryRevision); root = { ...state, temporaryRevision: String(Number(root.temporaryRevision) + 1) }; writes++; return true; },
     openTemporaryState: () => ({ state: structuredClone(root) }),
     createServerSupabase: () => ({
       from(table) { const q = { select() { return q; }, eq() { return q; }, async maybeSingle() {
@@ -51,7 +51,7 @@ function harness({ failure = false, outside = false, importRace = false, expired
     episodes: [1, 2].map(day => engine.episodeFor(evidence, { ...turn, requestId: String(day), savedAt: `2026-10-0${day}T00:00:00Z` })),
     appliedPatterns: [], processed: [], pending: [turn],
   } };
-  return { runtime: load('lib/relationship-runtime-v1.ts'), clearFailure() { failed = false; }, get root() { return root; }, get models() { return models; }, get writes() { return writes; }, get imports() { return imports; }, get attempts() { return attempts; } };
+  return { runtime: load('lib/relationship-runtime-v1.ts'), clearFailure() { failed = false; }, clearBusy() { busy = false; }, get root() { return root; }, get models() { return models; }, get writes() { return writes; }, get imports() { return imports; }, get attempts() { return attempts; } };
 }
 
 test('anonymous saved root analysis uses encrypted CAS writer and replay cannot grow twice', async () => {
@@ -103,4 +103,13 @@ test('TOCTOU: permanent import is rejected by DB after application guard succeed
   const h = harness({ importRace: true }); let checks = 0;
   await assert.rejects(h.runtime.importPermanentRelationship('owner', 'turn-3', 'live', async () => { checks++; }), /relationship_processing_lease_required/);
   assert.ok(checks >= 4); assert.equal(h.imports, 0); assert.equal(h.writes, 0);
+});
+
+test('anonymous analysis deferred by live chat keeps pending; later wakeup applies once', async () => {
+  const h = harness({ busy: true });
+  await h.runtime.resumeRelationshipProcessing('owner', true);
+  assert.equal(h.writes, 0); assert.equal(h.root.relationshipEngine.pending.length, 1);
+  h.clearBusy();
+  await h.runtime.resumeRelationshipProcessing('owner', true);
+  assert.equal(h.writes, 1); assert.equal(h.root.relationshipEngine.pending.length, 0);
 });

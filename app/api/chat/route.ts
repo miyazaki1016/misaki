@@ -8,7 +8,7 @@ import { engineEnabled } from "../../../lib/relationship-engine-v1";
 import { enqueueTemporaryTurn, resumeRelationshipProcessing, pendingRelationshipGuide } from "../../../lib/relationship-runtime-v1";
 import { maintenanceResponse } from "../../../lib/maintenance";
 import { createRecallAwareMessage, isMemoryRecallQuestion } from "../../../lib/chat-recall";
-import { createServerSupabase, loadCanonicalState, loadCompletedTurn, completeCanonicalTurn, openTemporaryState, sealTemporaryState, loadTemporaryRoot, loadCompletedTemporaryTurn, completeTemporaryTurn } from "../../../lib/canonical-state";
+import { createServerSupabase, loadCanonicalState, loadCompletedTurn, completeCanonicalTurn, openTemporaryState, sealTemporaryState, loadTemporaryRoot, loadCompletedTemporaryTurn, completeTemporaryTurn, fenceTemporaryTurn, temporaryRootContentFingerprint } from "../../../lib/canonical-state";
 import { createLifeUnderstandingGuide, extractExplicitLifeFacts, selectRelevantLifeFacts, encodeLifeFactMemory, splitLifeFactMemory, type LifeFact } from "../../../lib/relationship-life-context";
 import {
   createClient,
@@ -1814,7 +1814,7 @@ export async function POST(
     const userMessageAt = new Date().toISOString();
     // Validate the canonical anonymous root before serving any old replay token/receipt.
     // Expired or unverifiable roots must never revive through a replay fast path.
-    const anonymousRoot = isAnonymous ? await loadTemporaryRoot(userData.user.id, temporaryState) : null;
+    if (isAnonymous) await loadTemporaryRoot(userData.user.id, temporaryState);
     const temporary = isAnonymous ? openTemporaryState(temporaryState) : null;
     if (isAnonymous && temporary?.requestId === usageRequestId && temporary.result) {
       const { originalMessage, ...replay } = temporary.result;
@@ -1845,9 +1845,100 @@ export async function POST(
         return Response.json(publicChatResult(completed));
       }
     }
+    async function reserveUsage(): Promise<UsageResult | Response> {
+      const {
+        data: usageData,
+        error: usageError,
+      } =
+        await measureStage(
+          "usage-consume",
+          () =>
+            consumeDailyMessageWithRetry(
+              supabase,
+              usageRequestId
+            )
+        );
+
+      if (usageError) {
+        return Response.json(
+          {
+            error:
+              "利用回数を確認できませんでした。少ししてからもう一度試してね。",
+          },
+          {
+            status: 500,
+          }
+        );
+      }
+
+      const usage =
+        getFirstRow<UsageResult>(
+          usageData
+        );
+
+      if (!usage) {
+        return Response.json(
+          {
+            error:
+              "利用回数を確認できませんでした。少ししてからもう一度試してね。",
+          },
+          {
+            status: 500,
+          }
+        );
+      }
+
+      if (
+        usage.allowed === true &&
+        usage.is_premium !== true
+      ) {
+        chargedRequestId =
+          usageRequestId;
+        chargedSupabase =
+          supabase;
+      }
+
+      if (
+        usage.allowed !== true &&
+        usage.is_premium !== true
+      ) {
+        return Response.json(
+          {
+            error:
+              "今日は無料分の20回まで話したよ。",
+            usage: {
+              messageCount:
+                typeof usage.message_count ===
+                "number"
+                  ? usage.message_count
+                  : 20,
+              remaining:
+                typeof usage.remaining ===
+                "number"
+                  ? usage.remaining
+                  : 0,
+              isPremium: false,
+            },
+          },
+          {
+            status: 429,
+          }
+        );
+      }
+      return usage;
+    }
+
+    // Validate the root/replay before consuming quota (above). For a new
+    // anonymous turn establish its receipt before the authoritative snapshot.
+    // The DB fence waits for earlier background writes; newer analysis writes
+    // defer while this receipt is live. Permanent quota order is unchanged.
+    const anonymousUsage = isAnonymous ? await reserveUsage() : null;
+    if (anonymousUsage instanceof Response) return anonymousUsage;
+    if (isAnonymous) await fenceTemporaryTurn(userData.user.id, usageRequestId);
     const rootState = isAnonymous
-      ? anonymousRoot!
+      ? await loadTemporaryRoot(userData.user.id, temporaryState)
       : await loadCanonicalState(userData.user.id);
+    const anonymousBaseFingerprint = isAnonymous ? temporaryRootContentFingerprint(rootState) : null;
     const inferenceRoot = isAnonymous
       ? anonymousInferenceState(rootState, Date.parse(userMessageAt))
       : rootState;
@@ -1903,85 +1994,8 @@ export async function POST(
     const relationshipStory = relationshipHistory.story;
 
 
-    const {
-      data: usageData,
-      error: usageError,
-    } =
-      await measureStage(
-        "usage-consume",
-        () =>
-          consumeDailyMessageWithRetry(
-            supabase,
-            usageRequestId
-          )
-      );
-
-    if (usageError) {
-      return Response.json(
-        {
-          error:
-            "利用回数を確認できませんでした。少ししてからもう一度試してね。",
-        },
-        {
-          status: 500,
-        }
-      );
-    }
-
-    const usage =
-      getFirstRow<UsageResult>(
-        usageData
-      );
-
-    if (!usage) {
-      return Response.json(
-        {
-          error:
-            "利用回数を確認できませんでした。少ししてからもう一度試してね。",
-        },
-        {
-          status: 500,
-        }
-      );
-    }
-
-    if (
-      usage.allowed === true &&
-      usage.is_premium !== true
-    ) {
-      chargedRequestId =
-        usageRequestId;
-      chargedSupabase =
-        supabase;
-    }
-
-    if (
-      usage.allowed !== true &&
-      usage.is_premium !== true
-    ) {
-      return Response.json(
-        {
-          error:
-            "今日は無料分の20回まで話したよ。",
-          usage: {
-            messageCount:
-              typeof usage.message_count ===
-              "number"
-                ? usage.message_count
-                : 20,
-            remaining:
-              typeof usage.remaining ===
-              "number"
-                ? usage.remaining
-                : 0,
-            isPremium: false,
-          },
-        },
-        {
-          status: 429,
-        }
-      );
-    }
+    const usage = anonymousUsage ?? await reserveUsage();
+    if (usage instanceof Response) return usage;
 
     const safeHistory:
       ChatMessage[] =
@@ -2784,7 +2798,7 @@ relationshipSignals は最初の判定をやり直さず、同じ意味を保っ
           { role: "misaki", text: reply, sentAt: new Date().toISOString(), requestId: usageRequestId }].slice(-MAX_HISTORY)
           .map((item: any) => ({ ...item, text: String(item.text).slice(0, 2000) }))
       }, usageRequestId, { ...completedResult, originalMessage: message });
-      completedResult = await completeTemporaryTurn(userData.user.id, usageRequestId, message, temporaryState, token, rootState.temporaryRevision ?? null);
+      completedResult = await completeTemporaryTurn(userData.user.id, usageRequestId, message, temporaryState, token, rootState.temporaryRevision ?? null, anonymousBaseFingerprint);
     } else {
       completedResult = await completeCanonicalTurn(userData.user.id, usageRequestId, message,
         userMessageAt, generatedResult, emotionTurnInput(relationshipTimeContext, relationshipAssessment, relationshipPatterns));
