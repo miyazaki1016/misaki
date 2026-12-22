@@ -328,3 +328,121 @@ test('persona pin survives active-version changes until a three-hour chat gap', 
   assert.equal(await state(anonymous), undefined);
   assert.equal((await db.query("select has_function_privilege('authenticated','pin_misaki_chat_persona(uuid)','execute') as allowed")).rows[0].allowed, false);
 }));
+
+test('#284 service-role regression: email checkpoint, later anonymous chat, permanent edit, expiry and delivery account guards',()=>isolated(async()=>{
+ // Model the deployed, pre-existing guards. These are fixtures, not new privileged functions in the migration.
+ await db.exec(`
+   create function misaki_operations.assert_anonymous_user(p_user_id uuid) returns void
+   language plpgsql security definer set search_path='' as $$
+   begin
+     if current_setting('role',true) is distinct from 'service_role' then raise exception 'service role required'; end if;
+     perform 1 from auth.users where id=p_user_id and is_anonymous for update;
+     if not found then raise exception 'anonymous account required'; end if;
+   end $$;
+   create function misaki_operations.assert_permanent_user(p_user_id uuid) returns void
+   language plpgsql security definer set search_path='' as $$
+   begin
+     if current_setting('role',true) is distinct from 'service_role' then raise exception 'service role required'; end if;
+     perform 1 from auth.users where id=p_user_id and not is_anonymous for update;
+     if not found then raise exception 'permanent account required'; end if;
+   end $$;
+   revoke all on function misaki_operations.assert_anonymous_user(uuid),misaki_operations.assert_permanent_user(uuid) from public,anon,authenticated;
+   grant execute on function misaki_operations.assert_anonymous_user(uuid),misaki_operations.assert_permanent_user(uuid) to service_role;
+   revoke select,update on auth.users from service_role;
+   alter table public.background_push_state add column next_push_at timestamptz,
+     add column last_push_at timestamptz,add column push_date date,add column pushes_today int,
+     add column last_background_message text;
+   create table public.misaki_proactive_deliveries(id uuid primary key default gen_random_uuid(),user_id uuid,message text,
+     photo_id text,photo_src text,photo_context jsonb,status text,delivered_at timestamptz);
+   grant select,insert,update on public.misaki_proactive_deliveries to service_role;
+   grant delete on public.misaki_temporary_roots,public.misaki_relationship_events to service_role;
+ `);
+ const base=read('supabase/migrations/20260918073918_canonical_misaki_root_state.sql');
+ const body=base.slice(base.indexOf('create or replace function public.finish_misaki_body_clock_delivery('));
+ // In this historical fixture finish is the final function. Extract through its grant.
+ const terminator='grant execute on function public.finish_misaki_body_clock_delivery(uuid,timestamptz,text,text,text,jsonb,integer,uuid,text,jsonb,timestamptz) to service_role;';
+ assert.ok(body.includes(terminator));
+ await db.exec(body.slice(0,body.indexOf(terminator)+terminator.length));
+ await db.exec(read('supabase/migrations/20261112081000_purge_expired_anonymous_root.sql'));
+ await db.exec(read('supabase/migrations/20261222040406_restore_temporary_root_auth_guard.sql'));
+ const anonId=await seed(true),emptyId=await seed(true),permanentId=await seed(),expiredId=await seed(true),deliveryAnon=await seed(true);
+ const lease='2099-01-01T00:00:00Z', expiry='2099-01-02T00:00:00Z', rev=randomUUID(),revDelivery=randomUUID();
+ await db.query('insert into misaki_temporary_roots(user_id,token,revision,expires_at) values($1,$2,$3,$4)',[anonId,'sealed',rev,expiry]);
+ await db.query('insert into misaki_temporary_roots(user_id,token,revision,expires_at) values($1,$2,$3,$4)',[expiredId,'expired',randomUUID(),'2000-01-01T00:00:00Z']);
+ await db.query('insert into misaki_temporary_roots(user_id,token,revision,expires_at) values($1,$2,$3,$4)',[deliveryAnon,'sealed',revDelivery,expiry]);
+ await db.query('update background_push_state set next_push_at=$1 where user_id in ($2,$3)',[lease,permanentId,deliveryAnon]);
+ const at=Date.now()-2000,sentAt=new Date(at).toISOString();
+ const hist=[{role:'user',text:'fixture',sentAt},{role:'misaki',text:'fixture reply',sentAt}],mem=['fixture memory'],today={date:'2026-12-22',items:[]};
+ const relationship={emotionPrimary:'happy',emotionIntensity:20,actionState:'NORMAL',anonymousExpiry:{memory:[[mem[0],at]],today:[],relationship:at}};
+ const checkpoint=(id,expected,history=hist,memory=mem)=>db.query(
+   'select public.save_misaki_temporary_state($1,$2::jsonb,$3::jsonb,$4::jsonb,$5,$6::jsonb,$7,$8) result',
+   [id,JSON.stringify(history),JSON.stringify(memory),JSON.stringify(today),31,JSON.stringify(relationship),expected,payload]);
+ const delivery=(id,expected,token,statePayload,updated=null)=>db.query(
+   'select public.finish_misaki_body_clock_delivery($1,$2,$3,null,null,null,60,$4,$5,$6::jsonb,$7) result',
+   [id,lease,'fixture delivery',expected,token,statePayload?JSON.stringify(statePayload):null,updated]);
+ const purge=(id,expected)=>db.query('select public.purge_expired_misaki_anonymous_root($1,$2) result',[id,expected]);
+ const edit=(id,updated)=>db.query('select public.edit_misaki_conversation_state($1,$2,$3,$4,$5) result',[id,'deleteMemory','fixture memory',updated,payload]);
+ async function rejected(label,fn,re){await db.exec('savepoint failure');try{await assert.rejects(fn(),re);}finally{await db.exec('rollback to failure');}}
+ await db.exec('set local role service_role');
+ await rejected('old checkpoint',()=>checkpoint(anonId,rev),/permission denied for table users/);
+ await rejected('old permanent edit',()=>edit(permanentId,null),/permission denied for table users/);
+ await rejected('old expiry purge',()=>purge(expiredId,null),/permission denied for table users/);
+ await rejected('old delivery',()=>delivery(permanentId,null,null,null),/permission denied for table users/);
+ assert.equal(await state(anonId),undefined);
+ await db.exec('reset role');
+ const migration=fs.readdirSync(path.join(root,'supabase/migrations')).find(x=>x.endsWith('_restore_checkpoint_account_guards.sql'));
+ assert.ok(migration);
+ await db.exec(read('supabase/migrations/'+migration));
+ const acl=(await db.query(`
+  select has_table_privilege('service_role','auth.users','SELECT') a,
+         has_table_privilege('service_role','auth.users','UPDATE') b
+ `)).rows[0];assert.deepEqual(acl,{a:false,b:false});
+ for(const signature of [
+   'save_misaki_temporary_state_unstamped(uuid,jsonb,jsonb,jsonb,integer,jsonb,uuid,text)',
+   'edit_misaki_conversation_state(uuid,text,text,timestamptz,text)',
+   'purge_expired_misaki_anonymous_root(uuid,uuid)',
+   'finish_misaki_body_clock_delivery(uuid,timestamptz,text,text,text,jsonb,integer,uuid,text,jsonb,timestamptz)'
+ ]) {
+   const p=(await db.query(`select has_function_privilege('service_role',$1,'EXECUTE') s,
+     has_function_privilege('anon',$1,'EXECUTE') a,has_function_privilege('authenticated',$1,'EXECUTE') u,
+     (select prosecdef from pg_proc where oid=to_regprocedure($1)) d`,['public.'+signature])).rows[0];
+   assert.deepEqual(p,{s:true,a:false,u:false,d:false});
+ }
+ await db.exec('set local role service_role');
+ // Chat-before and chat-after email checkpoint, without any actual mail operation.
+ assert.deepEqual((await checkpoint(emptyId,null,[],[])).rows[0].result,{saved:true});
+ assert.deepEqual((await checkpoint(anonId,rev)).rows[0].result,{saved:true});
+ assert.deepEqual((await state(anonId)).history,hist);assert.deepEqual((await state(anonId)).memory,mem);
+ const updatedHistory=[...hist,{role:'user',text:'later',sentAt}];
+ const next={history:updatedHistory,memory:mem,todayMemory:today,relationshipPoints:31,temporaryRelationship:relationship,forgetControlPayload:payload};
+ await db.query('select public.write_misaki_temporary_root($1,$2,$3::jsonb,$4)',[anonId,'later-sealed',JSON.stringify(next),rev]);
+ assert.deepEqual((await state(anonId)).history,updatedHistory);
+ assert.deepEqual((await controls(anonId)).map(x=>x.payload),[payload]);
+ await rejected('stale checkpoint',()=>checkpoint(anonId,rev),/temporary state changed/);
+ await rejected('permanent checkpoint',()=>checkpoint(permanentId,null),/anonymous account required/);
+ const current=(await db.query('select revision from misaki_temporary_roots where user_id=$1',[anonId])).rows[0].revision;
+ assert.equal((await purge(anonId,current)).rows[0].result,false);
+ assert.equal((await purge(permanentId,null)).rows[0].result,false);
+ assert.equal((await purge(randomUUID(),null)).rows[0].result,false);
+ const expireRev=(await db.query('select revision from misaki_temporary_roots where user_id=$1',[expiredId])).rows[0].revision;
+ assert.equal((await purge(expiredId,expireRev)).rows[0].result,true);
+ assert.equal((await db.query('select count(*)::int n from misaki_expired_temporary_root_users where user_id=$1',[expiredId])).rows[0].n,1);
+ await rejected('expired root',()=>db.query('select public.write_misaki_temporary_root($1,$2,$3::jsonb,$4)',[expiredId,'no',JSON.stringify(next),null]),/temporary state expired/);
+ // Mixed-purpose delivery still distinguishes account kind without broad grants.
+ assert.equal((await delivery(deliveryAnon,revDelivery,'delivered-sealed',next)).rows[0].result.pushesToday,1);
+ assert.equal((await db.query('select expires_at = $2::timestamptz as unchanged from misaki_temporary_roots where user_id=$1',[deliveryAnon,expiry])).rows[0].unchanged,true);
+ assert.equal((await delivery(permanentId,null,null,null)).rows[0].result.pushesToday,1);
+ assert.equal((await state(permanentId)).history.length,1);
+ await rejected('missing account',()=>delivery(randomUUID(),null,null,null),/body_clock_account_unavailable/);
+ await rejected('anonymous edit',()=>edit(anonId,null),/permanent account required/);
+ await db.exec('reset role');
+ await db.query('update auth.users set is_anonymous=false where id=$1',[anonId]);
+ await db.exec('set local role service_role');
+ const stamp=(await db.query('select updated_at::text t from misaki_user_conversation_state where user_id=$1',[anonId])).rows[0].t;
+ assert.deepEqual((await state(anonId)).history,updatedHistory);assert.deepEqual((await state(anonId)).memory,mem);
+ assert.equal((await db.query('select intimacy_points from misaki_relationship_state where user_id=$1',[anonId])).rows[0].intimacy_points,31);
+ await edit(anonId,stamp);
+ assert.deepEqual((await state(anonId)).history,updatedHistory);assert.deepEqual((await state(anonId)).memory,[]);
+ await rejected('confirmed account reimport',()=>checkpoint(anonId,current),/anonymous account required/);
+ await db.exec('reset role');
+}));
