@@ -1,14 +1,30 @@
 {
   "repository": "miyazaki1016/misaki",
-  "generated_at": "2026-12-21T07:15:14.056770+00:00",
+  "generated_at": "2026-12-22T04:47:26.525694+00:00",
   "coverage": {
-    "prs": 232,
-    "pr_cases": 232,
-    "branches": 75,
+    "prs": 233,
+    "pr_cases": 233,
+    "branches": 76,
     "errors": [],
-    "api_calls": 1
+    "api_calls": 5
   },
   "cases": [
+    {
+      "id": "pr-283",
+      "title": "#282 匿名チャット500：既存匿名認可ガードを復元",
+      "summary": "開発資産の把握・引継ぎ・レビューを支援する変更／認証・アクセス制御に関する変更",
+      "state": "merged",
+      "main_status": "mainに祖先コミットとして存在（機能受入・本番は別）",
+      "topics": [
+        "開発管理",
+        "認証・安全性"
+      ],
+      "conclusion": "未確認",
+      "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
+      "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
+      "production": "未確認（main統合／Vercelプレビューから推定しない）",
+      "search_text": "#282 匿名チャット500：既存匿名認可ガードを復元 開発資産の把握・引継ぎ・レビューを支援する変更／認証・アクセス制御に関する変更  {} Refs #282\n\n### 原因\nSupabase postgresログの同時刻（12/22 02:24:08.598・02:26:55.327 UTC）に permission denied for table users。Vercel Hobbyの該当時刻ログは保持期限外。本番main=6aa0ec2a、service_role の auth.users SELECT/UPDATE は両方false。本番 complete_misaki_temporary_turn は既存 misaki_operations.assert_anonymous_user を呼ぶ一方、writer が 20261006200002_forget_control_v1.sql で再定義された直アクセスに戻っていた。隔離PGliteで実際のservice_roleを用いて同じエラーを再現した。\n\n### 変更\nwriterの直アクセスだけを既存guardへ戻す。既存guard導入済みが前提（本番 migration 20260928032921、未導入環境は明示停止）。公開RPCはsecurity invokerを維持し、権限追加・新規特権関数はなし。期限・revision・forget payload・メール保存・receiptのロジックは変更しない。\n\n### 検証\n- Issue事前照合 [50968015335](https://github.com/miyazaki1016/misaki/actions/runs/50968015335) NO_STRONG_MATCH、confirmed、success、本文指紋一致。\n- ローカル隔離PGlite 1/1 PASS：修正前権限エラー、修正後初回receipt、未返金、再送同一、CAS、登録済み拒否、期限切れ再生成拒否、forget payload拒否、権限非拡大。実機・本番結果ではない。\n- 最新HEADのCIとPR preflight待ち。main、本番DB、本番デプロイ、本番生成検証、実証アカウントは未変更。DB適用別承認。\n\n<!-- history-preflight\n{\"decisions\":[{\"id\":\"pr-171\",\"decision\":\"reuse\",\"reason\":\"既存の履歴照合と判定を再利用しIssue事前照合の指紋確認を行い照合器は変更しない\",\"evidence\":\"https://github.com/miyazaki1016/misaki/pull/171\"},{\"id\":\"pr-131\",\"decision\":\"reuse\",\"reason\":\"匿名復旧時の旧root保全と失効拒否を維持し、認可の既存guardへ戻す最小修正のみ行う\",\"evidence\":\"https://github.com/miyazaki1016/misaki/pull/131\"},{\"id\":\"pr-100\",\"decision\":\"reuse\",\"reason\":\"匿名記憶の固定期限と登録時の失効データ復活防止の設計を維持し、期限自体は変更しない\",\"evidence\":\"https://github.com/miyazaki1016/misaki/pull/100\"},{\"id\":\"pr-278\",\"decision\":\"distinct\",\"reason\":\"一括声比較のモデル別予算判定と合成試験の安全停止で、匿名の保存RPC権限不足とは異なる。声試験は再実行しない\",\"evidence\":\"https://github.com/miyazaki1016/misaki/pull/278\"},{\"id\":\"pr-279\",\"decision\":\"distinct\",\"reason\":\"声比較専用routeのタイムアウトと承認期限・廃止候補の修正であり、匿名初回保存のSQL変更とは別。既存の予算と候補を維持する\",\"evidence\":\"https://github.com/miyazaki1016/misaki/pull/279\"},{\"id\":\"pr-140\",\"decision\":\"distinct\",\"reason\":\"ラウンジの実機UIと通常返信の発話状況のプロンプト修正であり、匿名保存RPCの認可は対象外。画面や人格は変更しない\",\"evidence\":\"https://github.com/miyazaki1016/misaki/pull/140\"}]}\n--> args assert baseline before complete db dir expired failed fs id migration misaki_operations original path perms public read receipt row writer [{\"file\": \"supabase/migrations/20261222040406_restore_temporary_root_auth_guard.sql\", \"kind\": \"関数・クラス定義\", \"expression\": \"create or replace function public.write_misaki_temporary_root(\", \"url\": \"https://github.com/miyazaki1016/misaki/blob/c5828dea2ece3c8b7ee6a48891b0b86a3137c348/supabase/migrations/20261222040406_restore_temporary_root_auth_guard.sql\"}, {\"file\": \"tests/temporary-root-auth-guard.test.cjs\", \"kind\": \"テストの期待値・条件\", \"expression\": \"const { test } = require('node:test');\", \"url\": \"https://github.com/miyazaki1016/misaki/blob/c5828dea2ece3c8b7ee6a48891b0b86a3137c348/tests/temporary-root-auth-guard.test.cjs\"}, {\"file\": \"tests/temporary-root-auth-guard.test.cjs\", \"kind\": \"テストの期待値・条件\", \"expression\": \"const assert = require('node:assert/strict');\", \"url\": \"https://github.com/miyazaki1016/misaki/blob/c5828dea2ece3c8b7ee6a48891b0b86a3137c348/tests/temporary-root-auth-guard.test.cjs\"}, {\"file\": \"tests/temporary-root-auth-guard.test.cjs\", \"kind\": \"関数・クラス定義\", \"expression\": \"const writer = baseline.slice(baseline.indexOf('create or replace function public.write_misaki_temporary_root('),\", \"url\": \"https://github.com/miyazaki1016/misaki/blob/c5828dea2ece3c8b7ee6a48891b0b86a3137c348/tests/temporary-root-auth-guard.test.cjs\"}, {\"file\": \"tests/temporary-root-auth-guard.test.cjs\", \"kind\": \"関数・クラス定義\", \"expression\": \"baseline.indexOf('revoke all on function public.write_misaki_temporary_root('));\", \"url\": \"https://github.com/miyazaki1016/misaki/blob/c5828dea2ece3c8b7ee6a48891b0b86a3137c348/tests/temporary-root-auth-guard.test.cjs\"}, {\"file\": \"tests/temporary-root-auth-guard.test.cjs\", \"kind\": \"SQL定義・権限\", \"expression\": \"const receipt = original.slice(original.indexOf('create function public.complete_misaki_temporary_turn('),\", \"url\": \"https://github.com/miyazaki1016/misaki/blob/c5828dea2ece3c8b7ee6a48891b0b86a3137c348/tests/temporary-root-auth-guard.test.cjs\"}, {\"file\": \"tests/temporary-root-auth-guard.test.cjs\", \"kind\": \"テストの期待値・条件\", \"expression\": \"test('#282 real role boundary: initial anonymous receipt fails before fix and succeeds after; no auth.users grant', async () => {\", \"url\": \"https://github.com/miyazaki1016/misaki/blob/c5828dea2ece3c8b7ee6a48891b0b86a3137c348/tests/temporary-root-auth-guard.test.cjs\"}, {\"file\": \"tests/temporary-root-auth-guard.test.cjs\", \"kind\": \"SQL定義・権限\", \"expression\": \"create table auth.users (id uuid primary key,is_anonymous boolean not null);\", \"url\": \"https://github.com/miyazaki1016/misaki/blob/c5828dea2ece3c8b7ee6a48891b0b86a3137c348/tests/temporary-root-auth-guard.test.cjs\"}, {\"file\": \"tests/temporary-root-auth-guard.test.cjs\", \"kind\": \"SQL定義・権限\", \"expression\": \"create table public.background_push_state(user_id uuid primary key);\", \"url\": \"https://github.com/miyazaki1016/misaki/blob/c5828dea2ece3c8b7ee6a48891b0b86a3137c348/tests/temporary-root-auth-guard.test.cjs\"}, {\"file\": \"tests/temporary-root-auth-guard.test.cjs\", \"kind\": \"SQL定義・権限\", \"expression\": \"create table public.misaki_temporary_roots (user_id uuid primary key references auth.users(id),token text,revision uuid,expires_at timestamptz);\", \"url\": \"https://github.com/miyazaki1016/misaki/blob/c5828dea2ece3c8b7ee6a48891b0b86a3137c348/tests/temporary-root-auth-guard.test.cjs\"}, {\"file\": \"tests/temporary-root-auth-guard.test.cjs\", \"kind\": \"SQL定義・権限\", \"expression\": \"create table public.misaki_relationship_events (user_id uuid,event_type text);\", \"url\": \"https://github.com/miyazaki1016/misaki/blob/c5828dea2ece3c8b7ee6a48891b0b86a3137c348/tests/temporary-root-auth-guard.test.cjs\"}, {\"file\": \"tests/temporary-root-auth-guard.test.cjs\", \"kind\": \"SQL定義・権限\", \"expression\": \"create table public.daily_message_requests (request_id uuid primary key,user_id uuid,allowed boolean,processed boolean,refunded_at timestamptz,completed_at timestamptz,temporary_result text,message_hash text,parent_hash text);\", \"url\": \"https://github.com/miyazaki1016/misaki/blob/c5828dea2ece3c8b7ee6a48891b0b86a3137c348/tests/temporary-root-auth-guard.test.cjs\"}, {\"file\": \"tests/temporary-root-auth-guard.test.cjs\", \"kind\": \"テストの期待値・条件\", \"expression\": \"-- Model the already-installed production guard; the patch does not create/elevate it.\", \"url\": \"https://github.com/miyazaki1016/misaki/blob/c5828dea2ece3c8b7ee6a48891b0b86a3137c348/tests/temporary-root-auth-guard.test.cjs\"}] docs/DEVELOPMENT_LEDGER.md supabase/migrations/20261222040406_restore_temporary_root_auth_guard.sql tests/temporary-root-auth-guard.test.cjs # 美咲 自動棚卸し用の運用索引\n\n> **人が更新する案件の状態・担当・次の一手は [開発台帳](DEVELOPMENT_LEDGER.md) に集約。** この索引は既存の自動棚卸しが参照する案件ID・照合名・パスと、GitHubから取得した事実を保持する。\n\n| ID | 照合名 | 照合用の所在 |\n| --- | --- | --- |\n| M-01 | ラウンジ→オープニング→チャット | `docs/DEVELOPMENT_LEDGER.md` / `experiment/transparent-lounge-20261027` |\n| M-02 | 旧会話入力・性能計測 | `docs/audits/CHAT_METRICS_PATH_20261101.md` |\n| M-03 | 会話コンテキスト圧縮・旧migration | `docs/audits/LEGACY_CODE_DIFF_20261101.md` |\n| M-04 | 外部AIレビュー用Preview | `docs/audits/FEATURE_RECONCILIATION_20261101.md` |\n| M-05 | 旧監査証拠 | `docs/audits/LEGACY_AUDIT_FOLLOWUP_20261101.md` |\n| M-06 | 旧Safari・関係性診断ブランチ2件 | `docs/audits/BRANCH_TRIAGE_20261101.md` |\n\n自動取得は確認候補。案件の進捗・本番状態を自動確定しない。旧運用手順と状態は[整理前の運用索引](https://github.com/miyazaki1016/misaki/blob/fc1424ec1649fd73b1c6e89d2122cd7df5c13038/docs/DEVELOPMENT_OPERATIONS_INDEX.md)で確認できる。\n\n<!-- OPERATIONS_INVENTORY_START -->\n## GitHub Open PR一覧（2026-11-05取得スナップショット）\n\n> PRの状態のみ。開発完了・本番反映の認定ではありません。最新の状態は [GitHub Open PR](https://github.com/miyazaki1016/misaki/pulls) と Actions で再確認してください。自動棚卸しが次回更新する場合があります。\n\n| Open PR | タイトル | Head branch |\n|---|---|---|\n| #30 | 旧schema互換の先行maintenance/drain設備を独立追加 | `codex/legacy-maintenance-drain` |\n| #31 | 関係時間v2: 内容理解から感情・行動・自発性まで統合 | `sora/relationship-time-v2-design` |\n| #60 | Document Relationship Engine v1.2 Stage and growth principles | `docs/relationship-v1-2-stage-growth-principles` |\n| #66 | Forget Control v1: canonical忘却と確認付き再学習 | `work/forget-control-v1` |\n| #67 | Relationship Identity v1: canonical persistence, continuity and migration audit | `work/relationship-identity-v1` |\n| #78 | Test isolated conversation replay adapter | `work/context-no-duplicate-replies-ab` |\n| #79 | docs: multi-character data scope inventory | `docs/multi-character-data-scope-inventory` |\n| #80 | docs: audit multi-character RPC callers | `docs/multi-character-rpc-caller-audit` |\n| #81 | docs: reconcile production source-of-truth and management drift | `docs/production-source-of-truth-reconciliation` |\n| #83 | test: compare canonical relationship acting instructions | `test/relationship-acting-state-comparison` |\n| #84 | docs: 5軸成長速度とRelationship Engine思想の照合を総覧へ追記 | `docs/relationship-five-axis-design-review-20261015` |\n| #85 | experiment: 5軸の中間成長を表現するInterpreter比較案（本番未接続） | `experiment/interpreter-gradual-acting-20261015` |\n| #86 | experiment: offline multi-turn conversation lab foundation (no Gemini/DB) | `experiment/conversation-lab-offline-v1-20261015` |\n| #87 | design: shared Misaki conversation engine for production and tuning lab | `design/shared-conversation-engine-contract-20261015` |\n| #88 | refactor: pure conversation history adapter (first shared engine seam) | `experiment/shared-conversation-history-v1-20261015` |\n| #100 | 設計: 匿名の情報別24時間記憶とGemini軽量化の安全な実装順序 | `design/anonymous-per-item-24h-memory-20261030` |\n| #146 | docs: review GitHub facts in development ledger and operations index | `automation/ledger-facts-41483251398-1` |\n| #151 | WIP: チャット初期スクロールの追従制御（読み込み遅延調査・検証は未完了） | `fix/chat-scroll-and-load-diagnostics-20261104` |\n\n全ブランチのmain差分と滞留候補はGitHub Actionsのdevelopment-inventory成果物を参照。\n既存案件ID・判断欄は変更しません。\n\n<!-- OPERATIONS_INVENTORY_END -->\n "
+    },
     {
       "id": "pr-281",
       "title": "#261 GLM再試験のinternal routeと手動dispatchを追加",
@@ -4648,6 +4664,22 @@
       "search_text": "fix/272-external-diagnostic-trigger ブランチ差分を収録  {}   [] .github/workflows/gemini-diagnostic-hourly.yml docs/DEVELOPMENT_LEDGER.md docs/GEMINI_DIAGNOSTIC_EXTERNAL_TRIGGER.md scripts/cloudflare-diagnostic/worker.mjs scripts/cloudflare-diagnostic/wrangler.toml scripts/gemini-diagnostic-gate.mjs scripts/gemini-diagnostic-hourly.mjs tests/gemini-diagnostic-gate.test.cjs "
     },
     {
+      "id": "branch-bf567cc3d7d1e63f",
+      "title": "fix/282-anonymous-temporary-root-auth-guard",
+      "summary": "ブランチ差分を収録",
+      "state": "ブランチ差分（PR関連あり）",
+      "main_status": "未確認",
+      "topics": [
+        "開発管理",
+        "認証・安全性"
+      ],
+      "conclusion": "未確認",
+      "remaining": "原本の受入条件・未解決事項を照合",
+      "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
+      "production": "未確認",
+      "search_text": "fix/282-anonymous-temporary-root-auth-guard ブランチ差分を収録  {}   [] docs/DEVELOPMENT_LEDGER.md supabase/migrations/20261222040406_restore_temporary_root_auth_guard.sql tests/temporary-root-auth-guard.test.cjs "
+    },
+    {
       "id": "branch-d62bb5c53690d8c6",
       "title": "preview/external-ai-review-20261028",
       "summary": "ブランチ差分を収録",
@@ -7598,7 +7630,7 @@
     }
   ],
   "inventory": {
-    "main_sha": "6aa0ec2a0d7b3556616392ba830e1f9c30155cc2",
+    "main_sha": "000247101043258945aa6a743e094a12f898d714",
     "vision_status": "observed",
     "vision_audit": {
       "unknown_ids": [],

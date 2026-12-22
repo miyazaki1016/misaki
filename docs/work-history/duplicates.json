@@ -1347,5 +1347,9 @@
   "supabase/migrations/20261210000000_groq_reply_telemetry.sql": [
     "branch-67a01f4587c98c98",
     "pr-262"
+  ],
+  "supabase/migrations/20261222040406_restore_temporary_root_auth_guard.sql": [
+    "branch-bf567cc3d7d1e63f",
+    "pr-283"
   ]
 }

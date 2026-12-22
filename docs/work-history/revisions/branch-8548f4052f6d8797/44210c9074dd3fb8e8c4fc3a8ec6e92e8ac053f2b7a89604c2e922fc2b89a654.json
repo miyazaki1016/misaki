@@ -1,0 +1,20 @@
+{
+  "id": "branch-8548f4052f6d8797",
+  "title": "fix/261-verified-token-budget",
+  "head": "b133c17cda48c363759402639613a9c3dbcf8825",
+  "head_ref": "fix/261-verified-token-budget",
+  "linked_prs": [
+    278
+  ],
+  "files": [],
+  "commits": "",
+  "topics": [
+    "その他の開発"
+  ],
+  "state": "ブランチ差分（PR関連あり）",
+  "production": "未確認",
+  "implementation": "mainとの差分を収録。差分ゼロも記録",
+  "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
+  "fingerprint": "33d5a1aee2e7bfc6308587bda0c4e1d447bd6b18323ef5885cb5744a92cd5df0",
+  "collected_at": "2026-12-22T04:47:26.525694+00:00"
+}

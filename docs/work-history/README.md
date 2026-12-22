@@ -4,7 +4,7 @@
 
 実装の存在、検証の成功、main統合、本番反映を別々に扱います。未確認を完成扱いしません。
 
-更新 (UTC): 2026-12-21T07:15:14.056770+00:00
+更新 (UTC): 2026-12-22T04:47:26.525694+00:00
 
 ## 全案件
 
@@ -198,6 +198,7 @@
 | [docs/inventory-investigation-20261101](cases/branch-bd3f337155aba4cf.md) | 開発管理：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [fix/ledger-automation-observability-20261102](cases/branch-bda2266ea4ea3de8.md) | 開発管理：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [docs/chat-first-handoff-20261110](cases/branch-bde3cb29f6100882.md) | 記憶・会話・開発管理：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
+| [fix/282-anonymous-temporary-root-auth-guard](cases/branch-bf567cc3d7d1e63f.md) | 開発管理・認証・安全性：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [fix/expired-temporary-relationship-import](cases/branch-c03166e140979a0c.md) | 記憶・会話：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [feat/lounge-opening-fullscreen-20261029](cases/branch-c1628f2ed519dfb9.md) | ラウンジ・画面・開発管理：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
 | [sora/relationship-time-v2-design](cases/branch-c1c09c8589ffaf5e.md) | 記憶・会話・画面・表示：mainとのソース差分を収録・関連PRを照合 | 未確認 | 未確認 |
@@ -419,6 +420,7 @@
 | [総覧を関係成長・応答診断の最新状態へ更新する](cases/pr-28.md) | その他の開発：総覧を関係成長・応答診断の最新状態へ更新する | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [#272 Gemini 503本番形状再現テストのinternal route](cases/pr-280.md) | その他の開発：変更対象ファイルに関する開発。具体的な目的は原文・差分を確認 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [#261 GLM再試験のinternal routeと手動dispatchを追加](cases/pr-281.md) | その他の開発：変更対象ファイルに関する開発。具体的な目的は原文・差分を確認 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
+| [#282 匿名チャット500：既存匿名認可ガードを復元](cases/pr-283.md) | 開発管理・認証・安全性：開発資産の把握・引継ぎ・レビューを支援する変更／認証・アクセス制御に関する変更 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [美咲の根本状態をサーバー正本化する基礎工事](cases/pr-29.md) | 記憶・会話・通知・配信・開発管理・画面・表示：美咲の根本状態をサーバー正本化する基礎工事 | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [GeminiのJSON解析失敗時に会話生成を自動再試行する](cases/pr-3.md) | 記憶・会話：GeminiのJSON解析失敗時に会話生成を自動再試行する | mainに祖先コミットとして存在（機能受入・本番は別） | 未確認 |
 | [旧schema互換の先行maintenance/drain設備を独立追加](cases/pr-30.md) | 雨量・全国検知・記憶・会話・通知・配信・開発管理・画面・表示：旧schema互換の先行maintenance/drain設備を独立追加 | main祖先として未確認（squash・同等実装は別途照合） | 未確認 |
@@ -728,6 +730,7 @@
 - supabase/migrations/20261112081000_purge_expired_anonymous_root.sql：[pr-190](cases/pr-190.md), [pr-193](cases/pr-193.md)
 - supabase/migrations/20261112083000_anonymous_confirmation_expiry.sql：[branch-d0d7c835a1dbc03b](cases/branch-d0d7c835a1dbc03b.md), [pr-193](cases/pr-193.md), [pr-203](cases/pr-203.md)
 - supabase/migrations/20261210000000_groq_reply_telemetry.sql：[branch-67a01f4587c98c98](cases/branch-67a01f4587c98c98.md), [pr-262](cases/pr-262.md)
+- supabase/migrations/20261222040406_restore_temporary_root_auth_guard.sql：[branch-bf567cc3d7d1e63f](cases/branch-bf567cc3d7d1e63f.md), [pr-283](cases/pr-283.md)
 
 ## 更新と制約
 
