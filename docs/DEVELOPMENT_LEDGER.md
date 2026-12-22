@@ -6,10 +6,10 @@
 
 ## 2026-12-22｜#285 匿名返信の生成後500（隔離修正・Muse監査待ち）
 
-- [Issue #285](https://github.com/miyazaki1016/misaki/issues/285) ／ `fix/285-anonymous-revision-race`。着手前照合 [50990338156](https://github.com/miyazaki1016/misaki/actions/runs/50990338156) REVIEW_RECORDED/confirmed/success・最新本文SHA-256独立一致。起点main `000247101043258945aa6a743e094a12f898d714`。#284の認可修正と別。#286の台帳末尾とは別位置に記録し、共有コード・DB関数を上書きしない。
+- [Issue #285](https://github.com/miyazaki1016/misaki/issues/285) ／ [Draft PR #287](https://github.com/miyazaki1016/misaki/pull/287) ／ `fix/285-anonymous-revision-race`。着手前照合 [50990338156](https://github.com/miyazaki1016/misaki/actions/runs/50990338156) REVIEW_RECORDED/confirmed/success・最新本文SHA-256独立一致。起点main `000247101043258945aa6a743e094a12f898d714`。#284の認可修正と別。#286の台帳末尾とは別位置に記録し、共有コード・DB関数を上書きしない。
 - [相関報告](https://github.com/miyazaki1016/misaki/issues/285#issuecomment-7939990674)：2件とも生成成功・complete RPC 400、postgres temporary state changed・返金。同一仮想ユーザーの直前解析成功時刻とwriter 200が近接、ただし個々のwriter所属は未確定。実証アカウント不接触。
 - 旧コードで履歴loadのrevision更新だけでも500、真の履歴削除のCAS競合も再現。厳密に全意味状態が同一のCAS競合だけ同じreceipt・同じ封印結果で最大1回再試行。実編集/別タブ/期限/忘却の拒否を維持。匿名の利用枠確保後に既存認可guardのfenceを通って正本を取得し、同一IDの未完了receiptがある間は後段関係性writerを保留（放置receiptで永続停止しない10分上限）。後段pendingを保持・新しい完了起動を集約。既存ガードのロックを本番の関数定義で確認。新RPC二本はsecurity invoker、service_role限定、auth.users直接権限追加なし。
-- 隔離PGlite（実writer・既存guardモデル）、履歴更新と真の競合、匿名継続・回復・期限・返金・登録済み回帰：ローカル全532件成功後に別タブ競合＋同一receipt再送テストを追加し対象4件成功、型検査成功。実SQL同時接続・実モデル・本番未検証。
+- 隔離PGlite（実writer・既存guardモデル）、履歴更新と真の競合、匿名継続・回復・期限・返金・登録済み回帰：ローカル全532件成功後に別タブ競合＋同一receipt再送テストを追加し対象4件成功、型検査・Next build成功。実SQL同時接続・実モデル・本番未検証。
 - 次: Draft PRの最新HEAD必要CIと変更パス再照合、Muse独立最終監査PASS。#284/#286の先行反映を確認し、#285の新RPCはコードが依存するため監査・CI後に本番の定義/ACLとmigration履歴を照合し該当migrationのみ先に適用・読み返す。その後mainマージとVercel反映を記録し、Museの3人の複数ターン再実測・receipt/解析・3回異常なしを待つ。main・本番DB・実通知・課金・実証アカウント変更なし。#239従来巡回停止。
 
 ## Gemini 503の原因切り分け（2026-12-11）

@@ -1190,6 +1190,15 @@
         "https://github.com/miyazaki1016/misaki/issues/261",
         "https://github.com/miyazaki1016/misaki/actions/runs/49171806908"
       ]
+    },
+    "287": {
+      "summary": "匿名ターンのrevision競合と関係性解析の書込み衝突を分離する",
+      "conclusion": "#285：本番2件で生成成功後の一時状態commitがtemporary state changedとなり返金。履歴loadの無意味なrevision更新と真の履歴削除を隔離再現。意味状態が全一致する場合のみ同一receiptのCASを一度再試行、関係性解析は同一IDの未完了receipt中に保留（10分上限）。ローカル隔離検証・型検査・ビルド成功、最新HEAD CI・Muse監査・本番復旧は未確認。",
+      "evidence": [
+        "https://github.com/miyazaki1016/misaki/issues/285#issuecomment-7939990674",
+        "https://github.com/miyazaki1016/misaki/pull/287",
+        "https://github.com/miyazaki1016/misaki/actions/runs/50990338156"
+      ]
     }
   }
 }
