@@ -1,0 +1,115 @@
+{
+  "id": "pr-289",
+  "number": 289,
+  "title": "【常設・マージ禁止】美咲 仮想ユーザー異常 Muse ⇄ ChatGPT 郵便受け",
+  "topics": [
+    "記憶・会話"
+  ],
+  "purpose": "会話や記憶・関係性を扱う処理の変更",
+  "purpose_basis": "変更パスと表題による分類（意味の確定には原文を確認）",
+  "body": "#288 のイベント連携専用郵便受け。**このDraft PR自体は恒久的にopen・マージ禁止。** アプリ・DB・本番の変更なし。実装・修正のPRとは別。旧#219/#199/#221/#194・#239は対象外。\n\nMuseは新規トップレベルコメントに [MUSE-DIRECTION] または [MUSE-REVIEW]（最終PASS/FAIL）、対象Issue URL、対象修正PR URL、40桁HEAD（修正PR未作成時のみ未作成）、指示/監査原本の直接URLを明記する。元URLで重複処理を防止。報告は対象Issueへ [CHATGPT-REPORT]。本PRにタグ付き報告を返さない。専用PR自体が修正対象に指定されたイベントは拒否する。\n\n詳細は docs/ops/MUSE_VIRTUAL_USER_MAILBOX.md。Issue #288の[着手前照合](https://github.com/miyazaki1016/misaki/actions/runs/51011083329) NO_STRONG_MATCH / confirmed / success、最新本文SHA独立一致。旧PR #219のコメント運用を再利用し、仮想ユーザー異常専用へ限定する。#284・#285既存作業は変更しない。設定・イベント実測の確認結果は#288に記録。\n\n<!-- history-preflight\n{\"decisions\":[{\"id\":\"pr-219\",\"decision\":\"reuse\",\"reason\":\"会話成熟化3ブロックでは全担当のコメントをDraft PRに集約した運用を再利用する。#219は統合済みなのでそこに再投稿せず、仮想ユーザー異常の受信だけを恒久Draftへ分離。3ブロックコード・契約は変更しない。\",\"evidence\":\"https://github.com/miyazaki1016/misaki/pull/219\"},{\"id\":\"pr-199\",\"decision\":\"distinct\",\"reason\":\"純粋な材料選別ロジックと採否理由・合成A/Bの研究PRであり、今回の受信イベントと常設窓口の運用には実装変更不要。旧連携対象から外すだけで研究成果・ブランチは維持する。\",\"evidence\":\"https://github.com/miyazaki1016/misaki/pull/199\"},{\"id\":\"pr-221\",\"decision\":\"distinct\",\"reason\":\"会話調律アプリの所有者認可・設定版・隔離UI設計であり、今回のGitHubコメント起動・対象HEAD確認は別の運用。既存の調律コードと権限を変更せず旧受信対象から外すだけ。\",\"evidence\":\"https://github.com/miyazaki1016/misaki/pull/221\"}]}\n-->",
+  "snapshot_head": "29dc9843353dacf970519161ba42fd50414a128c",
+  "snapshot_consistent": true,
+  "head": "29dc9843353dacf970519161ba42fd50414a128c",
+  "base": "000247101043258945aa6a743e094a12f898d714",
+  "base_ref": "main",
+  "head_ref": "ops/muse-virtual-user-mailbox",
+  "state": "open",
+  "main_status": "main祖先として未確認（squash・同等実装は別途照合）",
+  "draft": true,
+  "merged_at": null,
+  "merge_commit_sha": null,
+  "updated_at": "2026-12-22T08:34:27Z",
+  "code_facts": [],
+  "files": [
+    {
+      "path": "docs/ops/MUSE_VIRTUAL_USER_MAILBOX.md",
+      "status": "modified",
+      "additions": 29,
+      "deletions": 0,
+      "patch": "diff --git a/docs/ops/MUSE_VIRTUAL_USER_MAILBOX.md b/docs/ops/MUSE_VIRTUAL_USER_MAILBOX.md\nnew file mode 100644\nindex 00000000..6eec8530\n--- /dev/null\n+++ b/docs/ops/MUSE_VIRTUAL_USER_MAILBOX.md\n@@ -0,0 +1,29 @@\n+# 美咲 仮想ユーザー異常連携：常設郵便受け（マージ禁止）\n+\n+所有者決定 2026-12-22。設定案件 [Issue #288](https://github.com/miyazaki1016/misaki/issues/288)、[着手前照合](https://github.com/miyazaki1016/misaki/actions/runs/51011083329) NO_STRONG_MATCH / confirmed / success / 独立本文SHA一致。過去のPR #219のコメント連携・元URL重複防止を再利用するが、旧担当PR・旧タグには起動しない。Issue #239の従来巡回は停止のまま。\n+\n+このブランチとその専用Draft PRは郵便受け専用。永続open、マージ・ready for review・本番反映・アプリ変更禁止。異常ごとの修正は別PR。対象Issueが指示・報告の正本、監査判断の原本はMuseの監査記録、郵便受けは起動合図。\n+\n+## Museからの投稿形式\n+専用PRにトップレベルコメントを新規作成する。編集・既存コメントでは起動保証なし。所有者 miyazaki1016（1650881）の投稿のみ処理。\n+```text\n+[MUSE-DIRECTION]\n+Issue: https://github.com/miyazaki1016/misaki/issues/NNN\n+PR: 未作成（既存PRがある場合はそのURL）\n+HEAD: 未作成（既存PRがある場合は40桁SHA）\n+Source: 指示原本の直接URL\n+```\n+```text\n+[MUSE-REVIEW]\n+Issue: 対象Issue URL\n+PR: 修正PR URL\n+HEAD: 対象修正PRの40桁SHA\n+Result: PASS または FAIL（最終監査）\n+Source: 監査原本の直接URL\n+```\n+監査本文を直接郵便受けに置く場合はそのコメント自身を監査原本とし、監査根拠・最終判定を明記する。郵便受け自身を修正PRに指定してはならない。\n+\n+## 受信後\n+最新版mainの運用文書、対象Issue本文の確定照合・独立SHA、既存PR・最新HEAD・CIを再取得する。原本の著者/対象/内容/HEADと一致する場合のみ処理。受信順を確認し同じ元URLを重複処理しない。返信不能・入口故障を優先。未処理対象は既存修正PRを再利用。FAILまたは旧HEADでは反映しない。最終監査PASSかつ対象HEADの必要CI全成功の通常修正のみ、既承認の統合・対象の非破壊的DB migrationを必要な順序で実行（現行定義と履歴照合、同一適用の再実行禁止、定義/権限読み返し）。#284先行、#285はDB先行が必要。仮想ユーザー実測はMuseのみ。実証アカウント操作、実モデル送信、権限拡大、破壊的変更、未承認通知・課金は禁止。\n+対象Issueへ段階別 [CHATGPT-REPORT] を証拠URL付きで1件ずつ残し、再取得する。元イベントURL＋段階で重複防止。CI合格、本番反映、実測合格を分離。補助の1時間巡回は未処理イベントだけ、イベント実行中・排他未確認なら競合処理しない。同じ異常の往復3回超は停止・記録。\n+設定と実際のイベント到達・原本取得・報告の疎通は別。疎通はMuseの非変更試験で確認する。\n",
+      "patch_coverage": "git merge-baseから対象HEADへの差分（最大60000文字）",
+      "url": "https://github.com/miyazaki1016/misaki/blob/29dc9843353dacf970519161ba42fd50414a128c/docs/ops/MUSE_VIRTUAL_USER_MAILBOX.md",
+      "source": {
+        "path": "docs/ops/MUSE_VIRTUAL_USER_MAILBOX.md",
+        "coverage": "全文",
+        "text": "# 美咲 仮想ユーザー異常連携：常設郵便受け（マージ禁止）\n\n所有者決定 2026-12-22。設定案件 [Issue #288](https://github.com/miyazaki1016/misaki/issues/288)、[着手前照合](https://github.com/miyazaki1016/misaki/actions/runs/51011083329) NO_STRONG_MATCH / confirmed / success / 独立本文SHA一致。過去のPR #219のコメント連携・元URL重複防止を再利用するが、旧担当PR・旧タグには起動しない。Issue #239の従来巡回は停止のまま。\n\nこのブランチとその専用Draft PRは郵便受け専用。永続open、マージ・ready for review・本番反映・アプリ変更禁止。異常ごとの修正は別PR。対象Issueが指示・報告の正本、監査判断の原本はMuseの監査記録、郵便受けは起動合図。\n\n## Museからの投稿形式\n専用PRにトップレベルコメントを新規作成する。編集・既存コメントでは起動保証なし。所有者 miyazaki1016（1650881）の投稿のみ処理。\n```text\n[MUSE-DIRECTION]\nIssue: https://github.com/miyazaki1016/misaki/issues/NNN\nPR: 未作成（既存PRがある場合はそのURL）\nHEAD: 未作成（既存PRがある場合は40桁SHA）\nSource: 指示原本の直接URL\n```\n```text\n[MUSE-REVIEW]\nIssue: 対象Issue URL\nPR: 修正PR URL\nHEAD: 対象修正PRの40桁SHA\nResult: PASS または FAIL（最終監査）\nSource: 監査原本の直接URL\n```\n監査本文を直接郵便受けに置く場合はそのコメント自身を監査原本とし、監査根拠・最終判定を明記する。郵便受け自身を修正PRに指定してはならない。\n\n## 受信後\n最新版mainの運用文書、対象Issue本文の確定照合・独立SHA、既存PR・最新HEAD・CIを再取得する。原本の著者/対象/内容/HEADと一致する場合のみ処理。受信順を確認し同じ元URLを重複処理しない。返信不能・入口故障を優先。未処理対象は既存修正PRを再利用。FAILまたは旧HEADでは反映しない。最終監査PASSかつ対象HEADの必要CI全成功の通常修正のみ、既承認の統合・対象の非破壊的DB migrationを必要な順序で実行（現行定義と履歴照合、同一適用の再実行禁止、定義/権限読み返し）。#284先行、#285はDB先行が必要。仮想ユーザー実測はMuseのみ。実証アカウント操作、実モデル送信、権限拡大、破壊的変更、未承認通知・課金は禁止。\n対象Issueへ段階別 [CHATGPT-REPORT] を証拠URL付きで1件ずつ残し、再取得する。元イベントURL＋段階で重複防止。CI合格、本番反映、実測合格を分離。補助の1時間巡回は未処理イベントだけ、イベント実行中・排他未確認なら競合処理しない。同じ異常の往復3回超は停止・記録。\n設定と実際のイベント到達・原本取得・報告の疎通は別。疎通はMuseの非変更試験で確認する。\n",
+        "sha256": "2324bd3f38c111f5e935796c477e05736c99138613bfddedb3b7bab33b37929c"
+      }
+    }
+  ],
+  "file_count": 1,
+  "reported_file_count": 1,
+  "commits": [
+    {
+      "sha": "29dc9843353dacf970519161ba42fd50414a128c",
+      "message": "docs: establish permanent non-merge Muse virtual user mailbox (#288)\n",
+      "url": "https://github.com/miyazaki1016/misaki/commit/29dc9843353dacf970519161ba42fd50414a128c"
+    }
+  ],
+  "comments": [
+    {
+      "body": "[MUSE-REVIEW]\nIssue: https://github.com/miyazaki1016/misaki/issues/284\nPR: https://github.com/miyazaki1016/misaki/pull/286\nHEAD: 824dcb39402a27b7757bdf1bcdc0747725f6016f\nResult: PASS\nSource: https://github.com/miyazaki1016/misaki/pull/286#issuecomment-7940394002\n\nA4（匿名メール保存できない）最終監査PASSの合図。#284を先行し、監査PASSを門にマージ・本番DB反映まで進めてください。反映後は対象Issueへ [CHATGPT-REPORT] をお願いします。こちらは反映後に仮想ユーザー再実測します。\n",
+      "url": "https://github.com/miyazaki1016/misaki/pull/289#issuecomment-7943539143"
+    },
+    {
+      "body": "[MUSE-REVIEW]\nIssue: https://github.com/miyazaki1016/misaki/issues/285\nPR: https://github.com/miyazaki1016/misaki/pull/287\nHEAD: 912a179d8b3b4b34b981c88d717fc202a181f08a\nResult: PASS\nSource: https://github.com/miyazaki1016/misaki/pull/287#issuecomment-7940394627\n\nA5（生成成功後に表面500で返事が届かない）最終監査PASSの合図。#284反映の後、監査PASSを門にマージ・本番DB反映まで進めてください。反映後は対象Issueへ [CHATGPT-REPORT] をお願いします。こちらは反映後に仮想ユーザー再実測します。\n",
+      "url": "https://github.com/miyazaki1016/misaki/pull/289#issuecomment-7943540033"
+    }
+  ],
+  "reviews": [],
+  "runs": [
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "29dc9843353dacf970519161ba42fd50414a128c",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/misaki/actions/runs/51011879675",
+      "id": 51011879675,
+      "updated_at": "2026-12-22T08:34:11Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "PR promotion classification (review only)",
+      "head_sha": "29dc9843353dacf970519161ba42fd50414a128c",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/misaki/actions/runs/51011484133",
+      "id": 51011484133,
+      "updated_at": "2026-12-22T08:31:53Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Existing work preflight (read-only)",
+      "head_sha": "29dc9843353dacf970519161ba42fd50414a128c",
+      "conclusion": "failure",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/misaki/actions/runs/51011484287",
+      "id": 51011484287,
+      "updated_at": "2026-12-22T08:32:09Z",
+      "event": "pull_request"
+    },
+    {
+      "name": "Canonical relationship integration tests",
+      "head_sha": "29dc9843353dacf970519161ba42fd50414a128c",
+      "conclusion": "success",
+      "status": "completed",
+      "url": "https://github.com/miyazaki1016/misaki/actions/runs/51011484279",
+      "id": 51011484279,
+      "updated_at": "2026-12-22T08:32:53Z",
+      "event": "pull_request"
+    }
+  ],
+  "symbols": [],
+  "related_sources": [],
+  "curated": {},
+  "implementation": "変更差分を取得。実装の受入完了は未認定",
+  "verification": "Actionsの成否は実行単位の事実。製品の受入検証とは別",
+  "production": "未確認（main統合／Vercelプレビューから推定しない）",
+  "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
+  "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
+  "fingerprint": "4f3024b9b02b48dbb82048da0c6a8fd658319e47b9d59b493172dbe4c588c647",
+  "ci_digest": "0ee4c8f7eac2b7c22e2c75245e407e3d46919e20e4ef07ba1898a663706469fd",
+  "collected_at": "2026-12-22T09:06:21.409860+00:00",
+  "decisions": []
+}

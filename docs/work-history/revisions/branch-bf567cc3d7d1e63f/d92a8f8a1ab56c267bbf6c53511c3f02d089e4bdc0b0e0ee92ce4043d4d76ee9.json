@@ -1,0 +1,43 @@
+{
+  "id": "branch-bf567cc3d7d1e63f",
+  "title": "fix/282-anonymous-temporary-root-auth-guard",
+  "head": "c5828dea2ece3c8b7ee6a48891b0b86a3137c348",
+  "head_ref": "fix/282-anonymous-temporary-root-auth-guard",
+  "linked_prs": [
+    283
+  ],
+  "files": [
+    {
+      "path": "docs/DEVELOPMENT_LEDGER.md",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/c5828dea2ece3c8b7ee6a48891b0b86a3137c348/docs/DEVELOPMENT_LEDGER.md"
+    },
+    {
+      "path": "supabase/migrations/20261222040406_restore_temporary_root_auth_guard.sql",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/c5828dea2ece3c8b7ee6a48891b0b86a3137c348/supabase/migrations/20261222040406_restore_temporary_root_auth_guard.sql"
+    },
+    {
+      "path": "tests/temporary-root-auth-guard.test.cjs",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/c5828dea2ece3c8b7ee6a48891b0b86a3137c348/tests/temporary-root-auth-guard.test.cjs"
+    }
+  ],
+  "commits": "c5828dea2ece3c8b7ee6a48891b0b86a3137c348 #282 restore existing anonymous account guard in temporary root writer",
+  "topics": [
+    "開発管理",
+    "認証・安全性"
+  ],
+  "state": "ブランチ差分（PR関連あり）",
+  "production": "未確認",
+  "implementation": "mainとの差分を収録。差分ゼロも記録",
+  "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
+  "fingerprint": "5bf0dd48315c21ac591d100adee421c8a096c95972c094d34e341d16d39aa579",
+  "collected_at": "2026-12-22T09:06:21.409860+00:00"
+}
