@@ -46,6 +46,8 @@
 | #235 | #234 通常チャット自身による着手前SHA-256一致確認の標準化 | feat/preflight-fingerprint-234 |
 | #243 | 美咲の構想・思想継承を既存の総覧と開発台帳につなぐ | docs/misaki-vision-continuity-242 |
 | #271 | Gemini: 標準版と関連履歴優先版の合成品質比較 | feat/261-gemini-prompt-comparison |
+| #287 | #285 匿名返信保存のrevision競合を分離しCASを維持 | fix/285-anonymous-revision-race |
+| #289 | 【常設・マージ禁止】美咲 仮想ユーザー異常 Muse ⇄ ChatGPT 郵便受け | ops/muse-virtual-user-mailbox |
 
 全ブランチのmain差分と滞留候補はGitHub Actionsのdevelopment-inventory成果物を参照。
 既存案件ID・判断欄は変更しません。

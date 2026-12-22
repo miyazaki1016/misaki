@@ -483,6 +483,9 @@ PR #193 のDB変更5本が未適用。旧RPC撤去と登録確認時の期限切
 | #280 | #272 Gemini 503本番形状再現テストのinternal route | merged | `8b70a25624eb2eb217ac7457c47adc1f4bf24aee` | 2026-12-14T02:55:39Z |
 | #281 | #261 GLM再試験のinternal routeと手動dispatchを追加 | merged | `8b195b2f3b10fa25723a9ce76a3010ceb51d007b` | 2026-12-14T03:01:40Z |
 | #283 | #282 匿名チャット500：既存匿名認可ガードを復元 | merged | `c5828dea2ece3c8b7ee6a48891b0b86a3137c348` | 2026-12-22T04:47:07Z |
+| #286 | #284 メール保存と関連RPCの既存認可ガード復元 | merged | `824dcb39402a27b7757bdf1bcdc0747725f6016f` | 2026-12-22T09:05:58Z |
+| #287 | #285 匿名返信保存のrevision競合を分離しCASを維持 | open | `912a179d8b3b4b34b981c88d717fc202a181f08a` | 2026-12-22T08:23:46Z |
+| #289 | 【常設・マージ禁止】美咲 仮想ユーザー異常 Muse ⇄ ChatGPT 郵便受け | open | `29dc9843353dacf970519161ba42fd50414a128c` | 2026-12-22T08:34:27Z |
 <!-- INVENTORY_FACTS_END -->
 
 
@@ -582,3 +585,11 @@ PR #193 のDB変更5本が未適用。旧RPC撤去と登録確認時の期限切
 - 原因：本番の complete_misaki_temporary_turn は既存サービス専用guardを使用しているが、20261006200002_forget_control_v1.sql の write_misaki_temporary_root 再定義が直接auth.usersをFOR UPDATEする旧処理へ戻していた。現在の本番writerも一致。既存guard migration 20260928032921 は本番に導入済み。直接権限追加や公開関数の昇格はしない。
 - 修正：branch fix/282-anonymous-temporary-root-auth-guard。writerの認可行のみ既存guard呼び出しへ。guard未導入環境では明示的に停止する。SQL以外の本番経路は変更しない。ローカル隔離PGlite試験1件PASS（実際のservice_roleで修正前に権限エラー、修正後に初回receipt／未返金／再送同一、CAS、登録済み拒否、失効rootの再生成拒否、forget payload検証、権限非拡大）。実本番検証ではない。
 - 次：Draft PRの最新HEADとCI・preflightを照合し、レビュー。DB適用は既存guardとwriter定義を再確認した上で別承認、承認後に新規匿名で1通・通常テストアカウントで回帰確認・同一request記録照合。復旧確定まで未完了。
+
+## 2026-12-22｜#284 匿名メール保存500・全public RPCの認可棚卸し（Draft準備）
+- [Issue #284](https://github.com/miyazaki1016/misaki/issues/284)、[照合 50988919008](https://github.com/miyazaki1016/misaki/actions/runs/50988919008) REVIEW_RECORDED/confirmed/success、本文指紋一致。#283/#1/#32の認可・同一ID・関係継続契約を再利用。
+- 本番の5件の権限エラー（05:55:06.094/05:55:13.996/05:57:11.955/05:57:20.031/05:57:34.375 UTC）とVercel EMAIL CHECKPOINT ERROR 5件が0.2秒以内で一致。save_misaki_temporary_stateのwrapperは正常、委譲先unstampedが直接auth.usersをロックしていた。
+- 公開関数の定義・実行権限を全件検索：直接auth.users参照は8関数。うちsecurity invokerかつservice_role専用の4関数（save_misaki_temporary_state_unstamped、edit_misaki_conversation_state、purge_expired_misaki_anonymous_root、finish_misaki_body_clock_delivery）を特定。残る4関数（apply_relationship_emotion_action_v2、get_relationship_time_context、record_relationship_chat_turn、save_anonymous_conversation_state）は既存definerかつservice_role専用なので本権限障害と区別し変更しない。認可補助関数3件も既存definer・service_role専用として維持。#283 writerは既存guard経由確認済み。これ以外の障害全般を否定する監査ではない。
+- 修正案：本番原本の4定義で認可だけ既存匿名・永続guardへ変更。cleanupは不存在/永続のfalse、Body Clockは匿名/永続を既存guardで分類して不存在エラーを維持、他のエラーは再throw。公開関数はinvoker、権限拡大なし。定時処理や通知の有効化なし。#285は別再現条件のため本案件の修正に混ぜない。
+- 開発用隔離PGlite試験PASS：4関数の修正前permission denied、修正後メールチェックポイント（未会話/会話後）、後続root refresh、同一ID正式化と新鮮な履歴/記憶/関係性保持、登録済み編集、失効purgeの既存境界、混合Body Clock保存と匿名期限非延長、認可失敗/権限非拡大。実メール・本番実測ではない。
+- 次：Draft PR最新HEADのCIと照合、Museレビュー。mainマージ、本番DB適用、実メール、本番生成、実証アカウント変更なし。本番DB適用は別途所有者承認。
