@@ -8,6 +8,7 @@ function harness({ anonymous = false, premium = false, generationFailure = false
   const user = { id: 'account-a', is_anonymous: anonymous };
   const rootState = { history: [], memory: ['server memory'], today_memory: { date: '', items: [] } };
   let points = initialPoints, consumed = 0, refunded = 0, generated = 0;
+  const activeUsage = new Map();
   const completed = new Map(), temporaryReceipts = new Map(), temporaryRoots = new Map(), calls = [], prompts = [], geminiCalls = [];
   const groqCalls = [], replyTelemetry = [];
   let checkpoint = false, revision = 0;
@@ -45,10 +46,10 @@ function harness({ anonymous = false, premium = false, generationFailure = false
     async rpc(name, args) {
       calls.push({ name, args });
       if (name === 'consume_daily_message') {
-        consumed++; return { data: [{ allowed: true, message_count: 1, remaining: 19, is_premium: premium }], error: null };
+        consumed++; activeUsage.set(args.p_request_id, { createdAt: clock, userId: user.id }); return { data: [{ allowed: true, message_count: 1, remaining: 19, is_premium: premium }], error: null };
       }
       if (name === 'refund_daily_message') {
-        refunded++; return { data: [{ refunded: true, message_count: 0, remaining: 20, is_premium: false }], error: null };
+        refunded++; activeUsage.delete(args.p_request_id); return { data: [{ refunded: true, message_count: 0, remaining: 20, is_premium: false }], error: null };
       }
       if (name === 'get_relationship_time_context') return { data: { exists: true, intimacy_points: points }, error: null };
       if (name === 'complete_misaki_chat_turn' || name === 'complete_misaki_chat_turn_with_emotion') {
@@ -79,6 +80,14 @@ function harness({ anonymous = false, premium = false, generationFailure = false
         rootState.memory = args.p_memory; rootState.today_memory = args.p_today_memory;
         return { data: { saved: true }, error: null };
       }
+      if (name === 'fence_misaki_temporary_turn') {
+        return { data: user.is_anonymous && activeUsage.get(args.p_request_id)?.userId === args.p_user_id, error: null };
+      }
+      if (name === 'write_misaki_temporary_root_when_idle') {
+        if ([...activeUsage.values()].some(row => row.userId === args.p_user_id && row.createdAt > clock - 600000)) return { data: false, error: null };
+        const result = storeRoot(args);
+        return result.error ? result : { data: true, error: null };
+      }
       if (name === 'write_misaki_temporary_root' || name === 'finish_misaki_body_clock_delivery') {
         const result = storeRoot(name === 'write_misaki_temporary_root' ? args : {
           ...args, p_token: args.p_temporary_token, p_state: args.p_temporary_state, p_refresh_expiry: false });
@@ -91,6 +100,7 @@ function harness({ anonymous = false, premium = false, generationFailure = false
         if (receipt) return { data: receipt.temporary_result, error: null };
         const stored = storeRoot(args);
         if (stored.error) return stored;
+        activeUsage.delete(args.p_request_id);
         temporaryReceipts.set(args.p_request_id, { completed_at: 'now', temporary_result: args.p_token,
           message_hash: args.p_message_hash, parent_hash: args.p_parent_hash });
         return { data: args.p_token, error: null };
@@ -99,7 +109,7 @@ function harness({ anonymous = false, premium = false, generationFailure = false
     },
   };
   function storeRoot(args) {
-    if (!user.is_anonymous || (temporaryRoots.get(user.id)?.revision ?? null) !== args.p_expected_revision) return { error: { message: 'stale root' } };
+    if (!user.is_anonymous || (temporaryRoots.get(user.id)?.revision ?? null) !== args.p_expected_revision) return { error: { code: 'P0001', message: 'temporary state changed' } };
     temporaryRoots.set(user.id, { token: args.p_token, revision: `revision-${++revision}`, expires_at: args.p_refresh_expiry === false ? temporaryRoots.get(user.id).expires_at : new Date(clock + 86400000).toISOString() });
     if (checkpoint) {
       points = args.p_state.relationshipPoints; rootState.history = args.p_state.history;

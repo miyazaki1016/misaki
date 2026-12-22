@@ -1,5 +1,5 @@
 import { anonymousInferenceState } from "../supabase/functions/_shared/anonymous-memory-expiry";
-import { createServerSupabase, loadTemporaryRoot, editTemporaryRoot, openTemporaryState, type RootState } from "./canonical-state";
+import { createServerSupabase, loadTemporaryRoot, editTemporaryRootWhenIdle, openTemporaryState, type RootState } from "./canonical-state";
 import { createLegacyRelationshipActingState } from "./relationship-acting-guide";
 import { engineEnabled, PROCESSING_VERSION, applyTemporaryEvidence, AXES, type Snapshot, type Turn } from "./relationship-engine-v1";
 import { analyzeRelationshipEvidence, criticalCandidates, validateCriticalEvent } from "./relationship-analyzer-v1";
@@ -8,6 +8,7 @@ import { createGeminiTelemetrySink } from "./gemini-usage-telemetry-server";
 
 // Local deduplication is an optimization; DB leases serialize distributed workers.
 const running = new Map<string, Promise<void>>();
+const followups = new Map<string, Promise<void>>();
 export function enqueueTemporaryTurn(root: RootState, turn: Turn): Snapshot | undefined {
   if (!engineEnabled()) return root.relationshipEngine;
   const snapshot = root.relationshipEngine ?? { state: createLegacyRelationshipActingState(root.relationshipPoints), version: 0, episodes: [], appliedPatterns: [], processed: [], pending: [], criticalEvents: [] };
@@ -48,7 +49,10 @@ async function runAnonymous(userId: string) {
   const active = anonymousInferenceState(root, Date.now());
   if (!active.relationshipEngine) return;
   await analyzeTemporarySnapshot(active, async snapshot => {
-    await editTemporaryRoot(userId, { ...root, relationshipEngine: snapshot }, "relationship-analysis");
+    if (!await editTemporaryRootWhenIdle(userId, { ...root, relationshipEngine: snapshot })) {
+      // Pending turn stays in the canonical root for the next post-save worker.
+      throw new Error("temporary_analysis_deferred_for_chat");
+    }
     root = await loadTemporaryRoot(userId, null);
   }, undefined, userId);
 }
@@ -79,7 +83,21 @@ async function runPermanent(userId: string) {
 export async function resumeRelationshipProcessing(userId: string, anonymous: boolean) {
   if (!engineEnabled()) return;
   const key = `${userId}:${anonymous}`;
-  if (running.has(key)) return running.get(key);
+  const inFlight = running.get(key);
+  if (inFlight) {
+    if (!anonymous) return inFlight;
+    // A newer successful turn can finish while an older worker is being
+    // deferred by the receipt fence. Coalesce one fresh pass after it exits,
+    // instead of losing the post-save wakeup. No pass without a new trigger.
+    const queued = followups.get(key);
+    if (queued) return queued;
+    const next = inFlight.then(() => {
+      followups.delete(key);
+      return resumeRelationshipProcessing(userId, true);
+    });
+    followups.set(key, next);
+    return next;
+  }
   const task = (anonymous ? runAnonymous(userId) : runPermanent(userId))
     .catch(() => { console.error("RELATIONSHIP V1 PROCESSING RETRY REQUIRED"); })
     .finally(() => running.delete(key));

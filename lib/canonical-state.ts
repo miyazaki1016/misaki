@@ -217,22 +217,62 @@ export async function loadCompletedTemporaryTurn(userId: string, requestId: stri
   return temporaryResponse(data.temporary_result, message);
 }
 
+// Only server-authenticated content is compared. A changed generation number
+// alone is not a changed conversation: explicit history load renews its expiry.
+// Exclude only the DB CAS revision, not relationship state, forget controls,
+// history, evidence timestamps, or persona pin.
+export function temporaryRootContentFingerprint(state: RootState) {
+  const { temporaryRevision, ...content } = state;
+  return digest(JSON.stringify(content));
+}
+
+export async function fenceTemporaryTurn(userId: string, requestId: string) {
+  const { data, error } = await createServerSupabase().rpc("fence_misaki_temporary_turn", {
+    p_user_id: userId, p_request_id: requestId,
+  });
+  if (error || data !== true) throw new Error("Temporary turn fence failed");
+}
+
 export async function completeTemporaryTurn(userId: string, requestId: string, message: string, parent: unknown,
-  token: string, revision: string | null = null) {
+  token: string, revision: string | null = null, baseFingerprint: string | null = null) {
   const verified = openTemporaryState(token);
   if (!verified) throw new Error("Temporary commit state invalid");
-  const { data, error } = await createServerSupabase().rpc("complete_misaki_temporary_turn", {
+  const db = createServerSupabase();
+  const commit = async (expectedRevision: string | null) => db.rpc("complete_misaki_temporary_turn", {
     p_user_id: userId, p_request_id: requestId, p_message_hash: digest(message),
     p_parent_hash: digest(typeof parent === "string" ? parent : ""), p_token: token,
-    p_expected_revision: revision, p_state: { ...anonymousCheckpointState(verified.state, Date.now()), forgetControlPayload: await forgetControlPayload(userId, verified.state.forgetControls ?? []) },
+    p_expected_revision: expectedRevision, p_state: { ...anonymousCheckpointState(verified.state, Date.now()), forgetControlPayload: await forgetControlPayload(userId, verified.state.forgetControls ?? []) },
   });
-  if (error || typeof data !== "string") {
-    if (error) {
-      console.error("TEMPORARY RECEIPT COMMIT ERROR", { code: "STATE_COMMIT_FAILED" });
+  let { data, error } = await commit(revision);
+  // Retry once only for the explicit CAS rejection, with a live root whose
+  // complete semantic snapshot matches the input used for this generation.
+  // Reuse the same request, parent and sealed result; never regenerate or
+  // return an uncommitted reply. A second conflict still fails/refunds.
+  if (error?.code === "P0001" && error.message === "temporary state changed" && revision && baseFingerprint) {
+    const current = await loadTemporaryRoot(userId, parent);
+    if (current.temporaryRevision && current.temporaryRevision !== revision &&
+        temporaryRootContentFingerprint(current) === baseFingerprint) {
+      ({ data, error } = await commit(current.temporaryRevision));
     }
+  }
+  if (error || typeof data !== "string") {
+    if (error) console.error("TEMPORARY RECEIPT COMMIT ERROR", { code: "STATE_COMMIT_FAILED" });
     throw new Error("Temporary receipt commit failed");
   }
   return temporaryResponse(data, message);
+}
+
+// Background analysis is not allowed to invalidate an in-flight reply.
+// The DB checks the durable receipt and serializes with the turn fence.
+export async function editTemporaryRootWhenIdle(userId: string, state: RootState) {
+  const token = sealTemporaryState(state, "relationship-analysis");
+  const { data, error } = await createServerSupabase().rpc("write_misaki_temporary_root_when_idle", {
+    p_user_id: userId, p_token: token,
+    p_state: { ...anonymousCheckpointState(state, Date.now()), forgetControlPayload: await forgetControlPayload(userId, state.forgetControls ?? []) },
+    p_expected_revision: state.temporaryRevision ?? null,
+  });
+  if (error || typeof data !== "boolean") throw new Error("Temporary analysis commit failed");
+  return data;
 }
 
 export async function editTemporaryRoot(userId: string, state: RootState, purpose = "edit") {
