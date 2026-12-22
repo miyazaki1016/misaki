@@ -34,6 +34,7 @@
     "pr-9"
   ],
   "app/api/chat/route.ts": [
+    "branch-0feb385ff44161f3",
     "branch-48ad449fb30cd746",
     "branch-5b98ae5ac6b68600",
     "branch-67a01f4587c98c98",
@@ -64,6 +65,7 @@
     "pr-262",
     "pr-265",
     "pr-27",
+    "pr-287",
     "pr-29",
     "pr-30",
     "pr-31",
@@ -331,6 +333,7 @@
     "pr-221"
   ],
   "lib/canonical-state.ts": [
+    "branch-0feb385ff44161f3",
     "branch-2fb9170c6f164861",
     "branch-5b98ae5ac6b68600",
     "branch-8fb3e7f76aab269c",
@@ -343,6 +346,7 @@
     "pr-193",
     "pr-206",
     "pr-260",
+    "pr-287",
     "pr-29",
     "pr-32",
     "pr-47",
@@ -755,12 +759,14 @@
     "pr-32"
   ],
   "lib/relationship-runtime-v1.ts": [
+    "branch-0feb385ff44161f3",
     "branch-5b98ae5ac6b68600",
     "branch-8c1c252f0c53fa36",
     "branch-8fb3e7f76aab269c",
     "branch-a5961576a6beffe1",
     "branch-f2dba8e26e4c9402",
     "pr-193",
+    "pr-287",
     "pr-47",
     "pr-49",
     "pr-52",
@@ -1351,5 +1357,13 @@
   "supabase/migrations/20261222040406_restore_temporary_root_auth_guard.sql": [
     "branch-bf567cc3d7d1e63f",
     "pr-283"
+  ],
+  "supabase/migrations/20261222062105_restore_checkpoint_account_guards.sql": [
+    "branch-aa2dddc9a4616056",
+    "pr-286"
+  ],
+  "supabase/migrations/20261222064036_defer_anonymous_background_writes_during_turn.sql": [
+    "branch-0feb385ff44161f3",
+    "pr-287"
   ]
 }
