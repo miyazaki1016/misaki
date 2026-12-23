@@ -1,0 +1,6 @@
+{
+  "title": "通常チャット自身による着手前SHA-256一致確認の標準化",
+  "body": "所有者依頼 2026-12-02。アメふるの検証済みJavaScript SHA-256方式を再利用し、美咲の公開処理原本と照合。最新Issueタイトル・本文・bot結果を取得、JSON.stringify([title, body]) のUTF-8を計算、既知テスト値で計算処理を検証、request_sha256と比較。Python/JavaScript等の利用可能な手段を切替え、一手段の不足で停止しない。最新指紋・必要HEAD・照合結果・公開状態等の既存合格条件をすべて満たせば追加指示なしで再開。不一致は原因調査、有効結果の無意味な再照合禁止。docs/WORK_HISTORY_PREFLIGHT.mdに明記、AGENTS.mdから参照、再利用可能な計算コード保存、新規通常チャットで再現検証。Muse/Work依頼を標準にせず自身で実行、不能時は試行とエラーを報告。既存安全基準・権限維持。#231の停止原因を解消する独立案件。mainマージ・本番・DB変更は別承認。着手前照合合格後に実装。\n\n追加所有者決定：GitHub情報が必要な開発会話では返答前に実際のGitHub取得操作を必須とする。「りょ」「進めて」も対象。未試行を接続障害と扱わない。\n\n<!-- history-preflight\n{\"decisions\":[{\"id\":\"pr-171\",\"decision\":\"extend\",\"reason\":\"既存の着手前照合器・履歴鮮度・候補判断・CIを維持し、通常チャットでの独立指紋計算と返答前接続の明確化だけを追加する。照合器の再実装や安全条件の緩和は行わない。\",\"evidence\":\"https://github.com/miyazaki1016/misaki/pull/171\"}]}\n-->",
+  "expected_sha256": "e5ab6002e07852a31da0222c7917920f4e1ba113ae70998b5fce9e24b54d9a54",
+  "source": "miyazaki1016/misaki Issue #234 snapshot 2026-12-02"
+}
