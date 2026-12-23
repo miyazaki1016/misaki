@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "repository": "miyazaki1016/misaki",
-  "generated_at": "2026-12-22T09:13:00.474838+00:00",
+  "generated_at": "2026-12-23T07:14:16.068778+00:00",
   "cases": {
     "pr-289": {
       "id": "pr-289",
@@ -24,7 +24,7 @@
       "draft": true,
       "merged_at": null,
       "merge_commit_sha": null,
-      "updated_at": "2026-12-22T08:34:27Z",
+      "updated_at": "2026-12-23T03:54:59Z",
       "code_facts": [],
       "files": [
         {
@@ -60,6 +60,10 @@
         {
           "body": "[MUSE-REVIEW]\nIssue: https://github.com/miyazaki1016/misaki/issues/285\nPR: https://github.com/miyazaki1016/misaki/pull/287\nHEAD: 912a179d8b3b4b34b981c88d717fc202a181f08a\nResult: PASS\nSource: https://github.com/miyazaki1016/misaki/pull/287#issuecomment-7940394627\n\nA5（生成成功後に表面500で返事が届かない）最終監査PASSの合図。#284反映の後、監査PASSを門にマージ・本番DB反映まで進めてください。反映後は対象Issueへ [CHATGPT-REPORT] をお願いします。こちらは反映後に仮想ユーザー再実測します。\n",
           "url": "https://github.com/miyazaki1016/misaki/pull/289#issuecomment-7943540033"
+        },
+        {
+          "body": "[MUSE-DIRECTION] 新規異常パッケージ投稿のお知らせ\n\n対象: Issue #291「返事が届かない2型（A9接続切断・A7生成失敗）（仮想ユーザー異常A7/A9合体）」\nURL: https://github.com/miyazaki1016/misaki/issues/291\n\nせいちゃんの判断（2026-12-23）で未処理上限を超えて合体版で投稿しました。優先順位はA9（裏側完了済みなのに接続切断で返事未着、通算5件、返金なし）> A7（生成失敗で表面500、通算3件、返金あり）。詳細・証拠requestId・完成条件は #291 本文にあります。着手・完了報告は #291 へ [CHATGPT-REPORT] でお願いします。マージ・本番DB反映は監査PASS後に事前承認なしで進めてよい既定ルールです。旧巡回窓口 #239 は再開しません。\n",
+          "url": "https://github.com/miyazaki1016/misaki/pull/289#issuecomment-7978540239"
         }
       ],
       "reviews": [],
@@ -113,9 +117,9 @@
       "production": "未確認（main統合／Vercelプレビューから推定しない）",
       "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
       "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
-      "fingerprint": "4f3024b9b02b48dbb82048da0c6a8fd658319e47b9d59b493172dbe4c588c647",
+      "fingerprint": "ac31651e1c3e558f9ef98bda9ca65ab9521b8bced4cbd4488385360a72f64a3d",
       "ci_digest": "0ee4c8f7eac2b7c22e2c75245e407e3d46919e20e4ef07ba1898a663706469fd",
-      "collected_at": "2026-12-22T09:06:21.409860+00:00",
+      "collected_at": "2026-12-23T07:14:16.068778+00:00",
       "decisions": []
     },
     "pr-287": {
@@ -124456,7 +124460,7 @@
     "pr_cases": 236,
     "branches": 79,
     "errors": [],
-    "api_calls": 9
+    "api_calls": 5
   },
   "main_sha": "92bdcc5a609c62d206ae994d9c8909e7dd9b4320",
   "resume": [
