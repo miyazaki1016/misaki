@@ -49,7 +49,7 @@ for (const { reuse, responseCode, keepPending } of [
   { reuse: false, responseCode: "GATEWAY_ERROR", keepPending: true },
   { reuse: true, responseCode: "REPLY_NOT_SAVED", keepPending: false },
 ]) test(`client keeps draft and handles request ID after ${responseCode} (retry=${reuse})`, async () => {
-  const h = harness(), classifier = h.load('lib/maintenance-result.ts');
+  const h = harness(), classifier = h.load('lib/maintenance-result.ts'), recovery = h.load('lib/pending-reply-recovery.ts');
   const id = 'ab9289d2-80b2-458a-b989-cc0640ef0a1e';
   const history = [{ role: 'user', text: 'existing' }, { role: 'misaki', text: 'saved reply' }];
   const values = new Map();
@@ -62,6 +62,7 @@ for (const { reuse, responseCode, keepPending } of [
     sessionStorage: { getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value), removeItem: key => values.delete(key) },
     crypto: { randomUUID: () => id }, JSON, Error, console, messages, maintenanceMessage: classifier.maintenanceMessage,
     setMessages: next => { messages = typeof next === 'function' ? next(messages) : next; }, setMessage: next => { draft = next; },
+    isPendingReply: recovery.isPendingReply, tryPendingRecovery: async () => false, setPendingRecovery() {},
     setSendError: next => { error = next; }, setLoading() {}, setWaitingOnReply() {}, setShowPremium() {}, applyApiUsage: () => { usage++; },
     window: { setTimeout, clearTimeout }, setTimeout, clearTimeout,
     fetch: async () => Response.json({ code: responseCode, maintenance: responseCode === 'MAINTENANCE', error: '再送できます。' }, { status: 503 }),

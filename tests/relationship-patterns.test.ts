@@ -43,7 +43,9 @@ test("repair followed by demonstrated care can become repaired history", () => {
   assert.ok(patterns.sustainedCare > 0);
 });
 
-test("repeated harm remains visible as a pattern instead of being erased by time ordering", () => {
+test("repeated harm remains visible as a pattern instead of being erased by time ordering", (t) => {
+  // The fixture concerns recent harm, not its decay over months of wall-clock time.
+  t.mock.method(Date, "now", () => Date.parse("2026-09-25T02:00:00Z"));
   const events = [
     event("2026-09-24T00:00:00Z", [s("hurtful", .7)]),
     event("2026-09-25T00:00:00Z", [s("hurtful", .7)]),

@@ -52,11 +52,11 @@ function harness(user = { id: 'a', is_anonymous: true }, initial = {}, sessionIn
     updateUser: async () => { calls.push('email'); return { error: null }; },
     onAuthStateChange: fn => { listeners.push(fn); return { data: { subscription: { unsubscribe() {} } } }; },
   }, rpc: async (name, args) => { calls.push({ name, args }); return { data: { saved: true }, error: null }; } };
-  const context = vm.createContext({ localStorage, sessionStorage, Response, Request, Date, JSON, navigator: {}, crypto: require("node:crypto").webcrypto, AbortSignal,
+  const context = vm.createContext({ localStorage, sessionStorage, Response, Request, Date, JSON, navigator: {}, crypto: require("node:crypto").webcrypto, AbortSignal, AbortController, setTimeout, clearTimeout,
     CustomEvent: class { constructor(type, init) { this.type = type; this.detail = init?.detail; } },
     console: { error() {} }, fetch: (...args) => h.fetch(...args),
     window: { location: { origin: 'https://example.test', reload: () => calls.push('reload') },
-      setInterval() {}, clearInterval() {}, setTimeout: fn => fn(), addEventListener() {}, removeEventListener() {}, dispatchEvent() {} },
+      setInterval() {}, clearInterval() {}, setTimeout: fn => fn(), clearTimeout() {}, addEventListener() {}, removeEventListener() {}, dispatchEvent() {} },
     document: { visibilityState: 'visible', addEventListener() {}, removeEventListener() {} } });
   const cache = new Map();
   function load(file) {
@@ -70,6 +70,7 @@ function harness(user = { id: 'a', is_anonymous: true }, initial = {}, sessionIn
       if (name === 'react/jsx-runtime') return { jsx: (type, props) => ({ type, props }), jsxs: (type, props) => ({ type, props }), Fragment: 'fragment' };
       if (name === '@supabase/supabase-js') return { createClient: () => client };
       if (name.endsWith('/push-notifications')) return { registerPushSubscription: async () => {}, sendTestPushNotification: async () => {} };
+      if (name.endsWith('/pending-reply-recovery')) return load('lib/pending-reply-recovery.ts');
       if (name.endsWith('/maintenance-result')) return load('lib/maintenance-result.ts');
       if (name.endsWith('/maintenance')) return { maintenanceResponse: async () => null };
       if (name.endsWith('/supabase')) return { supabase: client };
@@ -391,4 +392,43 @@ test('account switch while waiting for admission cannot start an independent rec
  h.fetch=async url=>{if(String(url).endsWith('/admission')){h.setUser({id:'registered-other',is_anonymous:false});return Response.json({accepting:true})}return Response.json({code:'TEMPORARY_STATE_UNVERIFIABLE'},{status:409})};
  await h.mount('app/chat/page.tsx');await find(h.render('app/chat/page.tsx'),'古い状態を残して、独立した新しい会話を始める').props.onClick();
  assert.equal(h.sessionStorage.getItem('misaki-active-recovery-scope-v1'),null);assert.ok(!h.calls.includes('signOut'));h.unmount();
+});
+
+test('actual chat UI A9: incomplete response auto-recovers the exact pair and final free count, without resending', async () => {
+  const h = harness(); const page = 'app/chat/page.tsx';
+  h.client.from = () => ({ select() { return this; }, eq() { return this; }, maybeSingle: async () => ({ data: { plan: 'free' }, error: null }) });
+  let used = 19, sends = 0, checks = 0, saved;
+  h.client.rpc = async () => ({ data: [{ message_count: used, remaining: 20 - used, is_premium: false }], error: null });
+  h.window.setTimeout = (fn, ms) => ms === 6000 || ms === 3000 ? 1 : fn();
+  h.fetch = async (url, opts) => {
+    const body = JSON.parse(opts.body);
+    if (url === '/api/chat') {
+      sends++; used++;
+      saved = { role: 'misaki', requestId: body.requestId, text: '保存済みの返事' };
+      // HTTP headers arrived but JSON body was incomplete.
+      return new Response('{"reply":', { status: 200 });
+    }
+    if (body.action === 'recoverPending') {
+      checks++;
+      assert.equal(body.pending.owner, 'a');
+      assert.equal(body.pending.requestId, saved.requestId);
+      return Response.json({ recoveredTurn: true, history: [{ role: 'user', requestId: saved.requestId, text: '新しい会話' }, saved],
+        memory: [], relationshipPoints: 0, temporaryState: 'verified' });
+    }
+    return Response.json({ history: [], memory: [], relationshipPoints: 0, temporaryState: 'parent' });
+  };
+  await h.mount(page);
+  let tree = h.render(page);
+  const input = allElements(tree, x => x.type === 'input' && x.props.placeholder?.includes('美咲に'))[0];
+  input.props.onChange({ target: { value: '新しい会話' } });
+  tree = h.render(page);
+  await allElements(tree, x => x.props?.className === 'sendButton')[0].props.onClick();
+  tree = h.render(page);
+  assert.equal(sends, 1); assert.equal(checks, 1);
+  assert.equal(h.sessionStorage.getItem('misaki-pending-chat-turn'), null);
+  assert.equal(h.sessionStorage.getItem('misaki-temporary-state-v1'), 'verified');
+  assert.equal(h.states.filter(x => Array.isArray(x) && x.some(item => item?.text === saved.text)).length, 1);
+  assert.ok(h.states.some(x => x?.count === 20));
+  assert.equal(find(tree, '前の返信を確認する（追加消費なし）'), null);
+  h.unmount();
 });
