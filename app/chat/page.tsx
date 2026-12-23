@@ -2,6 +2,7 @@
 import { conversationLocalStorage as localStorage, conversationSessionStorage as sessionStorage } from "../../lib/recovery-session";
 
 import { startIndependentRecovery, checkRecoveryAdmission } from "../../lib/recovery-session";
+import { hasSavedReply, isPendingReply, recoverWithBoundedChecks, type PendingReply } from "../../lib/pending-reply-recovery";
 import { temporaryStateMessage } from "../../lib/temporary-state-error";
 
 import { maintenanceMessage } from "../../lib/maintenance-result";
@@ -252,6 +253,7 @@ export default function ChatPage() {
       INITIAL_MESSAGES
     );
 
+  const [pendingRecovery, setPendingRecovery] = useState(false);
   const [replyFeedback, setReplyFeedback] = useState<Record<string, { rating: "good" | "bad"; reason?: string }>>({});
 
   const [
@@ -809,8 +811,7 @@ export default function ChatPage() {
         const response = await fetch("/api/persona/history", {
           method: "POST",
           headers: { "Content-Type": "application/json", Authorization: `Bearer ${accessToken}` },
-          body: JSON.stringify({ action: "load", temporaryState: sessionStorage.getItem(TEMPORARY_STATE_KEY),
-            pending: JSON.parse(sessionStorage.getItem("misaki-pending-chat-turn") || "null") }),
+          body: JSON.stringify({ action: "load", temporaryState: sessionStorage.getItem(TEMPORARY_STATE_KEY) }),
         });
         checkpoint("historyApiMs");
         if (timingEnabled) {
@@ -837,13 +838,18 @@ export default function ChatPage() {
         if (!active || latest.session?.user.id !== expectedOwner || localStorage.getItem(DEVICE_USER_KEY) !== expectedOwner) return;
         applyRoot(state);
         const pending = JSON.parse(sessionStorage.getItem("misaki-pending-chat-turn") || "null");
-        if (state.recoveredTurn || state.history?.some((item: any) => item.requestId === pending?.requestId)) {
-          sessionStorage.removeItem("misaki-pending-chat-turn");
-        }
         if (typeof state.temporaryState === "string") sessionStorage.setItem(TEMPORARY_STATE_KEY, state.temporaryState);
         // Permanent history is canonical. Anonymous history remains a display cache.
         if (active && Array.isArray(state.history)) setMessages(state.history);
         for (const key of [MEMORY_KEY, RELATIONSHIP_KEY, MISAKI_TODAY_MEMORY_KEY]) localStorage.removeItem(key);
+        if (isPendingReply(pending) && pending.owner === expectedOwner && active) {
+          setPendingRecovery(true);
+          const recovered = await tryPendingRecovery(pending, () => active);
+          if (active && !recovered) {
+            setMessage(pending.message);
+            setSendError("前の返信を確認できていません。返信を確認するか、同じメッセージを再送してください。");
+          }
+        }
         if (active) { setRecoveryCode(null); setLoaded(true); }
         checkpoint("stateEnqueueMs");
         if (timingEnabled) {
@@ -1247,6 +1253,75 @@ export default function ChatPage() {
 
   const sendInFlight = useRef(false);
 
+  async function tryPendingRecovery(pending: PendingReply, mounted = () => true): Promise<boolean> {
+    const stillCurrent = async () => {
+      if (!mounted() || localStorage.getItem(DEVICE_USER_KEY) !== pending.owner) return false;
+      const raw = JSON.parse(sessionStorage.getItem("misaki-pending-chat-turn") || "null");
+      if (!isPendingReply(raw) || raw.owner !== pending.owner || raw.requestId !== pending.requestId ||
+        raw.message !== pending.message || raw.temporaryState !== pending.temporaryState) return false;
+      const { data } = await supabase.auth.getSession();
+      return mounted() && data.session?.user.id === pending.owner &&
+        localStorage.getItem(DEVICE_USER_KEY) === pending.owner;
+    };
+    try {
+      const state = await recoverWithBoundedChecks(async () => {
+        const { data } = await supabase.auth.getSession();
+        if (!data.session || data.session.user.id !== pending.owner) return null;
+        const controller = new AbortController();
+        const timer = window.setTimeout(() => controller.abort(), 6000);
+        try {
+          const response = await fetch("/api/persona/history", {
+            method: "POST", signal: controller.signal,
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${data.session.access_token}` },
+            body: JSON.stringify({ action: "recoverPending", pending }),
+          });
+          if (!response.ok) return null;
+          const result = await response.json();
+          return result.recoveredTurn === true && hasSavedReply(result.history, pending) &&
+            (!data.session.user.is_anonymous || typeof result.temporaryState === "string") ? result : null;
+        } finally { window.clearTimeout(timer); }
+      }, stillCurrent);
+      if (!state || !await stillCurrent()) return false;
+      // Canonical history replaces the optimistic pair, rather than appending
+      // another reply. Refresh the current day's quota, not the old receipt.
+      const usageDate = getJapanDateKey();
+      const usage = await Promise.race([
+        Promise.resolve(supabase.rpc("get_daily_message_usage")).catch(() => null),
+        new Promise<null>(resolve => window.setTimeout(() => resolve(null), 3000)),
+      ]);
+      if (!await stillCurrent()) return false;
+      if (typeof state.temporaryState === "string") sessionStorage.setItem(TEMPORARY_STATE_KEY, state.temporaryState);
+      if (Array.isArray(state.memory)) setMemory(state.memory);
+      if (typeof state.relationshipPoints === "number") setRelationshipPoints(state.relationshipPoints);
+      applyTodayMemory(state.misakiTodayMemory);
+      setMessages(state.history.slice(-MAX_MESSAGES));
+      if (usage && !usage.error && usageDate === getJapanDateKey()) {
+        const row = getFirstRpcRow<UsageRpcResult>(usage.data);
+        if (row) applyApiUsage({ messageCount: row.message_count, remaining: row.remaining, isPremium: row.is_premium });
+      }
+      sessionStorage.removeItem("misaki-pending-chat-turn");
+      setPendingRecovery(false);
+      setMessage(current => current === pending.message ? "" : current);
+      setSendError("");
+      return true;
+    } catch { return false; }
+  }
+
+  async function checkPendingReply() {
+    if (sendInFlight.current || loading || !loaded || !accountLoaded) return;
+    sendInFlight.current = true;
+    setLoading(true);
+    try {
+      const pending = JSON.parse(sessionStorage.getItem("misaki-pending-chat-turn") || "null");
+      if (!isPendingReply(pending) || !await tryPendingRecovery(pending)) {
+        setSendError("前の返信はまだ確認できません。通信が戻ってから返信を確認してください。");
+      }
+    } finally {
+      sendInFlight.current = false;
+      setLoading(false);
+    }
+  }
+
   async function sendMessage() {
     const text =
       message
@@ -1264,17 +1339,6 @@ export default function ChatPage() {
     const currentDate =
       getJapanDateKey();
 
-    if (
-      !isPremium &&
-      usageCountToday >=
-        FREE_DAILY_LIMIT
-    ) {
-      setShowPremium(
-        true
-      );
-
-      return;
-    }
 
     sendInFlight.current = true;
     setLoading(
@@ -1289,6 +1353,7 @@ export default function ChatPage() {
 
     let receivedResponse = false;
     let activeRequestId: string | null = null;
+    let activePending: PendingReply | null = null;
     try {
       const accessToken = await getAccessToken();
       const { data: sessionData } = await supabase.auth.getSession();
@@ -1296,11 +1361,22 @@ export default function ChatPage() {
       const expectedAnonymous = sessionData.session?.user.is_anonymous === true;
       const pending = JSON.parse(sessionStorage.getItem("misaki-pending-chat-turn") || "null");
       if (pending?.owner === expectedOwner && pending.message !== text) throw new Error("前の返信を確認できていません。同じメッセージを再送するか、再読み込みで確認してください。");
-      const reuse = pending?.message === text && pending?.owner === expectedOwner;
+      const reuse = isPendingReply(pending) && pending.message === text && pending.owner === expectedOwner;
+      if (reuse && await tryPendingRecovery(pending)) return;
+      // Only an exact pending turn may be checked at the quota limit. A
+      // recovery miss must not enter generation at the limit.
+      if (!isPremium && usageCountToday >= FREE_DAILY_LIMIT) {
+        if (!reuse) setShowPremium(true);
+        else setSendError("前の返信をまだ確認できません。追加消費なしで返信を確認できます。");
+        return;
+      }
+      if (!expectedOwner) throw new Error("アカウントを確認できませんでした。");
       const requestId = reuse ? pending.requestId : crypto.randomUUID();
       activeRequestId = requestId;
       const temporaryState = reuse ? pending.temporaryState : sessionStorage.getItem(TEMPORARY_STATE_KEY);
-      sessionStorage.setItem("misaki-pending-chat-turn", JSON.stringify({ requestId, message: text, owner: expectedOwner, temporaryState }));
+      activePending = { requestId, message: text, owner: expectedOwner, temporaryState };
+      sessionStorage.setItem("misaki-pending-chat-turn", JSON.stringify(activePending));
+      setPendingRecovery(true);
       sessionStorage.setItem("misaki-chat-sending", requestId);
 
       const userMessage:
@@ -1385,9 +1461,12 @@ export default function ChatPage() {
         );
 
       const data = await res.json();
-      receivedResponse = true;
+      if (res.ok && (typeof data?.reply !== "string" || !data.reply.trim() || data.requestId !== requestId)) {
+        throw new Error("返信の受信を確認できませんでした。");
+      }
       const { data: latest } = await supabase.auth.getSession();
       if (latest.session?.user.id !== expectedOwner && !(expectedAnonymous && latest.session?.user.is_anonymous)) return;
+      receivedResponse = true;
       const maintenance = maintenanceMessage(res.status, data);
       if (maintenance) {
         setSendError(maintenance);
@@ -1400,7 +1479,7 @@ export default function ChatPage() {
       }
       // A gateway or transport failure can arrive after the turn was saved.
       if (res.status >= 500 && data?.code !== "REPLY_NOT_SAVED") receivedResponse = false;
-      if (receivedResponse) sessionStorage.removeItem("misaki-pending-chat-turn");
+      if (receivedResponse) { sessionStorage.removeItem("misaki-pending-chat-turn"); setPendingRecovery(false); }
 
       applyApiUsage(
         data?.usage
@@ -1504,6 +1583,7 @@ export default function ChatPage() {
         error
       );
 
+      if (!receivedResponse && activePending && await tryPendingRecovery(activePending)) return;
       if (activeRequestId) {
         setMessage(text);
         if (receivedResponse) setMessages(prev => prev.filter(item => item.requestId !== activeRequestId));
@@ -1516,7 +1596,10 @@ export default function ChatPage() {
           : "返事を受け取れませんでした。もう一度送ってみてね。"
       );
     } finally {
-      if (receivedResponse && JSON.parse(sessionStorage.getItem("misaki-pending-chat-turn") || "null")?.requestId === activeRequestId) sessionStorage.removeItem("misaki-pending-chat-turn");
+      if (receivedResponse && JSON.parse(sessionStorage.getItem("misaki-pending-chat-turn") || "null")?.requestId === activeRequestId) {
+        sessionStorage.removeItem("misaki-pending-chat-turn");
+        setPendingRecovery(false);
+      }
       if (sessionStorage.getItem("misaki-chat-sending") === activeRequestId) sessionStorage.removeItem("misaki-chat-sending");
       
       sendInFlight.current = false;
@@ -2094,6 +2177,9 @@ export default function ChatPage() {
           >
             {sendError}
           </div>
+        )}
+        {pendingRecovery && loaded && accountLoaded && !loading && (
+          <button type="button" onClick={checkPendingReply}>前の返信を確認する（追加消費なし）</button>
         )}
         {sendError && message.trim() && loaded && accountLoaded && !loading && !freeLimitReached && (
           <button type="button" onClick={sendMessage}>もう一度送る</button>

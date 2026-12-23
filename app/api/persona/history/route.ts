@@ -2,8 +2,10 @@ import { anonymousCheckpointState, anonymousInferenceState } from "../../../../s
 import { TemporaryStateUnavailableError, temporaryStateMessage } from "../../../../lib/temporary-state-error";
 import { maintenanceResponse } from "../../../../lib/maintenance";
 import { createClient } from "@supabase/supabase-js";
-import { createServerSupabase, loadCanonicalState, openTemporaryState, sealTemporaryState, type RootState, loadTemporaryRoot, loadCompletedTemporaryTurn, editTemporaryRoot, forgetControlPayload } from "../../../../lib/canonical-state";
-import { createForgetJudge, identifyForgetTargets, addForgetControls } from "../../../../supabase/functions/_shared/forget-control";
+import { createServerSupabase, loadCanonicalState, openTemporaryState, sealTemporaryState, type RootState, loadTemporaryRoot, loadCompletedTemporaryTurn, loadCompletedTurn, editTemporaryRoot, forgetControlPayload } from "../../../../lib/canonical-state";
+import { createForgetJudge, identifyForgetTargets, addForgetControls, forgetVersion } from "../../../../supabase/functions/_shared/forget-control";
+
+import { hasSavedReply, isPendingReply } from "../../../../lib/pending-reply-recovery";
 
 async function authenticate(request: Request) {
   const token = request.headers.get("authorization")?.match(/^Bearer (.+)$/)?.[1];
@@ -72,6 +74,30 @@ export async function POST(request: Request) {
         throw new Error("Email checkpoint failed");
       }
       return Response.json({ synced: true, result: data });
+    }
+    // Recovery is intentionally a distinct read-only operation: no model,
+    // reservation, refund, root renewal, checkpoint or state write on a miss.
+    if (body.action === "recoverPending") {
+      const pending = body.pending;
+      if (!isPendingReply(pending) || pending.owner !== user.id) {
+        return Response.json({ error: "Pending turn mismatch." }, { status: 409, headers: { "Cache-Control": "no-store" } });
+      }
+      const unavailable = () => Response.json({ recoveredTurn: false }, { headers: { "Cache-Control": "no-store" } });
+      // Validate the current live root first, matching the existing chat replay contract.
+      if (user.is_anonymous) await loadTemporaryRoot(user.id, pending.temporaryState);
+      const completed = (user.is_anonymous
+        ? await loadCompletedTemporaryTurn(user.id, pending.requestId, pending.message, pending.temporaryState)
+        : await loadCompletedTurn(user.id, pending.requestId, pending.message)) as Record<string, unknown> | null;
+      if (!completed || typeof completed.reply !== "string") return unavailable();
+      const latest = user.is_anonymous
+        ? await loadTemporaryRoot(user.id, (completed as Record<string, unknown>).temporaryState)
+        : await loadCanonicalState(user.id);
+      if ((user.is_anonymous && !latest.temporaryRevision) ||
+        forgetVersion(latest.forgetControls) !== ((completed as Record<string, unknown>).forgetControlVersion ?? "") ||
+        !hasSavedReply(latest.history, pending, completed.reply)) return unavailable();
+      return Response.json({ ...responseState(latest, !!user.is_anonymous), recoveredTurn: true,
+        ...(user.is_anonymous ? { temporaryState: sealTemporaryState(latest, "load") } : {}) },
+        { headers: { "Cache-Control": "no-store" } });
     }
     if (body.action === "load") {
       const loadStartedAt = nowMs();

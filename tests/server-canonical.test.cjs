@@ -222,3 +222,36 @@ test('ordinary chat wait does not falsely claim Misaki is busy', () => {
 });
 
 module.exports = { harness };
+
+for (const anonymous of [true, false]) test("A9 recovery reads exact saved reply without generation, usage, refund or writes: anonymous=" + anonymous, async () => {
+  const h = harness({ anonymous }), chat = h.load('app/api/chat/route.ts'), history = h.load('app/api/persona/history/route.ts');
+  const pending = { owner: h.user.id, requestId: 'ab9289d2-80b2-458a-b989-cc0640ef0a1e', message: 'こんにちは', temporaryState: null };
+  const send = p => history.POST(h.request({ action: 'recoverPending', pending: p }));
+  const absent = await send(pending);
+  assert.equal((await absent.json()).recoveredTurn, false);
+  assert.equal(h.consumed, 0); assert.equal(h.generated, 0); assert.equal(h.calls.length, 0);
+  // Simulate a committed turn whose HTTP body was lost before the client could read it.
+  const saved = await (await chat.POST(h.request())).json();
+  const counts = [h.consumed, h.refunded, h.generated, h.calls.length];
+  for (let i = 0; i < 2; i++) {
+    const recovered = await (await send(pending)).json();
+    assert.equal(recovered.recoveredTurn, true);
+    const pair = recovered.history.filter(x => x.requestId === pending.requestId);
+    assert.equal(pair.length, 2); assert.equal(pair[1].text, saved.reply);
+    assert.deepEqual([h.consumed, h.refunded, h.generated, h.calls.length], counts);
+  }
+  assert.equal((await send({ ...pending, owner: 'other' })).status, 409);
+  const mismatched = await send({ ...pending, message: 'different' });
+  assert.notEqual((await mismatched.json()).recoveredTurn, true);
+  assert.deepEqual([h.consumed, h.refunded, h.generated, h.calls.length], counts);
+  if (anonymous) {
+    const wrongParent = await send({ ...pending, temporaryState: saved.temporaryState });
+    assert.notEqual((await wrongParent.json()).recoveredTurn, true);
+    h.advanceClock(24 * 60 * 60 * 1000 + 1);
+    assert.notEqual((await (await send(pending)).json()).recoveredTurn, true);
+  } else {
+    h.rootState.history = [];
+    assert.equal((await (await send(pending)).json()).recoveredTurn, false);
+  }
+  assert.deepEqual([h.consumed, h.refunded, h.generated, h.calls.length], counts);
+});
