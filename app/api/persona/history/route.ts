@@ -93,9 +93,20 @@ export async function POST(request: Request) {
         ? await loadTemporaryRoot(user.id, (completed as Record<string, unknown>).temporaryState)
         : await loadCanonicalState(user.id);
       if ((user.is_anonymous && !latest.temporaryRevision) ||
-        forgetVersion(latest.forgetControls) !== ((completed as Record<string, unknown>).forgetControlVersion ?? "") ||
-        !hasSavedReply(latest.history, pending, completed.reply)) return unavailable();
-      return Response.json({ ...responseState(latest, !!user.is_anonymous), recoveredTurn: true,
+        forgetVersion(latest.forgetControls) !== (completed.forgetControlVersion ?? "")) return unavailable();
+      // Anonymous canonical history deliberately caps each text at 2000 chars.
+      // The receipt has already verified the full original message and parent;
+      // require the actual retained pair, then deliver the full receipt reply.
+      const originalReply = completed.reply;
+      const historyPending = user.is_anonymous ? { ...pending, message: pending.message.slice(0, 2000) } : pending;
+      if (!hasSavedReply(latest.history, historyPending, user.is_anonymous ? originalReply.slice(0, 2000) : originalReply)) return unavailable();
+      const visible = responseState(latest, !!user.is_anonymous);
+      const history = visible.history.map(item => {
+        const row = item as { requestId?: string; role?: string; text?: string };
+        return row?.requestId === pending.requestId
+          ? { ...row, text: row.role === "user" ? pending.message : originalReply } : item;
+      });
+      return Response.json({ ...visible, history, recoveredTurn: true,
         ...(user.is_anonymous ? { temporaryState: sealTemporaryState(latest, "load") } : {}) },
         { headers: { "Cache-Control": "no-store" } });
     }

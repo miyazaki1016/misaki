@@ -255,3 +255,16 @@ for (const anonymous of [true, false]) test("A9 recovery reads exact saved reply
   }
   assert.deepEqual([h.consumed, h.refunded, h.generated, h.calls.length], counts);
 });
+
+test("A9 anonymous history caps text but exact receipt restores full pending message", async () => {
+  const h = harness({ anonymous: true }), chat = h.load('app/api/chat/route.ts'), api = h.load('app/api/persona/history/route.ts');
+  const pending = { requestId: 'ab9289d2-80b2-458a-b989-cc0640ef0a1e', owner: h.user.id, message: '話'.repeat(2001), temporaryState: null };
+  const sent = await chat.POST(h.request({ message: pending.message }));
+  assert.equal(sent.status, 200);
+  const original = await sent.json();
+  const recovered = await (await api.POST(h.request({ action: 'recoverPending', pending }))).json();
+  assert.equal(recovered.recoveredTurn, true);
+  assert.equal(recovered.history[0].text, pending.message);
+  assert.equal(recovered.history[1].text, original.reply);
+  assert.equal(h.consumed, 1);
+});
