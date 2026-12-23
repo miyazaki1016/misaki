@@ -1,0 +1,93 @@
+{
+  "id": "branch-872550eb4ef34595",
+  "title": "fix/291-pending-reply-recovery",
+  "head": "ff39d9d88e64b590849db5dcd98633ba1fbc7a66",
+  "head_ref": "fix/291-pending-reply-recovery",
+  "linked_prs": [
+    292
+  ],
+  "files": [
+    {
+      "path": "app/api/persona/history/route.ts",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/ff39d9d88e64b590849db5dcd98633ba1fbc7a66/app/api/persona/history/route.ts"
+    },
+    {
+      "path": "app/chat/page.tsx",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/ff39d9d88e64b590849db5dcd98633ba1fbc7a66/app/chat/page.tsx"
+    },
+    {
+      "path": "docs/DEVELOPMENT_LEDGER.md",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/ff39d9d88e64b590849db5dcd98633ba1fbc7a66/docs/DEVELOPMENT_LEDGER.md"
+    },
+    {
+      "path": "docs/work-history/curated.json",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/ff39d9d88e64b590849db5dcd98633ba1fbc7a66/docs/work-history/curated.json"
+    },
+    {
+      "path": "lib/pending-reply-recovery.ts",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/ff39d9d88e64b590849db5dcd98633ba1fbc7a66/lib/pending-reply-recovery.ts"
+    },
+    {
+      "path": "tests/account-conversation.test.cjs",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/ff39d9d88e64b590849db5dcd98633ba1fbc7a66/tests/account-conversation.test.cjs"
+    },
+    {
+      "path": "tests/maintenance.test.cjs",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/ff39d9d88e64b590849db5dcd98633ba1fbc7a66/tests/maintenance.test.cjs"
+    },
+    {
+      "path": "tests/pending-reply-recovery.test.ts",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/ff39d9d88e64b590849db5dcd98633ba1fbc7a66/tests/pending-reply-recovery.test.ts"
+    },
+    {
+      "path": "tests/relationship-patterns.test.ts",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/ff39d9d88e64b590849db5dcd98633ba1fbc7a66/tests/relationship-patterns.test.ts"
+    },
+    {
+      "path": "tests/server-canonical.test.cjs",
+      "source": {
+        "coverage": "同一HEADのPR案件に原文収録"
+      },
+      "url": "https://github.com/miyazaki1016/misaki/blob/ff39d9d88e64b590849db5dcd98633ba1fbc7a66/tests/server-canonical.test.cjs"
+    }
+  ],
+  "commits": "ff39d9d88e64b590849db5dcd98633ba1fbc7a66 Exercise A9 UI recovery, preserve test harnesses and fix clock-dependent fixture\ne764b8a61f5ad46032a0724f9846f64b54f94785 Fix #291 recover committed reply without another generation or quota charge",
+  "topics": [
+    "記憶・会話",
+    "開発管理",
+    "画面・表示"
+  ],
+  "state": "ブランチ差分（PR関連あり）",
+  "production": "未確認",
+  "implementation": "mainとの差分を収録。差分ゼロも記録",
+  "next": "関連PR・mainとの同等実装を照合。ブランチの存在だけで未完成扱いしない",
+  "fingerprint": "4aae0f239c84c841547a57b8aa88faed1c02e2e06de1463779bb42c14fe73b2a",
+  "collected_at": "2026-12-23T16:17:24.939537+00:00"
+}
