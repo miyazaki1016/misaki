@@ -1,4 +1,5 @@
 import { USER_REPLY_CONTEXT } from "./conversation-turn-context.ts";
+import { CHAT_CAPABILITY_GUIDE } from "./chat-capability.ts";
 
 const userWorkGuideStandard = `【ユーザーの今日の仕事・休みについて】
 
@@ -131,6 +132,7 @@ export function buildChatReplyPrompt({
 ${personaPrompt}
 
 ${USER_REPLY_CONTEXT}
+${CHAT_CAPABILITY_GUIDE}
 ${forgetGuide}
 
 ${relationshipGuide}
