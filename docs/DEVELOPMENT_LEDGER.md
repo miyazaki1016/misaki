@@ -12,6 +12,13 @@
 - Draft [#292](https://github.com/miyazaki1016/misaki/pull/292) 初回HEAD `e764b8a61f5ad46032a0724f9846f64b54f94785` の統合CI [51376718134](https://github.com/miyazaki1016/misaki/actions/runs/51376718134) は527成功/19失敗（追加のA9純粋/サーバー回帰は成功）。18件は既存VMの新規helper未読込みと抽出sendMessageの依存追加、残1件はmain未変更の2026-09固定関係性テストが現時刻の減衰で失敗することをローカル実原本で再現。テストの時刻をfixtureに固定して5件PASS、関係性本体変更なし。VMの実helper配線・A9 UI実経路の隔離回帰、匿名2000文字保存上限の照合を追加。初回変更パス照合 [51376723087](https://github.com/miyazaki1016/misaki/actions/runs/51376723087) 要追加#131/#1、原本を確認、#44も当日quota同期の再利用をPR判断へ追加。
 - 次: Draft PR最新HEADのCIと変更パス照合、Muse独立監査PASS後に既定承認範囲でmain反映。Museの3回連続クリーンを別途確認する。A7は採用モデル・上限・声テスト前提未確定、quotaFailure境界・既存migration・フラグは変更しない。#239再起動禁止。
 
+## 2026-12-25｜#291 A9 回収通信の再切断（隔離対策・監査前）
+
+- [Issue #291](https://github.com/miyazaki1016/misaki/issues/291)／起点main `4095aa9a28cf23f64c56acb0781f9c70aa523e61`／作業ブランチ `fix/291-recovery-transport-resilience`。着手前照合 [51399462731](https://github.com/miyazaki1016/misaki/actions/runs/51399462731) REVIEW_RECORDED/confirmed/success、タイトル・本文独立SHA-256一致 `0914399a8b92b24ce2b4c7602b3236e7842d0edd0edcd0be5131cc8d8a1e18de`。
+- #292本番反映後の回収再発 [12件目（21:50 JST）](https://github.com/miyazaki1016/misaki/issues/291#issuecomment-8035092447)、[13件目（22:52 JST）](https://github.com/miyazaki1016/misaki/issues/291#issuecomment-8036889046)：ともに保存済み・返金なしの返信を3回の回収通信でも受信できず。Vercel該当ログはHobby保持期間外でAPI 400 invalid_request。物理的な切断根因は未確認。
+- 既存の最大3回・各6秒の回収専用確認／pendingの本人・同一ID/本文/親token／完了receiptと現行rootの対・忘却version一致／追加生成・消費・返金・DB書込なしを維持。間隔0/1/3秒から0/2/10秒（直前の確認終了後）へ広げ、瞬間的な連続切断に対する時間分散を図る。試行回数は増やさない。回収actionに固定段階名・応答組立時の時間/バイト数の診断、Server-Timingを追加（本文・ID・認証情報・例外内容のログなし）。応答組立の観測であり配信完了の証明ではない。
+- 純粋関数6件ローカル成功、10秒間の模擬切断で12秒目の3回目に回収、pending変更時に続行しない。実UI全3回通信断・手動回収・無消費・無料上限・API診断の隔離回帰を追加、全CI待ち。#290の本体変更との重複なし。A7の容量前提未確定、フラグ・モデル・DBは変更しない。次：Draftの最新HEAD CI・Muse監査、製品実測では別判定（3回連続クリーン）。#239再開禁止。
+
 ## 2026-12-22｜#285 匿名返信の生成後500（隔離修正・Muse監査待ち）
 
 - [Issue #285](https://github.com/miyazaki1016/misaki/issues/285) ／ [Draft PR #287](https://github.com/miyazaki1016/misaki/pull/287) ／ `fix/285-anonymous-revision-race`。着手前照合 [50990338156](https://github.com/miyazaki1016/misaki/actions/runs/50990338156) REVIEW_RECORDED/confirmed/success・最新本文SHA-256独立一致。起点main `000247101043258945aa6a743e094a12f898d714`。#284の認可修正と別。#286の台帳末尾とは別位置に記録し、共有コード・DB関数を上書きしない。

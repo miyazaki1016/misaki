@@ -21,7 +21,7 @@ test("truncated JSON and pending receipt recover only on a bounded read check", 
     return checks === 3 ? [user, reply] : null;
   }, () => true, async ms => { delays.push(ms); });
   assert.deepEqual(result, [user, reply]); assert.equal(checks, 3);
-  assert.deepEqual(delays, [1000, 3000]);
+  assert.deepEqual(delays, [2000, 10000]);
 });
 test("no receipt after three checks leaves the pending marker unresolved", async () => {
   let checks = 0;
@@ -32,4 +32,22 @@ test("owner or pending changes while awaiting an answer discard it", async () =>
   let current = true, checks = 0;
   assert.equal(await recoverWithBoundedChecks(async () => { checks++; current = false; return [user, reply]; }, () => current, async () => {}), null);
   assert.equal(checks, 1);
+});
+
+test("read-only checks survive a burst of transport errors lasting ten seconds without extra calls", async () => {
+  let elapsed=0;
+  const attempts: number[]=[];
+  const result = await recoverWithBoundedChecks(async () => {
+    attempts.push(elapsed);
+    if (elapsed < 10_000) throw new Error("socket closed");
+    return [user, reply];
+  }, () => true, async ms => { elapsed += ms; });
+  assert.deepEqual(attempts, [0, 2000, 12000]);
+  assert.deepEqual(result, [user, reply]);
+});
+test("pending changed during cooldown stops before later recovery attempts", async () => {
+  let checks=0; let current=true;
+  assert.equal(await recoverWithBoundedChecks(async () => { checks++; throw Error("network"); },
+    () => current, async () => { current=false; }), null);
+  assert.equal(checks,1);
 });
