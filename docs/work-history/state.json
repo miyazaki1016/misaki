@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "repository": "miyazaki1016/misaki",
-  "generated_at": "2026-12-23T16:17:24.939537+00:00",
+  "generated_at": "2026-12-24T07:26:05.265849+00:00",
   "cases": {
     "pr-292": {
       "id": "pr-292",
@@ -614,6 +614,16 @@
           "event": "pull_request"
         },
         {
+          "name": "PR promotion classification (review only)",
+          "head_sha": "ff39d9d88e64b590849db5dcd98633ba1fbc7a66",
+          "conclusion": "success",
+          "status": "completed",
+          "url": "https://github.com/miyazaki1016/misaki/actions/runs/51377458032",
+          "id": 51377458032,
+          "updated_at": "2026-12-23T16:08:04Z",
+          "event": "pull_request"
+        },
+        {
           "name": "Development inventory (read-only)",
           "head_sha": "ff39d9d88e64b590849db5dcd98633ba1fbc7a66",
           "conclusion": "success",
@@ -644,24 +654,24 @@
           "event": "pull_request"
         },
         {
-          "name": "PR promotion classification (review only)",
-          "head_sha": "ff39d9d88e64b590849db5dcd98633ba1fbc7a66",
-          "conclusion": "success",
-          "status": "completed",
-          "url": "https://github.com/miyazaki1016/misaki/actions/runs/51377458032",
-          "id": 51377458032,
-          "updated_at": "2026-12-23T16:08:04Z",
-          "event": "pull_request"
-        },
-        {
           "name": "Development inventory (read-only)",
           "head_sha": "4095aa9a28cf23f64c56acb0781f9c70aa523e61",
           "conclusion": null,
           "status": "in_progress",
-          "url": "https://github.com/miyazaki1016/misaki/actions/runs/51379454225",
-          "id": 51379454225,
-          "updated_at": "2026-12-23T16:17:11Z",
-          "event": "push"
+          "url": "https://github.com/miyazaki1016/misaki/actions/runs/51535718245",
+          "id": 51535718245,
+          "updated_at": "2026-12-24T07:25:49Z",
+          "event": "schedule"
+        },
+        {
+          "name": "Existing work preflight (read-only)",
+          "head_sha": "4095aa9a28cf23f64c56acb0781f9c70aa523e61",
+          "conclusion": "success",
+          "status": "completed",
+          "url": "https://github.com/miyazaki1016/misaki/actions/runs/51399462731",
+          "id": 51399462731,
+          "updated_at": "2026-12-23T17:52:46Z",
+          "event": "issues"
         },
         {
           "name": "Ledger facts proposal PR (review required)",
@@ -671,6 +681,16 @@
           "url": "https://github.com/miyazaki1016/misaki/actions/runs/51379454309",
           "id": 51379454309,
           "updated_at": "2026-12-23T16:17:23Z",
+          "event": "push"
+        },
+        {
+          "name": "Development inventory (read-only)",
+          "head_sha": "4095aa9a28cf23f64c56acb0781f9c70aa523e61",
+          "conclusion": "success",
+          "status": "completed",
+          "url": "https://github.com/miyazaki1016/misaki/actions/runs/51379454225",
+          "id": 51379454225,
+          "updated_at": "2026-12-23T16:19:54Z",
           "event": "push"
         }
       ],
@@ -793,9 +813,9 @@
       "production": "未確認（main統合／Vercelプレビューから推定しない）",
       "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
       "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
-      "fingerprint": "969bd4c92e02008020ee253671b9a39808059fce6cc7c7cee4ffefa345f18534",
-      "ci_digest": "e3ed923cff2165c5e98ff1d1bd904b62a42a62f7ff1d18af6eda7e2c66f3fd52",
-      "collected_at": "2026-12-23T16:17:24.939537+00:00",
+      "fingerprint": "0038a9e7783f50d16afdb72b2bfdfacd6a850a6e2f4f0efcc419af2be9c5ccd3",
+      "ci_digest": "6532a6a266248f73bfd2214e0ecc0245c9007d0afa1d7d2f3903614ea38228ad",
+      "collected_at": "2026-12-24T07:26:05.265849+00:00",
       "decisions": [
         {
           "kind": "test",
@@ -1762,6 +1782,76 @@
           "event": "pull_request"
         },
         {
+          "name": "Development inventory (read-only)",
+          "head_sha": "92bdcc5a609c62d206ae994d9c8909e7dd9b4320",
+          "conclusion": "success",
+          "status": "completed",
+          "url": "https://github.com/miyazaki1016/misaki/actions/runs/51376565980",
+          "id": 51376565980,
+          "updated_at": "2026-12-23T16:05:48Z",
+          "event": "create"
+        },
+        {
+          "name": "Development inventory (read-only)",
+          "head_sha": "92bdcc5a609c62d206ae994d9c8909e7dd9b4320",
+          "conclusion": "success",
+          "status": "completed",
+          "url": "https://github.com/miyazaki1016/misaki/actions/runs/51273736541",
+          "id": 51273736541,
+          "updated_at": "2026-12-23T07:16:45Z",
+          "event": "schedule"
+        },
+        {
+          "name": "Existing work preflight (read-only)",
+          "head_sha": "92bdcc5a609c62d206ae994d9c8909e7dd9b4320",
+          "conclusion": "success",
+          "status": "completed",
+          "url": "https://github.com/miyazaki1016/misaki/actions/runs/51252813156",
+          "id": 51252813156,
+          "updated_at": "2026-12-23T05:05:55Z",
+          "event": "issues"
+        },
+        {
+          "name": "Existing work preflight (read-only)",
+          "head_sha": "92bdcc5a609c62d206ae994d9c8909e7dd9b4320",
+          "conclusion": "failure",
+          "status": "completed",
+          "url": "https://github.com/miyazaki1016/misaki/actions/runs/51242021303",
+          "id": 51242021303,
+          "updated_at": "2026-12-23T03:55:40Z",
+          "event": "issues"
+        },
+        {
+          "name": "Existing work preflight (read-only)",
+          "head_sha": "92bdcc5a609c62d206ae994d9c8909e7dd9b4320",
+          "conclusion": "success",
+          "status": "completed",
+          "url": "https://github.com/miyazaki1016/misaki/actions/runs/51087746266",
+          "id": 51087746266,
+          "updated_at": "2026-12-22T14:52:59Z",
+          "event": "issues"
+        },
+        {
+          "name": "Development inventory (read-only)",
+          "head_sha": "92bdcc5a609c62d206ae994d9c8909e7dd9b4320",
+          "conclusion": "success",
+          "status": "completed",
+          "url": "https://github.com/miyazaki1016/misaki/actions/runs/51019267092",
+          "id": 51019267092,
+          "updated_at": "2026-12-22T09:16:13Z",
+          "event": "push"
+        },
+        {
+          "name": "Ledger facts proposal PR (review required)",
+          "head_sha": "92bdcc5a609c62d206ae994d9c8909e7dd9b4320",
+          "conclusion": "success",
+          "status": "completed",
+          "url": "https://github.com/miyazaki1016/misaki/actions/runs/51019266957",
+          "id": 51019266957,
+          "updated_at": "2026-12-22T09:13:00Z",
+          "event": "push"
+        },
+        {
           "name": "Existing work preflight (read-only)",
           "head_sha": "912a179d8b3b4b34b981c88d717fc202a181f08a",
           "conclusion": "success",
@@ -1810,26 +1900,6 @@
           "id": 50993728478,
           "updated_at": "2026-12-22T06:49:02Z",
           "event": "pull_request"
-        },
-        {
-          "name": "Development inventory (read-only)",
-          "head_sha": "92bdcc5a609c62d206ae994d9c8909e7dd9b4320",
-          "conclusion": null,
-          "status": "in_progress",
-          "url": "https://github.com/miyazaki1016/misaki/actions/runs/51019267092",
-          "id": 51019267092,
-          "updated_at": "2026-12-22T09:12:50Z",
-          "event": "push"
-        },
-        {
-          "name": "Ledger facts proposal PR (review required)",
-          "head_sha": "92bdcc5a609c62d206ae994d9c8909e7dd9b4320",
-          "conclusion": "success",
-          "status": "completed",
-          "url": "https://github.com/miyazaki1016/misaki/actions/runs/51019266957",
-          "id": 51019266957,
-          "updated_at": "2026-12-22T09:13:00Z",
-          "event": "push"
         }
       ],
       "symbols": [
@@ -1950,9 +2020,9 @@
       "production": "未確認（main統合／Vercelプレビューから推定しない）",
       "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
       "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
-      "fingerprint": "7f3ec4f37e9a633254ff9f14687b379f15f292594050ff96b5e08034c6234614",
-      "ci_digest": "de30b289b21315ebd2f40dcd4d7026ba9661d6759edd2a4cfe94205247136103",
-      "collected_at": "2026-12-22T09:13:00.474838+00:00",
+      "fingerprint": "d85fa27e2240ad38340fa294cda69b9c849a49ec8b117a7094d0b23ec3f84a07",
+      "ci_digest": "024545fd7031a65cc991c5821f1ab856d15d25e416567d999e05845b3415bd7e",
+      "collected_at": "2026-12-24T07:26:05.265849+00:00",
       "decisions": [
         {
           "kind": "test",
@@ -2332,6 +2402,26 @@
           "event": "pull_request"
         },
         {
+          "name": "Ledger facts proposal PR (review required)",
+          "head_sha": "57bb5956ca2aad01f2f33d3968fd418438942069",
+          "conclusion": "success",
+          "status": "completed",
+          "url": "https://github.com/miyazaki1016/misaki/actions/runs/51017953882",
+          "id": 51017953882,
+          "updated_at": "2026-12-22T09:06:20Z",
+          "event": "push"
+        },
+        {
+          "name": "Development inventory (read-only)",
+          "head_sha": "57bb5956ca2aad01f2f33d3968fd418438942069",
+          "conclusion": "success",
+          "status": "completed",
+          "url": "https://github.com/miyazaki1016/misaki/actions/runs/51017953733",
+          "id": 51017953733,
+          "updated_at": "2026-12-22T09:08:39Z",
+          "event": "push"
+        },
+        {
           "name": "Existing work preflight (read-only)",
           "head_sha": "824dcb39402a27b7757bdf1bcdc0747725f6016f",
           "conclusion": "success",
@@ -2390,26 +2480,6 @@
           "id": 50989663365,
           "updated_at": "2026-12-22T06:24:54Z",
           "event": "create"
-        },
-        {
-          "name": "Development inventory (read-only)",
-          "head_sha": "57bb5956ca2aad01f2f33d3968fd418438942069",
-          "conclusion": null,
-          "status": "in_progress",
-          "url": "https://github.com/miyazaki1016/misaki/actions/runs/51017953733",
-          "id": 51017953733,
-          "updated_at": "2026-12-22T09:06:09Z",
-          "event": "push"
-        },
-        {
-          "name": "Ledger facts proposal PR (review required)",
-          "head_sha": "57bb5956ca2aad01f2f33d3968fd418438942069",
-          "conclusion": "success",
-          "status": "completed",
-          "url": "https://github.com/miyazaki1016/misaki/actions/runs/51017953882",
-          "id": 51017953882,
-          "updated_at": "2026-12-22T09:06:20Z",
-          "event": "push"
         }
       ],
       "symbols": [
@@ -2494,9 +2564,9 @@
       "production": "未確認（main統合／Vercelプレビューから推定しない）",
       "remaining": "受入条件・未解決事項をPR本文、レビュー、台帳と照合",
       "next": "類似コード・既存結論を確認し、未解決条件だけを次の作業にする",
-      "fingerprint": "15feba844aa187497f612f8522647924b1c309157bffe87645aafbc1402678fb",
-      "ci_digest": "a5ea12137163523dda43a44e3eb2b673351828614f949f99a19dea7983e61416",
-      "collected_at": "2026-12-22T09:06:21.409860+00:00",
+      "fingerprint": "3a8f14ea09995abe4b5f0af4bd0c5f52f518a3c6e074728b92f86fb357550130",
+      "ci_digest": "2f31fbe629cde98ba1c8ba7b61db5dcd74b6c690e39682008a127cab392c7d0c",
+      "collected_at": "2026-12-24T07:26:05.265849+00:00",
       "decisions": []
     },
     "pr-283": {
