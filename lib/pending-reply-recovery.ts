@@ -19,7 +19,10 @@ export async function recoverWithBoundedChecks<T>(
   check: () => Promise<T | null>, stillCurrent: () => boolean | Promise<boolean>,
   pause: (ms: number) => Promise<void> = ms => new Promise(resolve => setTimeout(resolve, ms)),
 ): Promise<T | null> {
-  for (const delay of [0, 1000, 3000]) {
+  // Keep three read-only attempts, but avoid clustering them inside one
+  // brief transport outage. Delays are measured after the preceding check.
+  // The third attempt starts at least 12s after the first, even on fast errors.
+  for (const delay of [0, 2_000, 10_000]) {
     if (delay) await pause(delay);
     if (!await stillCurrent()) return null;
     let result: T | null = null;

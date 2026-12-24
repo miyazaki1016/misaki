@@ -96,6 +96,7 @@ function harness(user = { id: 'a', is_anonymous: true }, initial = {}, sessionIn
   }
   const h = { window: context.window, localStorage, sessionStorage, states, calls, client, load,
     fetch: async () => Response.json({ exists: true, history, memory: ['remember'] }),
+    setRecoveryTimer: fn => { context.setTimeout = fn; },
     setUser: u => { currentUser = u; }, emit: (event, u) => listeners.forEach(fn => fn(event, u ? { user: u } : null)),
     render(file, props = {}) { cursor = 0; effectIndex = 0; const tree = load(file).default(props); mounted = true; return tree; },
     async mount(file, props) { const tree = this.render(file, props); effects.splice(0).forEach(fn => { const cleanup = fn(); if (cleanup) cleanups.push(cleanup); }); await flush(); return tree; },
@@ -425,6 +426,56 @@ test('actual chat UI A9: incomplete response auto-recovers the exact pair and fi
   await allElements(tree, x => x.props?.className === 'sendButton')[0].props.onClick();
   tree = h.render(page);
   assert.equal(sends, 1); assert.equal(checks, 1);
+  assert.equal(h.sessionStorage.getItem('misaki-pending-chat-turn'), null);
+  assert.equal(h.sessionStorage.getItem('misaki-temporary-state-v1'), 'verified');
+  assert.equal(h.states.filter(x => Array.isArray(x) && x.some(item => item?.text === saved.text)).length, 1);
+  assert.ok(h.states.some(x => x?.count === 20));
+  assert.equal(find(tree, '前の返信を確認する（追加消費なし）'), null);
+  h.unmount();
+});
+
+test('actual chat UI A9: all three check transports fail, pending survives; later manual recovery at quota costs nothing', async () => {
+  const h = harness(); const page = 'app/chat/page.tsx';
+  h.client.from = () => ({ select() { return this; }, eq() { return this; }, maybeSingle: async () => ({ data: { plan: 'free' }, error: null }) });
+  let used = 19, sends = 0, checks = 0, saved, parent, pendingId;
+  const recoveryDelays = [];
+  h.setRecoveryTimer((fn, ms) => { recoveryDelays.push(ms); fn(); return 1; });
+  h.client.rpc = async () => ({ data: [{ message_count: used, remaining: 20 - used, is_premium: false }], error: null });
+  h.window.setTimeout = (fn, ms) => ms === 6000 || ms === 3000 ? 1 : fn();
+  h.fetch = async (url, opts) => {
+    const body = JSON.parse(opts.body);
+    if (url === '/api/chat') {
+      sends++; used++; pendingId = body.requestId; parent = body.temporaryState;
+      saved = { role: 'misaki', requestId: pendingId, text: '保存済みの返事' };
+      return new Response('{"reply":', { status: 200 });
+    }
+    if (body.action === 'recoverPending') {
+      checks++;
+      assert.equal(body.pending.owner, 'a');
+      assert.equal(body.pending.requestId, pendingId);
+      assert.equal(body.pending.temporaryState, parent);
+      if (checks === 1 || checks === 3) throw Error('connection closed');
+      if (checks === 2) return new Response('{"recoveredTurn":', { status: 200 });
+      return Response.json({ recoveredTurn: true, history: [{ role: 'user', requestId: pendingId, text: '新しい会話' }, saved],
+        memory: [], relationshipPoints: 0, temporaryState: 'verified' });
+    }
+    return Response.json({ history: [], memory: [], relationshipPoints: 0, temporaryState: 'parent' });
+  };
+  await h.mount(page);
+  let tree = h.render(page);
+  allElements(tree, x => x.type === 'input' && x.props.placeholder?.includes('美咲に'))[0].props.onChange({ target: { value: '新しい会話' } });
+  tree = h.render(page);
+  await allElements(tree, x => x.props?.className === 'sendButton')[0].props.onClick();
+  tree = h.render(page);
+  assert.equal(sends, 1); assert.equal(checks, 3); assert.equal(used, 20);
+  assert.deepEqual(recoveryDelays.filter(ms => ms === 2000 || ms === 10000), [2000, 10000]);
+  const pending = JSON.parse(h.sessionStorage.getItem('misaki-pending-chat-turn'));
+  assert.equal(pending.requestId, pendingId); assert.equal(pending.temporaryState, parent);
+  assert.ok(!h.states.some(x => Array.isArray(x) && x.some(item => item?.text === saved.text)));
+  const recover = find(tree, '前の返信を確認する（追加消費なし）'); assert.ok(recover);
+  await recover.props.onClick();
+  tree = h.render(page);
+  assert.equal(sends, 1); assert.equal(checks, 4); assert.equal(used, 20);
   assert.equal(h.sessionStorage.getItem('misaki-pending-chat-turn'), null);
   assert.equal(h.sessionStorage.getItem('misaki-temporary-state-v1'), 'verified');
   assert.equal(h.states.filter(x => Array.isArray(x) && x.some(item => item?.text === saved.text)).length, 1);

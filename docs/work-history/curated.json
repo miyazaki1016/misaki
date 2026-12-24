@@ -1202,12 +1202,15 @@
     },
     "292": {
       "summary": "応答断後に同一の保存済み返信を追加消費・生成なしで回収",
-      "conclusion": "#291 A9は12/23に9件。完了receipt・現行正本・所有者/本文/親hash・期限・忘却versionの一致を要し、回収専用actionと最大3回の確認、無料枠上限での回収を追加。送信根因は未確定。初回の隔離回帰は成功したが全体CIは既存harness配線と日時fixtureで失敗、修正後最新CIとMuse監査待ち。本番・実機未確認。A7は採用モデル等の前提待ち。",
+      "conclusion": "#291 A9は12/23に9件。完了receipt・現行正本・所有者/本文/親hash・期限・忘却versionの一致を要し、回収専用actionと最大3回の確認、無料枠上限での回収を追加。送信根因は未確定。初回の隔離回帰は成功したが全体CIは既存harness配線と日時fixtureで失敗、修正後最新CIとMuse監査待ち。本番・実機未確認。A7は採用モデル等の前提待ち。 2026-12-24追記：本番反映後、21:50・22:52 JSTに回収確認3回とも切断し、完了receiptあり・返金なしで返信未着（通算12・13件）。送信根因未確定、Vercel Hobby保持期間外（API400）。別修正案は回収3回上限と無消費を維持し、試行間隔を広げ診断を加える。隔離純粋関数6件成功は本番修復の証明でない。",
       "evidence": [
         "https://github.com/miyazaki1016/misaki/issues/291#issuecomment-7980487821",
         "https://github.com/miyazaki1016/misaki/issues/291#issuecomment-7995105182",
         "https://github.com/miyazaki1016/misaki/pull/292",
-        "https://github.com/miyazaki1016/misaki/actions/runs/51376718134"
+        "https://github.com/miyazaki1016/misaki/actions/runs/51376718134",
+        "https://github.com/miyazaki1016/misaki/issues/291#issuecomment-8035092447",
+        "https://github.com/miyazaki1016/misaki/issues/291#issuecomment-8036889046",
+        "https://github.com/miyazaki1016/misaki/actions/runs/51399462731"
       ]
     }
   }

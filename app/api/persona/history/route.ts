@@ -39,6 +39,24 @@ export async function POST(request: Request) {
   // Monotonic timings only; never include identifiers or conversation contents.
   const nowMs = () => typeof performance !== "undefined" ? performance.now() : Date.now();
   const requestStartedAt = nowMs();
+  // Recovery observations contain only fixed stage/outcome labels, elapsed
+  // times and response size. Building a response is NOT proof of delivery.
+  let recoveryStage: string | null = null;
+  let recoveryStageStartedAt = requestStartedAt;
+  const recoveryTimings: Record<string, number> = {};
+  const enterRecoveryStage = (stage: string) => {
+    const now = nowMs();
+    if (recoveryStage) recoveryTimings[recoveryStage] = Math.round(now - recoveryStageStartedAt);
+    recoveryStage = stage;
+    recoveryStageStartedAt = now;
+  };
+  const logRecovery = (outcome: string, status: number, responseBytes?: number) => {
+    if (!recoveryStage) return;
+    recoveryTimings[recoveryStage] = Math.round(nowMs() - recoveryStageStartedAt);
+    console.log("PENDING_REPLY_RECOVERY_RESULT", { outcome, status, stage: recoveryStage,
+      ms: Math.round(nowMs() - requestStartedAt), stages: recoveryTimings,
+      ...(responseBytes === undefined ? {} : { responseBytes }) });
+  };
   // Anonymous "load" renews the root, so it is a write too.
   try {
     const [maintenance, { user, authenticatedAt }] = await Promise.all([
@@ -78,17 +96,35 @@ export async function POST(request: Request) {
     // Recovery is intentionally a distinct read-only operation: no model,
     // reservation, refund, root renewal, checkpoint or state write on a miss.
     if (body.action === "recoverPending") {
+      enterRecoveryStage("validate");
+      const recoveryResponse = (payload: unknown, outcome: "matched" | "unavailable" | "mismatch", status = 200) => {
+        // Serialize once; observe encoded bytes without recording any content.
+        const serialized = JSON.stringify(payload);
+        const response = new Response(serialized, { status, headers: {
+          "Content-Type": "application/json", "Cache-Control": "no-store",
+          "Server-Timing": [`auth;dur=${(authenticatedAt - requestStartedAt).toFixed(1)}`,
+            `recovery;dur=${(nowMs() - authenticatedAt).toFixed(1)}`,
+            `request;dur=${(nowMs() - requestStartedAt).toFixed(1)}`].join(", "),
+        } });
+        logRecovery(outcome, status, new TextEncoder().encode(serialized).byteLength);
+        return response;
+      };
       const pending = body.pending;
       if (!isPendingReply(pending) || pending.owner !== user.id) {
-        return Response.json({ error: "Pending turn mismatch." }, { status: 409, headers: { "Cache-Control": "no-store" } });
+        return recoveryResponse({ error: "Pending turn mismatch." }, "mismatch", 409);
       }
-      const unavailable = () => Response.json({ recoveredTurn: false }, { headers: { "Cache-Control": "no-store" } });
+      const unavailable = () => recoveryResponse({ recoveredTurn: false }, "unavailable");
       // Validate the current live root first, matching the existing chat replay contract.
-      if (user.is_anonymous) await loadTemporaryRoot(user.id, pending.temporaryState);
+      if (user.is_anonymous) {
+        enterRecoveryStage("parentRoot");
+        await loadTemporaryRoot(user.id, pending.temporaryState);
+      }
+      enterRecoveryStage("receipt");
       const completed = (user.is_anonymous
         ? await loadCompletedTemporaryTurn(user.id, pending.requestId, pending.message, pending.temporaryState)
         : await loadCompletedTurn(user.id, pending.requestId, pending.message)) as Record<string, unknown> | null;
       if (!completed || typeof completed.reply !== "string") return unavailable();
+      enterRecoveryStage("currentRoot");
       const latest = user.is_anonymous
         ? await loadTemporaryRoot(user.id, (completed as Record<string, unknown>).temporaryState)
         : await loadCanonicalState(user.id);
@@ -100,15 +136,15 @@ export async function POST(request: Request) {
       const originalReply = completed.reply;
       const historyPending = user.is_anonymous ? { ...pending, message: pending.message.slice(0, 2000) } : pending;
       if (!hasSavedReply(latest.history, historyPending, user.is_anonymous ? originalReply.slice(0, 2000) : originalReply)) return unavailable();
+      enterRecoveryStage("responseReady");
       const visible = responseState(latest, !!user.is_anonymous);
       const history = visible.history.map(item => {
         const row = item as { requestId?: string; role?: string; text?: string };
         return row?.requestId === pending.requestId
           ? { ...row, text: row.role === "user" ? pending.message : originalReply } : item;
       });
-      return Response.json({ ...visible, history, recoveredTurn: true,
-        ...(user.is_anonymous ? { temporaryState: sealTemporaryState(latest, "load") } : {}) },
-        { headers: { "Cache-Control": "no-store" } });
+      return recoveryResponse({ ...visible, history, recoveredTurn: true,
+        ...(user.is_anonymous ? { temporaryState: sealTemporaryState(latest, "load") } : {}) }, "matched");
     }
     if (body.action === "load") {
       const loadStartedAt = nowMs();
@@ -167,11 +203,13 @@ export async function POST(request: Request) {
     if (error instanceof TemporaryStateUnavailableError) {
       const status = error.reason === "expired" ? 410 : 409;
       const code = error.reason === "expired" ? "TEMPORARY_STATE_EXPIRED" : "TEMPORARY_STATE_UNVERIFIABLE";
+      logRecovery("state_unavailable", status);
       console.error("CONVERSATION STATE UNAVAILABLE", { code, status });
       return Response.json({ code, error: temporaryStateMessage(status, { code }) },
         { status, headers: { "Cache-Control": "no-store" } });
     }
     // Never log arbitrary exception payloads (may contain private data).
+    logRecovery("operation_failed", 500);
     console.error("CONVERSATION STATE WRITE FAILED", { code: "STATE_OPERATION_FAILED" });
     return Response.json({ error: "Conversation state could not be saved." }, { status: 500 });
   }
