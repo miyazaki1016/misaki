@@ -1,6 +1,7 @@
 import { anonymousUserSources, evidenceMetadata, verifyAnonymousMemory } from "../../../lib/anonymous-memory-evidence";
 import { advanceAnonymousMemory, anonymousInferenceState } from "../../../supabase/functions/_shared/anonymous-memory-expiry";
 import { buildChatReplyPrompt } from "../../../lib/chat-reply-prompt";
+import { chatCapabilityProblems, repairChatCapabilityReply } from "../../../lib/chat-capability";
 import { after } from "next/server";
 import { scheduleChatShadow } from "../../../lib/three-block/chat-shadow";
 import { createForgetJudge, prepareForgetTurn, forgetContext, maskForgetRows, forgetVersion } from "../../../supabase/functions/_shared/forget-control";
@@ -1331,6 +1332,7 @@ function getReplyProblems(
   dayType: MisakiDayType
 ) {
   const problems = [
+    ...chatCapabilityProblems(reply, message),
     ...findDayTypeProblems(
       reply,
       dayType,
@@ -2556,6 +2558,10 @@ ${retryProblems
       }
     }
 
+    // Keep the model-derived state only when its actual candidate did not claim
+    // an unavailable real-world capability. The optional expression pass uses
+    // only the reply, so its result is checked separately before persistence.
+    const parsedCapabilityRejected = chatCapabilityProblems(reply, message).length > 0;
     reply =
       cleanFinalReply(
         reply,
@@ -2603,6 +2609,13 @@ relationshipSignals は最初の判定をやり直さず、同じ意味を保っ
       }
     }
 
+    // The existing cleaner can return the original when every sentence was
+    // removed. This narrow hard boundary applies after *all* generation and
+    // expression adjustment, so an uncorrected A8/A2/A6/A10 cannot be restored.
+    const capabilitySafeReply = repairChatCapabilityReply(reply, message);
+    const discardGeneratedCapabilityState = parsedCapabilityRejected || capabilitySafeReply !== reply;
+    reply = capabilitySafeReply;
+
     const finalProblems =
       getReplyProblems(
         reply,
@@ -2623,7 +2636,7 @@ relationshipSignals は最初の判定をやり直さず、同じ意味を保っ
     }
 
     const generatedMemory =
-      recallMode ? splitMemory.ordinaryMemory : Array.isArray(parsed.memory)
+      recallMode || discardGeneratedCapabilityState ? splitMemory.ordinaryMemory : Array.isArray(parsed.memory)
         ? parsed.memory.filter((item) => typeof item === "string").map((item) => item.trim()).filter(Boolean)
         : splitMemory.ordinaryMemory;
     const activeCarriedLifeFacts = selectRelevantLifeFacts(splitMemory.facts, safeCurrentTime, MAX_MEMORY);
@@ -2637,7 +2650,7 @@ relationshipSignals は最初の判定をやり直さず、同じ意味を保っ
     const updatedMemory = (await maskForgetRows(candidateMemory.map(text => ({ text })), forgetTurn.controls, forgetJudge, "output")).map(x => x.text);
 
     const parsedTodayItems =
-      Array.isArray(
+      !discardGeneratedCapabilityState && Array.isArray(
         parsed
           .misakiTodayMemory
           ?.items

@@ -5,6 +5,11 @@
 **案件の状態・担当・次の一手を更新する場所はここ。** 状態を変える際は、確認日・PRやブランチ・該当ファイル・検証証拠を残す。main、本番、実機は別々に判定する。
 
 
+## 2026-12-25｜#290 実行できない写真・電話・対面の虚偽肯定（隔離修正・監査前）
+- [Issue #290](https://github.com/miyazaki1016/misaki/issues/290)、作業ブランチ `fix/290-chat-capability-grounding`、起点main `4095aa9a28cf23f64c56acb0781f9c70aa523e61`。着手前照合 [51087746266](https://github.com/miyazaki1016/misaki/actions/runs/51087746266) NO_STRONG_MATCH/confirmed/preflight+publish success、独立SHA-256 `878d08990253c33e17bafbd038aa6d7b344115abf98cca1cdabe8d7c37d4e609` 一致。着手報告 [8037041969](https://github.com/miyazaki1016/misaki/issues/290#issuecomment-8037041969)。#291の回収経路は別ブランチ。
+- 既存routeの行動検査は写真・電話・対面の実行可否を検出せず、再生成後・関係表現調整後の最終検査が警告のみ。別人格版・DB・自発メッセージ・shadow有効化は変更しない。通常チャットの共通プロンプトと既存1回の意味再生成に能力境界を追加。直接の依頼/虚偽前提を狭く判定し、再生成後も未訂正の場合のみ送信前に短く安全な訂正、未根拠の生成記憶を採用しない。第三者・想像・通常会話を対象外にする規則を隔離検証。意味解析全体の保証ではない。
+- ローカル純粋関数15ケースPASS（Node 24でTSをメモリ内実行）。匿名・登録済み実route隔離回帰、最新CI・変更パス照合はPR側で確認する。Muse監査PASSまでmain/本番未反映、DB変更なし、実機/実会話の3回連続クリーンは未検証。次: Draft PR HEADに最新必要CI合格/独立監査を得る。
+
 ## 2026-12-24｜#291 A9 保存済み返信の回収（隔離修正・監査前）
 - [Issue #291](https://github.com/miyazaki1016/misaki/issues/291)、起点main `92bdcc5a609c62d206ae994d9c8909e7dd9b4320`、作業ブランチ `fix/291-pending-reply-recovery`。既存照合 [51252813156](https://github.com/miyazaki1016/misaki/actions/runs/51252813156) REVIEW_RECORDED / confirmed / success、独立SHA-256一致。候補#287/#50/#64判断を再利用。[Muse A9優先指示](https://github.com/miyazaki1016/misaki/issues/291#issuecomment-7980487821)。[9件目](https://github.com/miyazaki1016/misaki/issues/291#issuecomment-7995105182)。送信切断根因は未確定（Vercel保存期限外、今回のログ取得は403）。
 - 既存receiptと正本の回復のみを呼ぶ専用history action、所有者・ID・本文・親hash・live root・忘却version・現行の会話ペア一致が条件。追加モデル/消費/返金/DB書込なし。通信断/不完全JSON・不確実な5xxから最大3回の確認、正本で置換し重複表示を回避、確認不能時はpending保持。無料枠上限でも専用確認を許可、新規生成は上限維持。実障害の送信根因の修正とは区別。
