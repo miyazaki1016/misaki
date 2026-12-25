@@ -50,6 +50,7 @@
     "branch-e2b90b4f0cd4a282",
     "branch-e8bcbef9e2d7d4ba",
     "branch-f2dba8e26e4c9402",
+    "branch-fec1d01425b7ec24",
     "pr-131",
     "pr-140",
     "pr-19",
@@ -67,6 +68,7 @@
     "pr-27",
     "pr-287",
     "pr-29",
+    "pr-294",
     "pr-30",
     "pr-31",
     "pr-32",
@@ -165,6 +167,7 @@
   "app/api/persona/history/route.ts": [
     "branch-2fb9170c6f164861",
     "branch-3a1e2cf011e9082f",
+    "branch-48ea9619d6fa0b50",
     "branch-872550eb4ef34595",
     "branch-b9ec7a2266a17fe2",
     "branch-c9e11b1515cb305d",
@@ -177,6 +180,7 @@
     "pr-206",
     "pr-29",
     "pr-292",
+    "pr-293",
     "pr-30",
     "pr-32",
     "pr-33",
@@ -357,14 +361,20 @@
     "pr-66",
     "pr-67"
   ],
+  "lib/chat-capability.ts": [
+    "branch-fec1d01425b7ec24",
+    "pr-294"
+  ],
   "lib/chat-recall.ts": [
     "pr-29",
     "pr-45"
   ],
   "lib/chat-reply-prompt.ts": [
     "branch-e8bcbef9e2d7d4ba",
+    "branch-fec1d01425b7ec24",
     "pr-265",
-    "pr-277"
+    "pr-277",
+    "pr-294"
   ],
   "lib/context-ab-approved-replay.ts": [
     "branch-8fb3e7f76aab269c",
@@ -637,8 +647,10 @@
     "pr-30"
   ],
   "lib/pending-reply-recovery.ts": [
+    "branch-48ea9619d6fa0b50",
     "branch-872550eb4ef34595",
-    "pr-292"
+    "pr-292",
+    "pr-293"
   ],
   "lib/persona/evolution-runner.ts": [
     "pr-193",
